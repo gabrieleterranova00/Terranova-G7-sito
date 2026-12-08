@@ -22,6 +22,7 @@
   // più tardi solo un lettore che è già partito, con il volume aperto, durante un tocco: nell'istante
   // del tocco il lettore suona un attimo di silenzio vero; da lì in poi può suonare il G7 e il ghiaccio.
   let lettore = null;
+  let sbloccato = false; // diventa vero al primo tocco: da lì in poi i suoni possono partire da soli
   const prepara = () => {
     if (!lettore) {
       lettore = new Audio();
@@ -41,6 +42,7 @@
     if (p && p.catch) p.catch(() => {});
   };
   const sblocca = () => {
+    sbloccato = true;
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* non supportato */ }
     if (lettore && !lettore.paused) return; // sta già suonando, quindi è già sbloccato
     metti(SILENZIO);
@@ -51,7 +53,12 @@
   // con la scelta già attiva, il lettore si sblocca al primo tocco o tasto
   if (attivo) {
     const EVENTI = ["pointerdown", "keydown", "touchend"];
-    const sveglia = () => { sblocca(); EVENTI.forEach((e) => removeEventListener(e, sveglia, true)); };
+    const sveglia = (e) => {
+      if (sbloccato) return;
+      if (e.target && e.target.closest && e.target.closest(".suono")) return; // ci pensa il pulsante
+      sblocca();
+      EVENTI.forEach((n) => removeEventListener(n, sveglia, true));
+    };
     EVENTI.forEach((e) => addEventListener(e, sveglia, { capture: true, passive: true }));
   }
 
@@ -70,14 +77,17 @@
     b.setAttribute("aria-label", "Suono");
     b.insertAdjacentHTML("afterbegin", icona); // markup fisso scritto qui, nessun dato esterno
     b.addEventListener("click", () => {
-      attivo = !attivo;
-      try { localStorage.setItem(CHIAVE, attivo ? "1" : "0"); } catch { /* niente */ }
-      // fuori dall'apertura: un piccolo segnale di conferma;
-      // durante l'apertura: se il G7 si è già acceso, il suo rintocco parte adesso; altrimenti arriverà al momento giusto
+      // suono già scelto in una visita precedente ma non ancora sbloccato da un tocco:
+      // il primo tocco sul pulsante lo sblocca e basta, senza spegnerlo
+      if (!(attivo && !sbloccato)) {
+        attivo = !attivo;
+        try { localStorage.setItem(CHIAVE, attivo ? "1" : "0"); } catch { /* niente */ }
+      }
       if (attivo) {
+        // nessun suono di conferma: se il G7 dell'apertura è acceso e ancora sullo schermo,
+        // il suo rintocco parte adesso; altrimenti i suoni arriveranno al loro momento
         const intro = document.getElementById("intro");
-        const subito = !intro ? "ghiaccio" : document.documentElement.dataset.g7 === "acceso" ? "g7" : null;
-        if (subito) suona(subito); // parte dentro il tocco: così iPhone lo lascia suonare
+        if (intro && document.documentElement.dataset.g7 === "acceso") { sbloccato = true; suona("g7"); }
         else sblocca();
       } else if (lettore) {
         lettore.pause();
