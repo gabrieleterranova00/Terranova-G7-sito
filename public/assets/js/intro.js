@@ -76,7 +76,7 @@
     svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   };
   const camG7 = () => {
-    const s = Math.min(Math.min(VH * 0.4, 300) / 118, (VW * 0.62) / 92);
+    const s = Math.min(Math.min(VH * 0.4, 300) / 118, (VW * (VW < VH ? 0.46 : 0.62)) / 92);
     return { s, cx: 82, cy: 81 };
   };
   const camSport = () => {
@@ -98,17 +98,10 @@
     const v = (c) => [Math.log(c.s), c.cx, c.cy];
     const a = v(A), b = v(B), c = v(C);
     const m = a.map((_, i) => 2 * b[i] - (a[i] + c[i]) / 2);
+    // lo zoom non deve mai scendere sotto quello finale per poi risalire (sui telefoni accadeva)
+    m[0] = Math.min(Math.max(m[0], Math.min(a[0], c[0])), Math.max(a[0], c[0]));
     const r = a.map((_, i) => (1 - u) * (1 - u) * a[i] + 2 * (1 - u) * u * m[i] + u * u * c[i]);
     return { s: Math.exp(r[0]), cx: r[1], cy: r[2] };
-  };
-  // schermi verticali: l'inquadratura segue il contenuto (dalla G al 7 che scorre), così nulla esce dai bordi,
-  // poi si posa sulla scritta della pagina. Lo zoom scende sempre, senza rimbalzi.
-  const camVerticale = (t, cx7) => {
-    const sMax = Math.min((VW * 0.46) / 92, (VH * 0.36) / 118);
-    const sx = 30, dx = Math.max(128, cx7 + 6);
-    const fit = { s: Math.min(sMax, (VW * 0.86) / (dx - sx)), cx: (sx + dx) / 2, cy: 81 };
-    const C = camPagina(), w = morbida(seg(t, 2600, ATTERRA));
-    return { s: Math.exp(lerp(Math.log(fit.s), Math.log(C.s), w)), cx: lerp(fit.cx, C.cx, w), cy: lerp(fit.cy, C.cy, w) };
   };
   const applicaCam = (c) => {
     const ox = VW / 2 - c.cx * c.s, oy = VH / 2 - c.cy * c.s;
@@ -127,7 +120,7 @@
 
     // luce di ghiaccio sull’angolo del 7
     const sw = morbida(seg(t, 1100, 1500));
-    const pg = morbida(seg(t, 1700, 2450));
+    const pg = morbida(seg(t, 1700, VW < VH ? 2150 : 2450)); // sui telefoni la G si ritira prima, così resta nello schermo
     const ps = scivola(seg(t, 1700, 3000));
     const pw = morbida(seg(t, 1700, 2600));
     const cx = lerp(CX0, CX1, ps), L = lerp(L0, L1, morbida(seg(t, 1700, 2500)));
@@ -148,7 +141,7 @@
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    applicaCam(VW < VH ? camVerticale(t, cx) : camPercorso(morbida(seg(t, 1550, ATTERRA))));
+    applicaCam(camPercorso(morbida(seg(t, 1550, ATTERRA))));
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
