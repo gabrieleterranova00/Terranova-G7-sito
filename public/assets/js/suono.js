@@ -16,6 +16,9 @@
 
   // ---------------------------------------------------------------- motore
   const avvia = () => {
+    // iPhone/iPad: senza questa indicazione i suoni delle pagine web tacciono con il telefono in silenzioso.
+    // Il visitatore ha appena scelto di attivare il suono, quindi va trattato come riproduzione voluta.
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* non supportato */ }
     if (!ctx) {
       ctx = new AC();
       uscita = ctx.createGain();
@@ -28,9 +31,18 @@
       const d = rumore.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    // Safari sblocca l'audio solo se un suono parte nell'istante del tocco: un campione muto basta
+    const muto = ctx.createBufferSource();
+    muto.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    muto.connect(ctx.destination);
+    muto.start(0);
   };
-  const pronto = () => attivo && ctx && ctx.state === "running";
+  const pronto = () => {
+    if (!attivo || !ctx) return false;
+    if (ctx.state !== "running") ctx.resume().catch(() => {}); // per esempio dopo una telefonata («interrupted»)
+    return ctx.state === "running";
+  };
 
   const nota = (t, freq, vol, durata, pan = 0) => {
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -77,6 +89,12 @@
     },
   };
   const suona = (nome) => { if (pronto() && SUONI[nome]) SUONI[nome](); };
+  // subito dopo il tocco Safari può impiegare un attimo ad avviare l'audio: si aspetta che sia pronto
+  const appenaPronto = (nome) => {
+    if (!ctx) return;
+    if (ctx.state === "running") suona(nome);
+    else ctx.resume().then(() => suona(nome)).catch(() => {});
+  };
   window.tnSuono = { suona };
 
   // con la scelta già attiva, il motore si sveglia al primo tocco o tasto
@@ -103,7 +121,13 @@
       attivo = !attivo;
       try { localStorage.setItem(CHIAVE, attivo ? "1" : "0"); } catch { /* niente */ }
       // un piccolo segnale di conferma, ma non durante l'apertura: lì arriva subito il rintocco del G7
-      if (attivo) { avvia(); if (!document.getElementById("intro")) setTimeout(() => suona("ghiaccio"), 60); }
+      // durante l'apertura: se il G7 si è già acceso, il suo rintocco parte adesso; altrimenti arriverà al momento giusto
+      if (attivo) {
+        avvia();
+        const intro = document.getElementById("intro");
+        if (!intro) appenaPronto("ghiaccio");
+        else if (document.documentElement.dataset.g7 === "acceso") appenaPronto("g7");
+      }
       aggiorna();
     });
     dove.append(b);

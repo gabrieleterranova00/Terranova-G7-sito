@@ -229,7 +229,7 @@
     const t = now - start;
     frame(Math.min(t, FINE));
     // il G7 si accende: rintocco discreto (solo se il visitatore ha attivato il suono)
-    if (!suonato && t >= 1300) { suonato = true; if (window.tnSuono) window.tnSuono.suona("g7"); }
+    if (!suonato && t >= 1300) { suonato = true; root.dataset.g7 = "acceso"; if (window.tnSuono) window.tnSuono.suona("g7"); }
     if (t < FINE) raf = requestAnimationFrame(loop);
     else chiudi();
   };

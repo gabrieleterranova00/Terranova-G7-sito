@@ -353,7 +353,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 .suono[aria-pressed="true"] .suono__muto { opacity: 0; }
 .suono--barra { margin-left: 18px; width: 38px; height: 38px; }
 .topbar__inner .nav { margin-left: auto; }
-.suono--intro { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2; animation: tn-appari 1s ease .6s both; }
+.suono--intro { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2; animation: tn-appari .6s ease .15s both; }
 
 /* ------------------------------------------------------------------ dettagli di ghiaccio sulla schermata del lupo */
 .ghiaccio { position: absolute; z-index: 1; width: clamp(64px, 9vw, 118px); height: auto; pointer-events: none; overflow: visible; }
