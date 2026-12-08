@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 15 200 200" width="200" height="200"><rect x="0" y="15" width="200" height="200" fill="#050505"/><defs><linearGradient id="gpure" x1="0" y1="49" x2="0" y2="187" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F3F4F6"/><stop offset="0.35" stop-color="#CDD1D6"/><stop offset="0.6" stop-color="#A9AFB7"/><stop offset="1" stop-color="#D9DCE0"/></linearGradient></defs>
+<defs><radialGradient id="fl1" cx="131" cy="27" r="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2FAFF" stop-opacity="0.95"></stop><stop offset="0.45" stop-color="#8ECFF5" stop-opacity="0.45"></stop><stop offset="1" stop-color="#8ECFF5" stop-opacity="0"></stop></radialGradient><filter id="ff1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5"></feGaussianBlur></filter></defs>
+<path d="M147.49 73.65 A62 69 0 1 0 100 187 A59 44 0 0 0 159 143 V128" fill="none" stroke="url(#gpure)" stroke-width="3"></path>
+<path d="M147.14 86.07 A55 62 0 1 0 100 180 A52 37 0 0 0 152 143 V128" fill="none" stroke="url(#gpure)" stroke-width="1.2"></path>
+<path d="M165 128 H124" fill="none" stroke="url(#gpure)" stroke-width="2.4"></path>
+<polygon points="124,26 130.5,26 79.5,208 66.5,208" fill="#050505" stroke="#050505" stroke-width="6" stroke-linejoin="miter"></polygon>
+<polygon points="54,26 130.5,26 130.5,30.5 54,30.5" fill="#050505" stroke="#050505" stroke-width="6" stroke-linejoin="miter"></polygon>
+<polygon points="54,26 58.5,26 58.5,41 54,37" fill="#050505" stroke="#050505" stroke-width="6" stroke-linejoin="miter"></polygon>
+<path d="M56 28.5 H127 L73 208" fill="none" stroke="url(#fl1)" stroke-width="20" stroke-linejoin="round" filter="url(#ff1)" opacity="0.55"></path>
+<polygon points="124,26 130.5,26 79.5,208 66.5,208" fill="#E4E7EB"></polygon>
+<polygon points="54,26 130.5,26 130.5,30.5 54,30.5" fill="#E4E7EB"></polygon>
+<polygon points="54,26 58.5,26 58.5,41 54,37" fill="#E4E7EB"></polygon>
+<polygon points="124,26 130.5,26 79.5,208 66.5,208" fill="url(#fl1)"></polygon>
+<polygon points="54,26 130.5,26 130.5,30.5 54,30.5" fill="url(#fl1)"></polygon>
+<polygon points="54,26 58.5,26 58.5,41 54,37" fill="url(#fl1)"></polygon>
+<path d="M61 28.25 H126.5 L75.5 198" fill="none" stroke="#050505" stroke-width="1.1" stroke-linejoin="miter" stroke-linecap="round"></path>
+<path d="M105.39 56.3 A55 62 0 0 1 128.51 64.98" fill="none" stroke="#050505" stroke-width="7.2"></path>
+<path d="M105.39 56.3 A55 62 0 0 1 128.51 64.98" fill="none" stroke="url(#gpure)" stroke-width="1.2"></path>
+<path d="M94.43 186.72 A62 69 0 0 1 67.34 176.65" fill="none" stroke="#050505" stroke-width="9"></path>
+<path d="M94.43 186.72 A62 69 0 0 1 67.34 176.65" fill="none" stroke="url(#gpure)" stroke-width="3"></path></svg>
