@@ -110,7 +110,19 @@
 
   // ---------------------------------------------------------------- un fotogramma
   const ATTERRA = 4150;
-  function frame(t) {
+  const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
+  const FINE = ATTERRA + SOSTA;
+  // tiene dentro lo schermo tutto ciò che è visibile, da sinistra (Lx) a destra (Rx), con un margine
+  const contieni = (c, Lx, Rx) => {
+    const m = Math.min(24, VW * 0.05), avail = VW - 2 * m;
+    let { s, cx, cy } = c;
+    if ((Rx - Lx) * s > avail) s = avail / (Rx - Lx);
+    if (VW / 2 + (Lx - cx) * s < m) cx = Lx - (m - VW / 2) / s;
+    if (VW / 2 + (Rx - cx) * s > VW - m) cx = Rx - (VW / 2 - m) / s;
+    return { s, cx, cy };
+  };
+  function frame(tr) {
+    const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);
     // 1 · il G7 si disegna, come un solo gesto
     dash($("ig-out"), tratto(seg(t, 0, 1150)));
     dash($("ig-in"), tratto(seg(t, 150, 1250)));
@@ -130,18 +142,21 @@
     $("i-sweep").style.strokeWidth = W * 0.9;
     $("i-sweep").style.strokeDashoffset = (0.1 - sw * 0.38).toFixed(4);
     $("i-sweep").style.opacity = (seg(t, 1100, 1200) * (1 - seg(t, 1400, 1550))).toFixed(3);
-    // un punto di luce nitido sull'angolo del 7, con una piccola stella che ruota appena
-    const pl = esce(seg(t, 1300, 1650)), spegni = 1 - morbida(seg(t, 1700, 2150));
+    // luccichio: un nucleo bianco e raggi sottili che sfumano, si accende, pulsa una volta e si spegne
+    const pl = esce(seg(tr, 1300, 1600)), spegni = 1 - morbida(seg(tr, 1950, 2350));
+    const lampo = Math.sin(Math.PI * seg(tr, 1450, 1950));
     const g = $("i-glow");
     g.setAttribute("cx", (cx - 1).toFixed(2));
-    g.setAttribute("r", lerp(2, 7, pl).toFixed(2));
-    g.style.opacity = (pl * spegni).toFixed(3);
-    const r = lerp(3, 9, pl) * lerp(1, 0.6, 1 - spegni);
-    $("i-stella").setAttribute("transform", `translate(${(cx - 1).toFixed(2)} 29) rotate(${(lerp(-30, 15, seg(t, 1300, 2150))).toFixed(1)}) scale(${r.toFixed(2)})`);
+    g.setAttribute("r", (lerp(1.5, 4.5, pl) * (1 + 0.2 * lampo)).toFixed(2));
+    g.style.opacity = (0.75 * pl * spegni).toFixed(3);
+    const r = 10 * pl * (1 + 0.28 * lampo) * lerp(0.7, 1, spegni);
+    $("i-stella").setAttribute("transform", `translate(${(cx - 1).toFixed(2)} 29) rotate(${lerp(-8, 10, seg(tr, 1300, 2350)).toFixed(1)}) scale(${Math.max(r, 0.01).toFixed(2)})`);
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    applicaCam(camPercorso(morbida(seg(t, 1550, ATTERRA))));
+    const pxCam = t < 2850 ? 0 : scivola(seg(t, 3350, 4100));
+    const Rx = (t < 2850 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
+    applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Math.min(40, L) - 4, Rx));
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
@@ -201,7 +216,7 @@
     chiusa = true;
     cancelAnimationFrame(raf);
     misura();
-    frame(ATTERRA);
+    frame(FINE);
     intro.classList.add("intro--via");
     root.classList.remove("intro-attiva");
     setTimeout(fine, 700);
@@ -211,8 +226,8 @@
   const loop = (now) => {
     if (start === null) start = now;
     const t = now - start;
-    frame(Math.min(t, ATTERRA));
-    if (t < ATTERRA) raf = requestAnimationFrame(loop);
+    frame(Math.min(t, FINE));
+    if (t < FINE) raf = requestAnimationFrame(loop);
     else chiudi();
   };
 
