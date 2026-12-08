@@ -104,38 +104,45 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .scorri::after { content: ""; width: 1px; height: 34px; background: linear-gradient(currentColor, transparent); }
 
 /* ------------------------------------------------------------------ apertura
-   Il marchio emerge da una sottile fessura di luce, la doppia linea si apre dal centro,
-   un riflesso di ghiaccio lo attraversa una volta. Poi la pagina, poi il lupo che si disegna.
-   Nessuna schermata di attesa: la pagina si può scorrere da subito. Solo CSS.
-   Lo stato finale è quello di base, così con «riduci movimento» tutto è già al suo posto. */
-.hero__marchio { position: relative; animation: tn-emergi 1.2s cubic-bezier(.16, 1, .3, 1) .1s both; }
+   1. Il velo (#intro, guidato da intro.js): il G7 si disegna e prende luce, il 7 apre la scritta sportiva,
+      le lettere diventano eleganti e la scritta si posa esattamente sulla scritta della pagina.
+   2. La pagina: mentre il velo si ritira compaiono testo, pulsanti e barra; il lupo si disegna a linee
+      e i suoi occhi si accendono di ghiaccio. Si può già scorrere.
+   Lo stato finale è quello di base: con «riduci movimento» o senza JavaScript tutto è già al suo posto. */
+.intro { position: fixed; inset: 0; z-index: 100; background: var(--nero); transition: opacity .7s cubic-bezier(.4, 0, .2, 1);
+  animation: tn-sicura .6s ease 8s forwards; }
+.intro__svg { display: block; width: 100%; height: 100%; }
+.intro--via { opacity: 0; pointer-events: none; }
+.intro-attiva .hero--elegante *, .intro-attiva .hero--elegante *::after, .intro-attiva .topbar { animation-play-state: paused !important; }
+@keyframes tn-sicura { to { opacity: 0; visibility: hidden; } }
+
+.hero__marchio { position: relative; }
 .hero__marchio::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(100deg, transparent 38%, rgba(214, 236, 250, .9) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 135% 0;
   -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg") center / 100% 100% no-repeat;
   mask: url("../img/logo/scritta-elegante-maschera.svg") center / 100% 100% no-repeat;
-  animation: tn-luce 1.1s cubic-bezier(.45, 0, .25, 1) 1.05s both; }
-.hero__scritta rect { transform-box: fill-box; transform-origin: center; animation: tn-linea .85s cubic-bezier(.65, 0, .35, 1) .7s both; }
-.hero__scritta rect + rect { animation-delay: .8s; }
+  animation: tn-luce 1.2s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .hero--elegante .kicker, .hero__testo, .hero__azioni { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) both; }
-.hero--elegante .kicker { animation-delay: .95s; }
-.hero__testo { animation-delay: 1.05s; }
-.hero__azioni { animation-delay: 1.15s; }
-.topbar, .scorri { animation: tn-appari 1s ease 1.1s both; }
-/* il lupo si disegna a linee mentre la pagina è già usabile */
-.lupo__tratti path { stroke-dasharray: 1; stroke-width: 0; animation: tn-traccia 1.7s cubic-bezier(.45, 0, .2, 1) 1.15s both, tn-riempi .9s ease 2.3s both; }
-.lupo__occhi { animation: tn-appari .8s ease 2.7s both; }
+.hero--elegante .kicker { animation-delay: .35s; }
+.hero__testo { animation-delay: .45s; }
+.hero__azioni { animation-delay: .55s; }
+.topbar, .scorri { animation: tn-appari 1s ease .4s both; }
+/* il lupo si disegna a linee, poi si riempie */
+.lupo__tratti path { stroke-dasharray: 1; stroke-width: 0; animation: tn-traccia 1.6s cubic-bezier(.45, 0, .2, 1) .3s both, tn-riempi .9s ease 1.35s both; }
+.lupo__occhi { animation: tn-appari .7s ease 1.8s both; }
+/* luce di ghiaccio negli occhi: si accende, brilla una volta, resta come un riflesso */
+.lupo__alone, .lupo__stella { transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.lupo__alone { opacity: .32; animation: tn-alone 1.8s cubic-bezier(.3, 0, .2, 1) 2.15s both; }
+.lupo__stella { opacity: 0; animation: tn-stella 1.5s cubic-bezier(.3, 0, .2, 1) 2.3s both; }
+.lupo__stella + .lupo__stella { animation-delay: 2.42s; }
 
-@keyframes tn-emergi {
-  0% { opacity: 0; transform: translateY(12px); clip-path: inset(47% -2% 47% -2%); filter: blur(3px); }
-  45% { filter: blur(0); }
-  100% { opacity: 1; transform: none; clip-path: inset(-20% -2% -20% -2%); filter: blur(0); }
-}
-@keyframes tn-linea { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes tn-luce { 0% { opacity: 0; background-position: 135% 0; } 20%, 75% { opacity: .7; } 100% { opacity: 0; background-position: -35% 0; } }
 @keyframes tn-sali { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes tn-appari { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tn-traccia { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tn-alone { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: .32; transform: scale(.8); } }
+@keyframes tn-stella { 0% { opacity: 0; transform: scale(.2) rotate(-35deg); } 45% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(.55) rotate(20deg); } }
 @keyframes tn-riempi { from { fill-opacity: 0; stroke-width: 2.4px; } to { fill-opacity: 1; stroke-width: 0; } }
 @media (max-height: 700px) { .scorri { display: none; } .hero__contenuto { gap: 16px; } }
 
@@ -306,6 +313,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .intro { display: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .rivela { opacity: 1; transform: none; }
 }
