@@ -19,7 +19,7 @@
     if (!ctx) {
       ctx = new AC();
       uscita = ctx.createGain();
-      uscita.gain.value = 0.55;                   // volume generale: sottile
+      uscita.gain.value = 1;                      // volume generale: sottile (picco intorno a -21 dBFS)
       const morbido = ctx.createDynamicsCompressor(); // nessun picco improvviso
       morbido.threshold.value = -24; morbido.ratio.value = 4;
       uscita.connect(morbido).connect(ctx.destination);
