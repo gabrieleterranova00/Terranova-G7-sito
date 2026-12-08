@@ -42,9 +42,10 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
-# Foto, caratteri e loghi: cache lunga
+# Foto e loghi: cache lunga. Script, stili e suoni no: restano con la regola di Netlify
+# (il browser ricontrolla a ogni visita), così ogni aggiornamento arriva subito anche sui telefoni.
 [[headers]]
-  for = "/assets/*"
+  for = "/assets/img/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 

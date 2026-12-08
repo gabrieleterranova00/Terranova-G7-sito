@@ -13,49 +13,42 @@
 
   const CHIAVE = "tn-suono";
   const FILE = { g7: "/assets/audio/g7.mp3", ghiaccio: "/assets/audio/ghiaccio.mp3" };
+  const SILENZIO = "/assets/audio/silenzio.mp3";
   let attivo = false;
   try { attivo = localStorage.getItem(CHIAVE) === "1"; } catch { /* storage non disponibile */ }
 
-  // ---------------------------------------------------------------- lettori
-  let lettori = null;
-  const inUso = new WeakSet(); // lettori che stanno suonando davvero (lo sblocco non deve fermarli)
+  // ---------------------------------------------------------------- lettore
+  // Un solo lettore per entrambi i suoni (non si sovrappongono mai). iPhone/iPad lasciano suonare
+  // più tardi solo un lettore che è già partito, con il volume aperto, durante un tocco: nell'istante
+  // del tocco il lettore suona un attimo di silenzio vero; da lì in poi può suonare il G7 e il ghiaccio.
+  let lettore = null;
   const prepara = () => {
-    if (!lettori) {
-      lettori = {};
-      for (const [nome, src] of Object.entries(FILE)) {
-        const a = new Audio();
-        a.preload = "auto";
-        a.src = src;
-        a.addEventListener("ended", () => inUso.delete(a));
-        lettori[nome] = a;
-      }
+    if (!lettore) {
+      lettore = new Audio();
+      lettore.preload = "auto";
+      lettore.setAttribute("playsinline", "");
+      // i due file entrano subito nella cache del browser, così al momento giusto partono senza attese
+      Object.values(FILE).forEach((src) => { try { fetch(src).catch(() => {}); } catch { /* niente */ } });
     }
-    return lettori;
+    return lettore;
   };
-  // iPhone/iPad: un lettore può suonare più tardi solo se è partito una prima volta durante un tocco.
-  // Nell'istante del tocco ogni lettore parte muto e si ferma subito: da lì in poi è libero di suonare.
-  const sblocca = (salvo) => {
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* non supportato */ }
-    for (const [nome, a] of Object.entries(prepara())) {
-      if (nome === salvo || inUso.has(a)) continue;
-      a.muted = true;
-      const p = a.play();
-      const fine = () => { if (!inUso.has(a)) { a.pause(); a.currentTime = 0; } a.muted = false; };
-      if (p && p.then) p.then(fine, () => { a.muted = false; }); else fine();
-    }
-  };
-  const suona = (nome) => {
-    if (!attivo || !FILE[nome]) return;
-    const a = prepara()[nome];
-    inUso.add(a);
+  const metti = (src) => {
+    const a = prepara();
+    if (!a.src.endsWith(src)) a.src = src;
+    else try { a.currentTime = 0; } catch { /* non ancora caricato */ }
     a.muted = false;
-    try { a.currentTime = 0; } catch { /* non ancora caricato */ }
     const p = a.play();
-    if (p && p.catch) p.catch(() => inUso.delete(a));
+    if (p && p.catch) p.catch(() => {});
   };
+  const sblocca = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* non supportato */ }
+    if (lettore && !lettore.paused) return; // sta già suonando, quindi è già sbloccato
+    metti(SILENZIO);
+  };
+  const suona = (nome) => { if (attivo && FILE[nome]) metti(FILE[nome]); };
   window.tnSuono = { suona };
 
-  // con la scelta già attiva, i lettori si sbloccano al primo tocco o tasto
+  // con la scelta già attiva, il lettore si sblocca al primo tocco o tasto
   if (attivo) {
     const EVENTI = ["pointerdown", "keydown", "touchend"];
     const sveglia = () => { sblocca(); EVENTI.forEach((e) => removeEventListener(e, sveglia, true)); };
@@ -85,9 +78,9 @@
         const intro = document.getElementById("intro");
         const subito = !intro ? "ghiaccio" : document.documentElement.dataset.g7 === "acceso" ? "g7" : null;
         if (subito) suona(subito); // parte dentro il tocco: così iPhone lo lascia suonare
-        sblocca(subito);
-      } else if (lettori) {
-        Object.values(lettori).forEach((a) => { a.pause(); inUso.delete(a); });
+        else sblocca();
+      } else if (lettore) {
+        lettore.pause();
       }
       aggiorna();
     });
