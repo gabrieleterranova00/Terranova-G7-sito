@@ -11,7 +11,7 @@ Sito della marca TERRANOVA, con la **linea elegante** in apertura e la **linea s
 ## 1. Che cosa fa
 
 ### Area pubblica
-- **Apertura elegante**: lupo, scritta TERRANOVA con la doppia linea e testo di benvenuto (modificabile dal pannello).
+- **Apertura elegante**: la scritta TERRANOVA emerge da una sottile fessura di luce, la doppia linea si apre dal centro e un riflesso di ghiaccio la attraversa (circa 2 secondi, solo CSS, nessuna schermata di attesa). Poi compaiono testo e pulsanti, e il lupo si disegna a linee mentre la pagina è già utilizzabile. Con «riduci movimento» tutto è subito al suo posto.
 - **Collezione elegante** con filtri per T-shirt, Polo e Maglioni.
 - **Banda «La firma»** con il G7 elegante.
 - **Linea sportiva**: scritta con la T che diventa 7, simbolo Asse e le sei magliette. Passando sopra una maglietta si vede il retro.
