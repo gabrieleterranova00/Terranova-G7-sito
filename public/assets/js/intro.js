@@ -210,7 +210,7 @@
   }
 
   // ---------------------------------------------------------------- riproduzione
-  let start = null, raf = 0, chiusa = false;
+  let start = null, raf = 0, chiusa = false, suonato = false;
   const chiudi = () => {
     if (chiusa) return;
     chiusa = true;
@@ -222,11 +222,14 @@
     setTimeout(fine, 700);
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => removeEventListener(e, salta, true));
   };
-  const salta = () => chiudi();
+  // il pulsante del suono si può toccare senza saltare l'apertura
+  const salta = (e) => { if (!(e.target && e.target.closest && e.target.closest(".suono"))) chiudi(); };
   const loop = (now) => {
     if (start === null) start = now;
     const t = now - start;
     frame(Math.min(t, FINE));
+    // il G7 si accende: rintocco discreto (solo se il visitatore ha attivato il suono)
+    if (!suonato && t >= 1300) { suonato = true; root.dataset.g7 = "acceso"; if (window.tnSuono) window.tnSuono.suona("g7"); }
     if (t < FINE) raf = requestAnimationFrame(loop);
     else chiudi();
   };
