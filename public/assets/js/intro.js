@@ -101,6 +101,15 @@
     const r = a.map((_, i) => (1 - u) * (1 - u) * a[i] + 2 * (1 - u) * u * m[i] + u * u * c[i]);
     return { s: Math.exp(r[0]), cx: r[1], cy: r[2] };
   };
+  // schermi verticali: l'inquadratura segue il contenuto (dalla G al 7 che scorre), così nulla esce dai bordi,
+  // poi si posa sulla scritta della pagina. Lo zoom scende sempre, senza rimbalzi.
+  const camVerticale = (t, cx7) => {
+    const sMax = Math.min((VW * 0.46) / 92, (VH * 0.36) / 118);
+    const sx = 30, dx = Math.max(128, cx7 + 6);
+    const fit = { s: Math.min(sMax, (VW * 0.86) / (dx - sx)), cx: (sx + dx) / 2, cy: 81 };
+    const C = camPagina(), w = morbida(seg(t, 2600, ATTERRA));
+    return { s: Math.exp(lerp(Math.log(fit.s), Math.log(C.s), w)), cx: lerp(fit.cx, C.cx, w), cy: lerp(fit.cy, C.cy, w) };
+  };
   const applicaCam = (c) => {
     const ox = VW / 2 - c.cx * c.s, oy = VH / 2 - c.cy * c.s;
     scena.setAttribute("transform", `matrix(${c.s.toFixed(5)} 0 0 ${c.s.toFixed(5)} ${ox.toFixed(2)} ${oy.toFixed(2)})`);
@@ -128,13 +137,18 @@
     $("i-sweep").style.strokeWidth = W * 0.9;
     $("i-sweep").style.strokeDashoffset = (0.1 - sw * 0.38).toFixed(4);
     $("i-sweep").style.opacity = (seg(t, 1100, 1200) * (1 - seg(t, 1400, 1550))).toFixed(3);
+    // un punto di luce nitido sull'angolo del 7, con una piccola stella che ruota appena
+    const pl = esce(seg(t, 1300, 1650)), spegni = 1 - morbida(seg(t, 1700, 2150));
     const g = $("i-glow");
     g.setAttribute("cx", (cx - 1).toFixed(2));
-    g.setAttribute("r", lerp(10, 28, esce(seg(t, 1350, 1750))).toFixed(2));
-    g.style.opacity = (esce(seg(t, 1350, 1650)) * (1 - morbida(seg(t, 1750, 2350)))).toFixed(3);
+    g.setAttribute("r", lerp(2, 7, pl).toFixed(2));
+    g.style.opacity = (pl * spegni).toFixed(3);
+    const r = lerp(3, 9, pl) * lerp(1, 0.6, 1 - spegni);
+    $("i-stella").setAttribute("transform", `translate(${(cx - 1).toFixed(2)} 29) rotate(${(lerp(-30, 15, seg(t, 1300, 2150))).toFixed(1)}) scale(${r.toFixed(2)})`);
+    $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    applicaCam(camPercorso(morbida(seg(t, 1550, ATTERRA))));
+    applicaCam(VW < VH ? camVerticale(t, cx) : camPercorso(morbida(seg(t, 1550, ATTERRA))));
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
