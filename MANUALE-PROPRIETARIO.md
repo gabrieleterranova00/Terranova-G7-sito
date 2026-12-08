@@ -1,0 +1,70 @@
+# TERRANOVA · manuale del pannello
+
+Il pannello si apre all'indirizzo **`https://<tuo-sito>/admin/`**. Funziona anche dallo smartphone.
+
+## Primo accesso
+1. Su Netlify deve essere impostato il **codice di attivazione** (`ADMIN_SETUP_TOKEN`). Lo sceglie e lo custodisce il proprietario.
+2. Apri `https://<tuo-sito>/admin/attivazione.html`.
+3. Inserisci il codice, il tuo nome, la tua email e una password: almeno 10 caratteri, con lettere e numeri.
+4. Vai su `/admin/` ed entra.
+
+**Password dimenticata?** Apri la stessa pagina di attivazione, inserisci il codice e l'email del tuo account, poi scegli una nuova password.
+
+Dopo 8 tentativi sbagliati l'accesso si blocca per 15 minuti. La sessione dura 12 ore. Il pulsante **Esci** in alto chiude subito la sessione.
+
+## Richieste
+Sono i messaggi arrivati dal modulo del sito. Le nuove hanno il bordo dorato e sono contate accanto alla voce «Richieste».
+- **Ordine** o **informazioni**: lo indica l'etichetta in alto a sinistra.
+- Tocca l'email o il telefono per rispondere direttamente.
+- **Stato**: *Nuova → In lavorazione → Completata* (o *Annullata*). Si salva appena lo cambi.
+- **Note**: appunti interni che il cliente non vede. Premi «Salva note».
+- **Elimina**: cancella la richiesta per sempre.
+- **Elimina le richieste vecchie** (solo proprietario, in fondo alla pagina): cancella tutte le richieste ricevute prima di una data. Usala con regolarità: per la privacy i dati vanno tenuti solo per il tempo necessario.
+
+Se è stata attivata l'email di avviso, ogni nuova richiesta arriva anche per posta.
+
+## Prodotti
+- **Nuovo prodotto** apre il modulo; **Modifica** apre quello di un capo esistente.
+- **Prezzo**: scrivi per esempio `49,90`. Se lo lasci vuoto il sito mostra «Prezzo su richiesta».
+- **Linea**: *Elegante* compare nella parte alta del sito, *Sportiva* più in basso.
+- **Categoria**: serve ai filtri della linea elegante (T-shirt, Polo, Maglioni).
+- **Colori**: separati da virgola, per esempio `Nero, Bianco, Blu notte`. Compaiono nella scheda e nel modulo d'ordine.
+- **Taglie**: spunta quelle disponibili.
+- **Visibile sul sito**: togli la spunta per nascondere un capo senza cancellarlo. Si può fare anche dall'elenco con «Nascondi» o «Mostra».
+- **In evidenza**: mostra l'etichetta «In evidenza» sulla foto.
+- **Ordine nell'elenco**: i numeri più bassi vanno prima.
+- **Foto**:
+  - **Carica foto** prende le foto dal telefono o dal computer e le riduce da sola (JPG, PNG o WebP);
+  - **Scegli tra le foto esistenti** riusa foto già presenti;
+  - la **prima foto** è quella del catalogo; per le magliette sportive la seconda compare passando sopra con il mouse;
+  - usa ↑ e ↓ per cambiare l'ordine e × per togliere una foto;
+  - scrivi sempre una breve **descrizione** della foto (es. «T-shirt nera con il G7 argento»): serve a chi usa lettori di schermo e a Google.
+- Premi **Salva**. Il sito si aggiorna subito.
+
+## Testi e contatti
+- I testi delle due aperture del sito (elegante e sportiva), «Chi siamo» e «Come ordinare».
+- **Avviso in cima al sito**: una riga facoltativa, per esempio «Spedizioni in tutta Italia». Lascialo vuoto per non mostrarlo.
+- **Contatti**: email, telefono, WhatsApp (con prefisso, es. `393331234567`), Instagram (`@nome`), indirizzo e orari. I campi vuoti non compaiono sul sito.
+- **Titolare per l'informativa privacy**: nome o ragione sociale, indirizzo, partita IVA ed email. Compare nella pagina Privacy.
+
+## Account
+- **Cambia la tua password**: dopo il cambio si chiudono le altre sessioni aperte.
+- **Collaboratori** (solo proprietario):
+  - un collaboratore può gestire richieste, prodotti e testi, ma non gli account e il backup;
+  - per aggiungerlo scegli una password provvisoria e comunicagliela di persona; potrà cambiarla dalla sezione Account;
+  - **Rimuovi** gli toglie l'accesso subito.
+
+## Backup (solo proprietario)
+- **Scarica il backup**: un file con prodotti, testi, contatti e richieste.
+  - Contiene dati dei clienti: conservalo in un posto sicuro.
+  - Le password non sono incluse.
+  - Le foto caricate non sono incluse: tieni gli originali.
+- **Ripristina**: rimette prodotti e testi del file e aggiunge le richieste che mancano.
+- Consiglio: un backup al mese, e sempre prima di grandi modifiche.
+
+## Buone abitudini
+- Una persona, un account: non condividere la password.
+- Esci dal pannello quando usi un computer non tuo.
+- Rispondi alle richieste e poi segnale come «Completata».
+- Elimina periodicamente le richieste vecchie.
+- Il codice di attivazione e le chiavi su Netlify non vanno mai mandati per email o chat.
