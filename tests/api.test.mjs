@@ -1,0 +1,260 @@
+// API tests: run with `npm test`. They use a temporary folder instead of Netlify Blobs.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const dir = mkdtempSync(path.join(tmpdir(), "terranova-test-"));
+process.env.TN_LOCAL_STORE = dir;
+process.env.ADMIN_SETUP_TOKEN = "codice-di-prova-lungo-abbastanza-123";
+const { default: api } = await import("../netlify/functions/api.mjs");
+
+const ORIGIN = "http://localhost:8888";
+let ipCounter = 1;
+
+async function call(method, p, { body, cookie, origin = ORIGIN, headers = {}, ip, raw, type } = {}) {
+  const h = { ...headers };
+  if (origin) h.origin = origin;
+  if (cookie) h.cookie = cookie;
+  let payload;
+  if (raw) {
+    payload = raw;
+    h["content-type"] = type;
+    h["content-length"] = String(raw.length);
+  } else if (body !== undefined) {
+    payload = JSON.stringify(body);
+    h["content-type"] = "application/json";
+  }
+  const res = await api(new Request(ORIGIN + p, { method, headers: h, body: payload }), { ip: ip || "10.0.0.1" });
+  const ct = res.headers.get("content-type") || "";
+  const data = ct.includes("json") ? await res.json() : new Uint8Array(await res.arrayBuffer());
+  return { status: res.status, data, headers: res.headers };
+}
+
+const cookieOf = (res) => (res.headers.get("set-cookie") || "").split(";")[0];
+const OWNER = { email: "proprietario@example.com", password: "Lupo-bianco-2026" };
+let owner;
+
+after(() => rmSync(dir, { recursive: true, force: true }));
+
+test("il catalogo pubblico parte dai prodotti iniziali", async () => {
+  const r = await call("GET", "/api/catalogo", { origin: null });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.products.length, 14);
+  assert.ok(r.data.products.every((p) => p.visible));
+  assert.equal(r.data.products.filter((p) => p.line === "sportiva").length, 6);
+  assert.equal(r.data.settings.contatti.email, "");
+  assert.equal(r.data.settings.passwordHash, undefined);
+});
+
+test("indirizzi sconosciuti e metodi sbagliati", async () => {
+  assert.equal((await call("GET", "/api/niente")).status, 404);
+  assert.equal((await call("DELETE", "/api/catalogo")).status, 405);
+});
+
+test("richiesta di un cliente: valida, poi errori di validazione", async () => {
+  const ok = await call("POST", "/api/richieste", { ip: "10.1.0.1", body: {
+    tipo: "ordine", nome: "Mario Rossi", email: "mario@example.com", telefono: "+39 333 1234567",
+    prodottoId: "maglione-lupo", colore: "Blu notte", taglia: "L", quantita: 2, messaggio: "", consenso: true } });
+  assert.equal(ok.status, 201, JSON.stringify(ok.data));
+  const bad = async (patch, ip) => call("POST", "/api/richieste", { ip, body: {
+    tipo: "informazioni", nome: "Anna", email: "anna@example.com", messaggio: "Ciao", consenso: true, ...patch } });
+  assert.equal((await bad({ consenso: false }, "10.1.0.2")).status, 400);
+  assert.equal((await bad({ email: "non-una-email" }, "10.1.0.3")).status, 400);
+  assert.equal((await bad({ sito: "http://spam.example" }, "10.1.0.4")).status, 400);
+  assert.equal((await bad({ messaggio: "" }, "10.1.0.5")).status, 400);
+  assert.equal((await bad({ tipo: "ordine", prodottoId: "non-esiste" }, "10.1.0.6")).status, 400);
+  assert.equal((await bad({ nome: "x".repeat(200) }, "10.1.0.7")).status, 400);
+  const foreign = await call("POST", "/api/richieste", { origin: "https://altro-sito.example", ip: "10.1.0.8", body: {} });
+  assert.equal(foreign.status, 403);
+});
+
+test("troppe richieste dallo stesso indirizzo vengono fermate", async () => {
+  const body = { tipo: "informazioni", nome: "Test", email: "t@example.com", messaggio: "prova", consenso: true };
+  for (let i = 0; i < 6; i++) assert.equal((await call("POST", "/api/richieste", { ip: "10.2.0.1", body })).status, 201);
+  assert.equal((await call("POST", "/api/richieste", { ip: "10.2.0.1", body })).status, 429);
+  assert.equal((await call("POST", "/api/richieste", { ip: "10.2.0.2", body })).status, 201);
+});
+
+test("attivazione del proprietario con il codice", async () => {
+  const wrong = await call("POST", "/api/auth/attivazione", { ip: "10.3.0.1", body: { token: "sbagliato-sbagliato-sbagliato", ...OWNER } });
+  assert.equal(wrong.status, 403);
+  const weak = await call("POST", "/api/auth/attivazione", { ip: "10.3.0.1", body: { token: process.env.ADMIN_SETUP_TOKEN, email: OWNER.email, password: "corta" } });
+  assert.equal(weak.status, 400);
+  const ok = await call("POST", "/api/auth/attivazione", { ip: "10.3.0.1", body: { token: process.env.ADMIN_SETUP_TOKEN, ...OWNER, nome: "Titolare" } });
+  assert.equal(ok.status, 201, JSON.stringify(ok.data));
+  assert.equal(ok.data.azione, "proprietario-creato");
+  const second = await call("POST", "/api/auth/attivazione", { ip: "10.3.0.1", body: { token: process.env.ADMIN_SETUP_TOKEN, email: "intruso@example.com", password: "Password-1234" } });
+  assert.equal(second.status, 409);
+  const saved = await call("POST", "/api/auth/attivazione", { origin: null, ip: "10.3.0.1", body: { token: process.env.ADMIN_SETUP_TOKEN, ...OWNER } });
+  assert.equal(saved.status, 403, "senza origine la richiesta è rifiutata");
+});
+
+test("senza il codice impostato l'attivazione è disabilitata", async () => {
+  const t = process.env.ADMIN_SETUP_TOKEN;
+  process.env.ADMIN_SETUP_TOKEN = "";
+  const r = await call("POST", "/api/auth/attivazione", { ip: "10.3.1.1", body: { token: "x", ...OWNER } });
+  process.env.ADMIN_SETUP_TOKEN = t;
+  assert.equal(r.status, 403);
+});
+
+test("accesso: password sbagliata, poi giusta con cookie sicuro", async () => {
+  const no = await call("POST", "/api/auth/accesso", { ip: "10.4.0.1", body: { email: OWNER.email, password: "sbagliata-123" } });
+  assert.equal(no.status, 401);
+  const ok = await call("POST", "/api/auth/accesso", { ip: "10.4.0.1", body: { email: "PROPRIETARIO@example.com ", password: OWNER.password } });
+  assert.equal(ok.status, 200);
+  const sc = ok.headers.get("set-cookie");
+  for (const flag of ["HttpOnly", "Secure", "SameSite=Strict", "Path=/"]) assert.ok(sc.includes(flag), flag);
+  assert.ok(sc.startsWith("__Host-tn_sess="));
+  owner = cookieOf(ok);
+  const me = await call("GET", "/api/auth/io", { cookie: owner });
+  assert.equal(me.status, 200);
+  assert.equal(me.data.utente.role, "proprietario");
+  assert.equal(me.data.utente.passwordHash, undefined);
+});
+
+test("dopo troppi tentativi sbagliati l'accesso si blocca", async () => {
+  for (let i = 0; i < 8; i++) {
+    const r = await call("POST", "/api/auth/accesso", { ip: "10.5.0.1", body: { email: OWNER.email, password: `errata-${i}-xx` } });
+    assert.equal(r.status, 401);
+  }
+  const blocked = await call("POST", "/api/auth/accesso", { ip: "10.5.0.1", body: OWNER });
+  assert.equal(blocked.status, 429);
+  const other = await call("POST", "/api/auth/accesso", { ip: "10.5.0.2", body: OWNER });
+  assert.equal(other.status, 200);
+});
+
+test("le funzioni del pannello richiedono l'accesso", async () => {
+  for (const [m, p] of [["GET", "/api/admin/prodotti"], ["GET", "/api/admin/richieste"], ["GET", "/api/admin/contenuti"], ["GET", "/api/admin/backup"], ["GET", "/api/admin/utenti"]]) {
+    assert.equal((await call(m, p)).status, 401, p);
+  }
+  assert.equal((await call("GET", "/api/admin/prodotti", { cookie: "__Host-tn_sess=falso" })).status, 401);
+});
+
+test("le modifiche dal pannello devono venire dal sito", async () => {
+  const body = { name: "Prova", line: "elegante", category: "t-shirt", visible: true };
+  assert.equal((await call("POST", "/api/admin/prodotti", { cookie: owner, origin: null, body })).status, 403);
+  assert.equal((await call("POST", "/api/admin/prodotti", { cookie: owner, origin: "https://evil.example", body })).status, 403);
+});
+
+test("prodotti: crea, valida, nascondi, elimina", async () => {
+  const bad = await call("POST", "/api/admin/prodotti", { cookie: owner, body: { name: "X", line: "elegante", category: "t-shirt" } });
+  assert.equal(bad.status, 400);
+  const badImg = await call("POST", "/api/admin/prodotti", { cookie: owner, body: {
+    name: "Felpa Test", line: "sportiva", category: "felpa", images: [{ src: "javascript:alert(1)", alt: "x" }] } });
+  assert.equal(badImg.status, 400);
+  const created = await call("POST", "/api/admin/prodotti", { cookie: owner, body: {
+    name: "Felpa Test", line: "sportiva", category: "felpa", price: "59,90", colors: ["Nero"], sizes: ["M", "L"],
+    images: [{ src: "/assets/img/prodotti/sport-01-la-linea-nera-oro-fronte-1200.webp", thumb: "/assets/img/prodotti/sport-01-la-linea-nera-oro-fronte-600.webp", alt: "felpa" }],
+    visible: true, order: 50, description: "<script>alert(1)</script>" } });
+  assert.equal(created.status, 201, JSON.stringify(created.data));
+  assert.equal(created.data.product.price, 59.9);
+  assert.equal(created.data.product.id, "felpa-test");
+  let pub = await call("GET", "/api/catalogo");
+  assert.ok(pub.data.products.some((p) => p.id === "felpa-test"));
+  const hidden = await call("PUT", "/api/admin/prodotti/felpa-test", { cookie: owner, body: { ...created.data.product, visible: false } });
+  assert.equal(hidden.status, 200);
+  pub = await call("GET", "/api/catalogo");
+  assert.ok(!pub.data.products.some((p) => p.id === "felpa-test"));
+  assert.equal((await call("DELETE", "/api/admin/prodotti/felpa-test", { cookie: owner })).status, 200);
+  assert.equal((await call("DELETE", "/api/admin/prodotti/felpa-test", { cookie: owner })).status, 404);
+});
+
+test("richieste nel pannello: elenco, stato, note, eliminazione", async () => {
+  const list = await call("GET", "/api/admin/richieste", { cookie: owner });
+  assert.equal(list.status, 200);
+  const r = list.data.richieste.find((x) => x.nome === "Mario Rossi");
+  assert.ok(r);
+  assert.equal(r.prodotto, "Maglione Lupo");
+  assert.equal(r.stato, "nuova");
+  const up = await call("PATCH", `/api/admin/richieste/${r.id}`, { cookie: owner, body: { stato: "in-lavorazione", note: "Richiamare giovedì" } });
+  assert.equal(up.status, 200);
+  assert.equal(up.data.richiesta.stato, "in-lavorazione");
+  assert.equal((await call("PATCH", `/api/admin/richieste/${r.id}`, { cookie: owner, body: { stato: "boh" } })).status, 400);
+  const again = await call("GET", "/api/admin/richieste", { cookie: owner });
+  assert.equal(again.data.richieste.find((x) => x.id === r.id).note, "Richiamare giovedì");
+  assert.equal((await call("DELETE", `/api/admin/richieste/${r.id}`, { cookie: owner })).status, 200);
+  assert.equal((await call("DELETE", `/api/admin/richieste/${r.id}`, { cookie: owner })).status, 404);
+});
+
+test("contenuti e contatti", async () => {
+  const cur = (await call("GET", "/api/admin/contenuti", { cookie: owner })).data.settings;
+  const bad = await call("PUT", "/api/admin/contenuti", { cookie: owner, body: { ...cur, contatti: { ...cur.contatti, email: "sbagliata" } } });
+  assert.equal(bad.status, 400);
+  const ok = await call("PUT", "/api/admin/contenuti", { cookie: owner, body: { ...cur, contatti: { ...cur.contatti, email: "info@terranova.example", instagram: "@terranova" }, orari: "Lun–Ven 9–18" } });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  const pub = await call("GET", "/api/catalogo");
+  assert.equal(pub.data.settings.contatti.email, "info@terranova.example");
+  assert.equal(pub.data.settings.orari, "Lun–Ven 9–18");
+});
+
+test("foto: solo immagini vere, servite con il tipo giusto, protette se in uso", async () => {
+  const fake = new TextEncoder().encode("<svg onload=alert(1)></svg>....");
+  assert.equal((await call("POST", "/api/admin/media", { cookie: owner, raw: fake, type: "image/png" })).status, 415);
+  assert.equal((await call("POST", "/api/admin/media", { cookie: owner, raw: fake, type: "image/svg+xml" })).status, 415);
+  const png = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+  const up = await call("POST", "/api/admin/media?nome=prova.png", { cookie: owner, raw: png, type: "image/png" });
+  assert.equal(up.status, 201, JSON.stringify(up.data));
+  const got = await call("GET", up.data.url, { origin: null });
+  assert.equal(got.status, 200);
+  assert.equal(got.headers.get("content-type"), "image/png");
+  assert.equal(got.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(got.data.length, png.length);
+  const p = await call("POST", "/api/admin/prodotti", { cookie: owner, body: { name: "Con foto", line: "elegante", category: "altro", images: [{ src: up.data.url, alt: "x" }], visible: false } });
+  assert.equal(p.status, 201);
+  assert.equal((await call("DELETE", `/api/admin/media/${up.data.key}`, { cookie: owner })).status, 409);
+  await call("DELETE", `/api/admin/prodotti/${p.data.product.id}`, { cookie: owner });
+  assert.equal((await call("DELETE", `/api/admin/media/${up.data.key}`, { cookie: owner })).status, 200);
+});
+
+test("collaboratori: possono lavorare ma non gestire account e backup", async () => {
+  const add = await call("POST", "/api/admin/utenti", { cookie: owner, body: { email: "staff@example.com", password: "Collabora-2026", nome: "Luca" } });
+  assert.equal(add.status, 201);
+  assert.equal((await call("POST", "/api/admin/utenti", { cookie: owner, body: { email: "staff@example.com", password: "Collabora-2026" } })).status, 409);
+  const login = await call("POST", "/api/auth/accesso", { ip: "10.6.0.1", body: { email: "staff@example.com", password: "Collabora-2026" } });
+  assert.equal(login.status, 200);
+  const staff = cookieOf(login);
+  assert.equal((await call("GET", "/api/admin/prodotti", { cookie: staff })).status, 200);
+  assert.equal((await call("GET", "/api/admin/richieste", { cookie: staff })).status, 200);
+  assert.equal((await call("GET", "/api/admin/utenti", { cookie: staff })).status, 403);
+  assert.equal((await call("GET", "/api/admin/backup", { cookie: staff })).status, 403);
+  assert.equal((await call("POST", "/api/admin/richieste/pulizia", { cookie: staff, body: { prima: "2100-01-01" } })).status, 403);
+  const del = await call("DELETE", "/api/admin/utenti", { cookie: owner, body: { email: "staff@example.com" } });
+  assert.equal(del.status, 200);
+  assert.equal((await call("GET", "/api/admin/prodotti", { cookie: staff })).status, 401, "la sessione del collaboratore eliminato non vale più");
+  assert.equal((await call("DELETE", "/api/admin/utenti", { cookie: owner, body: { email: OWNER.email } })).status, 400);
+});
+
+test("backup senza password e ripristino", async () => {
+  const b = await call("GET", "/api/admin/backup", { cookie: owner });
+  assert.equal(b.status, 200);
+  assert.ok(b.headers.get("content-disposition").includes("attachment"));
+  const text = JSON.stringify(b.data);
+  assert.ok(!text.includes("passwordHash") && !text.includes("scrypt$"));
+  assert.equal(b.data.products.length, 14);
+  const changed = { ...b.data, products: b.data.products.slice(0, 3) };
+  const r = await call("POST", "/api/admin/ripristino", { cookie: owner, body: changed });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal((await call("GET", "/api/catalogo")).data.products.length, 3);
+  assert.equal((await call("POST", "/api/admin/ripristino", { cookie: owner, body: { products: [] } })).status, 400);
+  await call("POST", "/api/admin/ripristino", { cookie: owner, body: b.data });
+  assert.equal((await call("GET", "/api/catalogo")).data.products.length, 14);
+});
+
+test("cambio password e uscita chiudono le sessioni", async () => {
+  const wrong = await call("POST", "/api/auth/password", { cookie: owner, body: { attuale: "no", nuova: "Nuova-password-99" } });
+  assert.equal(wrong.status, 400);
+  const ch = await call("POST", "/api/auth/password", { cookie: owner, body: { attuale: OWNER.password, nuova: "Nuova-password-99" } });
+  assert.equal(ch.status, 200);
+  assert.equal((await call("GET", "/api/auth/io", { cookie: owner })).data.utente, null, "la vecchia sessione è chiusa");
+  owner = cookieOf(ch);
+  assert.equal((await call("GET", "/api/auth/io", { cookie: owner })).data.utente.email, OWNER.email);
+  assert.equal((await call("POST", "/api/auth/uscita", { cookie: owner })).status, 200);
+  assert.equal((await call("GET", "/api/auth/io", { cookie: owner })).data.utente, null);
+  assert.equal((await call("GET", "/api/admin/prodotti", { cookie: owner })).status, 401);
+  const rec = await call("POST", "/api/auth/attivazione", { ip: "10.7.0.1", body: { token: process.env.ADMIN_SETUP_TOKEN, email: OWNER.email, password: "Recuperata-2026" } });
+  assert.equal(rec.status, 200);
+  assert.equal(rec.data.azione, "password-reimpostata");
+  assert.equal((await call("POST", "/api/auth/accesso", { ip: "10.7.0.2", body: { email: OWNER.email, password: "Recuperata-2026" } })).status, 200);
+});
