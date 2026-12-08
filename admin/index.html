@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pannello · TERRANOVA</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/admin.css">
+<script src="/assets/js/admin.js" defer></script>
+</head>
+<body>
+<header class="testata">
+  <img src="/assets/img/logo/scritta-elegante-avorio.svg" alt="TERRANOVA" width="150" height="24">
+  <span class="testata__etichetta">Pannello</span>
+  <div class="testata__utente" id="utente" hidden>
+    <span id="utente-nome"></span>
+    <button type="button" class="link" id="esci">Esci</button>
+  </div>
+</header>
+
+<!-- accesso -->
+<main id="vista-accesso" class="accesso" hidden>
+  <form class="riquadro" id="form-accesso" novalidate>
+    <h1>Accedi</h1>
+    <p class="aiuto">Area riservata ai gestori del sito.</p>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="messaggio" role="alert" hidden></p>
+    <button class="btn" type="submit">Entra</button>
+    <p class="aiuto">Primo accesso o password dimenticata? <a href="/admin/attivazione.html">Attiva o recupera l'account</a>.</p>
+  </form>
+</main>
+
+<!-- pannello -->
+<div id="vista-pannello" class="pannello" hidden>
+  <nav class="schede" aria-label="Sezioni del pannello">
+    <button type="button" data-scheda="richieste" aria-current="page">Richieste <span class="contatore" id="conta-nuove" hidden></span></button>
+    <button type="button" data-scheda="prodotti">Prodotti</button>
+    <button type="button" data-scheda="contenuti">Testi e contatti</button>
+    <button type="button" data-scheda="account">Account</button>
+    <button type="button" data-scheda="backup" data-solo-proprietario hidden>Backup</button>
+    <a class="schede__sito" href="/" target="_blank" rel="noopener">Apri il sito ↗</a>
+  </nav>
+
+  <main class="contenuto">
+    <p class="avviso" id="avviso" role="status" hidden></p>
+
+    <!-- richieste -->
+    <section id="scheda-richieste" class="scheda">
+      <div class="intestazione">
+        <h1>Richieste dei clienti</h1>
+        <div class="strumenti">
+          <label class="compatto">Stato
+            <select id="filtro-stato">
+              <option value="">Tutte</option>
+              <option value="nuova">Nuove</option>
+              <option value="in-lavorazione">In lavorazione</option>
+              <option value="completata">Completate</option>
+              <option value="annullata">Annullate</option>
+            </select>
+          </label>
+          <label class="compatto">Cerca<input id="cerca-richieste" type="search" placeholder="Nome, email, capo"></label>
+          <button type="button" class="btn btn--secondario" id="aggiorna-richieste">Aggiorna</button>
+        </div>
+      </div>
+      <div id="elenco-richieste" class="elenco"></div>
+      <details class="pulizia" data-solo-proprietario hidden>
+        <summary>Elimina le richieste vecchie</summary>
+        <p class="aiuto">Per la privacy conviene non tenere i dati più del necessario. Elimina tutte le richieste ricevute prima di una data.</p>
+        <form id="form-pulizia" class="riga">
+          <label class="compatto">Ricevute prima del<input type="date" name="prima" required></label>
+          <button class="btn btn--pericolo" type="submit">Elimina</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- prodotti -->
+    <section id="scheda-prodotti" class="scheda" hidden>
+      <div class="intestazione">
+        <h1>Prodotti</h1>
+        <div class="strumenti">
+          <label class="compatto">Linea
+            <select id="filtro-linea"><option value="">Tutte</option><option value="elegante">Elegante</option><option value="sportiva">Sportiva</option></select>
+          </label>
+          <button type="button" class="btn" id="nuovo-prodotto">Nuovo prodotto</button>
+        </div>
+      </div>
+      <div id="elenco-prodotti" class="tabella-prodotti"></div>
+
+      <form id="form-prodotto" class="riquadro editor" hidden novalidate>
+        <h2 id="titolo-editor">Nuovo prodotto</h2>
+        <div class="griglia-2">
+          <label>Nome<input name="name" required maxlength="80"></label>
+          <label>Prezzo in euro<input name="price" inputmode="decimal" placeholder="Vuoto = «Prezzo su richiesta»"></label>
+          <label>Linea<select name="line"><option value="elegante">Elegante</option><option value="sportiva">Sportiva</option></select></label>
+          <label>Categoria<select name="category">
+            <option value="t-shirt">T-shirt</option><option value="polo">Polo</option><option value="maglione">Maglione</option>
+            <option value="felpa">Felpa</option><option value="accessori">Accessori</option><option value="altro">Altro</option></select></label>
+        </div>
+        <label>Descrizione<textarea name="description" rows="4" maxlength="1500"></textarea></label>
+        <label>Colori <span class="aiuto">(separati da virgola)</span><input name="colors" placeholder="Nero, Bianco, Blu notte"></label>
+        <fieldset class="taglie"><legend>Taglie disponibili</legend><div id="taglie"></div></fieldset>
+        <div class="griglia-3">
+          <label class="spunta"><input type="checkbox" name="visible"> Visibile sul sito</label>
+          <label class="spunta"><input type="checkbox" name="featured"> In evidenza</label>
+          <label>Ordine nell'elenco<input name="order" type="number" min="0" max="9999" value="0"></label>
+        </div>
+        <fieldset class="foto">
+          <legend>Foto</legend>
+          <p class="aiuto">La prima foto è quella mostrata nel catalogo. Le foto caricate vengono ridotte automaticamente.</p>
+          <div id="foto-prodotto" class="foto-elenco"></div>
+          <div class="riga">
+            <label class="btn btn--secondario carica">Carica foto<input type="file" id="carica-foto" accept="image/jpeg,image/png,image/webp" multiple></label>
+            <button type="button" class="btn btn--secondario" id="scegli-foto">Scegli tra le foto esistenti</button>
+          </div>
+          <div id="archivio-foto" class="archivio" hidden></div>
+        </fieldset>
+        <p class="messaggio" role="alert" hidden></p>
+        <div class="riga">
+          <button class="btn" type="submit">Salva</button>
+          <button class="btn btn--secondario" type="button" id="annulla-prodotto">Annulla</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- testi e contatti -->
+    <section id="scheda-contenuti" class="scheda" hidden>
+      <div class="intestazione"><h1>Testi e contatti</h1></div>
+      <form id="form-contenuti" class="riquadro" novalidate>
+        <h2>Linea elegante (apertura del sito)</h2>
+        <label>Titolo<input name="heroElegante.titolo" maxlength="80"></label>
+        <label>Testo<textarea name="heroElegante.testo" rows="2" maxlength="400"></textarea></label>
+        <h2>Linea sportiva</h2>
+        <label>Titolo<input name="heroSportiva.titolo" maxlength="80"></label>
+        <label>Testo<textarea name="heroSportiva.testo" rows="2" maxlength="400"></textarea></label>
+        <h2>Chi siamo e ordini</h2>
+        <label>Chi siamo<textarea name="chiSiamo" rows="5" maxlength="2000"></textarea></label>
+        <label>Come ordinare (sopra il modulo)<textarea name="ordini" rows="3" maxlength="600"></textarea></label>
+        <label>Avviso in cima al sito <span class="aiuto">(vuoto = nessun avviso; es. «Spedizioni in tutta Italia»)</span><input name="avviso" maxlength="160"></label>
+        <h2>Contatti <span class="aiuto">— i campi vuoti non compaiono sul sito</span></h2>
+        <div class="griglia-2">
+          <label>Email<input name="contatti.email" type="email"></label>
+          <label>Telefono<input name="contatti.telefono" type="tel"></label>
+          <label>WhatsApp <span class="aiuto">(con prefisso, es. 393331234567)</span><input name="contatti.whatsapp" inputmode="numeric"></label>
+          <label>Instagram <span class="aiuto">(@nome o link)</span><input name="contatti.instagram"></label>
+        </div>
+        <label>Indirizzo <span class="aiuto">(se c'è un punto vendita o showroom)</span><input name="contatti.indirizzo" maxlength="200"></label>
+        <label>Orari <span class="aiuto">(es. «Rispondiamo dal lunedì al venerdì, 9–18»)</span><input name="orari" maxlength="300"></label>
+        <label>Titolare per l'informativa privacy <span class="aiuto">(nome o ragione sociale, indirizzo, P. IVA, email)</span><textarea name="titolare" rows="2" maxlength="300"></textarea></label>
+        <p class="messaggio" role="alert" hidden></p>
+        <button class="btn" type="submit">Salva</button>
+      </form>
+    </section>
+
+    <!-- account -->
+    <section id="scheda-account" class="scheda" hidden>
+      <div class="intestazione"><h1>Account</h1></div>
+      <form id="form-password" class="riquadro" novalidate>
+        <h2>Cambia la tua password</h2>
+        <label>Password attuale<input name="attuale" type="password" autocomplete="current-password" required></label>
+        <label>Nuova password <span class="aiuto">(almeno 10 caratteri, lettere e numeri)</span><input name="nuova" type="password" autocomplete="new-password" required></label>
+        <p class="messaggio" role="alert" hidden></p>
+        <button class="btn" type="submit">Cambia password</button>
+      </form>
+      <div class="riquadro" data-solo-proprietario hidden>
+        <h2>Persone che possono entrare</h2>
+        <div id="elenco-utenti" class="elenco"></div>
+        <form id="form-utente" novalidate>
+          <h3>Aggiungi un collaboratore</h3>
+          <p class="aiuto">Il collaboratore può gestire richieste, prodotti e testi, ma non gli account e il backup. Comunicagli la password provvisoria a voce: potrà cambiarla dalla sezione Account.</p>
+          <div class="griglia-2">
+            <label>Nome<input name="nome" maxlength="80"></label>
+            <label>Email<input name="email" type="email" required></label>
+            <label>Password provvisoria<input name="password" type="text" autocomplete="off" required></label>
+            <label>Ruolo<select name="role"><option value="collaboratore">Collaboratore</option><option value="proprietario">Proprietario</option></select></label>
+          </div>
+          <p class="messaggio" role="alert" hidden></p>
+          <button class="btn" type="submit">Aggiungi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- backup -->
+    <section id="scheda-backup" class="scheda" hidden>
+      <div class="intestazione"><h1>Backup</h1></div>
+      <div class="riquadro">
+        <h2>Scarica un backup</h2>
+        <p class="aiuto">Un file con prodotti, testi, contatti e richieste. Le password non sono incluse. Conservalo in un posto sicuro: contiene dati personali dei clienti.</p>
+        <button class="btn" type="button" id="scarica-backup">Scarica il backup</button>
+      </div>
+      <form class="riquadro" id="form-ripristino" novalidate>
+        <h2>Ripristina da un backup</h2>
+        <p class="aiuto">Sostituisce prodotti, testi e contatti con quelli del file e aggiunge le richieste che mancano. Gli account non cambiano.</p>
+        <input type="file" name="file" accept="application/json,.json" required aria-label="File del backup">
+        <p class="messaggio" role="alert" hidden></p>
+        <button class="btn btn--pericolo" type="submit">Ripristina</button>
+      </form>
+    </section>
+  </main>
+</div>
+<noscript><p class="riquadro">Per usare il pannello serve JavaScript attivo.</p></noscript>
+</body>
+</html>

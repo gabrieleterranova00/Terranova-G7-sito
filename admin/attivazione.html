@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Attivazione · TERRANOVA</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/admin.css">
+<script src="/assets/js/admin.js" defer></script>
+</head>
+<body>
+<header class="testata">
+  <img src="/assets/img/logo/scritta-elegante-avorio.svg" alt="TERRANOVA" width="150" height="24">
+  <span class="testata__etichetta">Attivazione</span>
+</header>
+<main class="accesso">
+  <form class="riquadro" id="form-attivazione" novalidate>
+    <h1>Attiva o recupera l'account</h1>
+    <p class="aiuto">Serve il <strong>codice di attivazione</strong> che il proprietario ha impostato su Netlify (variabile <code>ADMIN_SETUP_TOKEN</code>).</p>
+    <ul class="aiuto">
+      <li>Se non esiste ancora un proprietario, crea il suo account.</li>
+      <li>Se l'email è di un account esistente, ne reimposta la password (recupero).</li>
+    </ul>
+    <label>Codice di attivazione<input name="token" type="password" autocomplete="off" required></label>
+    <label>Nome<input name="nome" autocomplete="name" maxlength="80"></label>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Nuova password <span class="aiuto">(almeno 10 caratteri, lettere e numeri)</span><input name="password" type="password" autocomplete="new-password" required></label>
+    <label>Ripeti la password<input name="ripeti" type="password" autocomplete="new-password" required></label>
+    <p class="messaggio" role="alert" hidden></p>
+    <button class="btn" type="submit">Conferma</button>
+    <p class="aiuto"><a href="/admin/">Torna all'accesso</a></p>
+  </form>
+</main>
+</body>
+</html>
