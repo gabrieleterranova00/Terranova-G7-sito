@@ -149,9 +149,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ------------------------------------------------------------------ collezioni */
 .collezione { padding: clamp(72px, 10vw, 120px) 0; }
 .collezione--elegante { background: var(--avorio); }
-.filtri { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 32px; }
-.filtri button { min-height: 40px; padding: 0 18px; background: transparent; border: 1px solid var(--linea); border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
-.filtri button[aria-pressed="true"] { background: var(--inchiostro); border-color: var(--inchiostro); color: var(--avorio); }
+/* categorie: quattro tessere con foto; la scelta è sottolineata dalla doppia linea del marchio */
+.filtri { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 2vw, 22px); max-width: 640px; margin: -8px 0 40px; }
+.filtri button { display: grid; gap: 10px; justify-items: center; padding: 0; background: none; border: 0; color: inherit; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.filtri img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; background: #e7e2d9; outline: 1px solid transparent; outline-offset: 4px;
+  filter: saturate(.85); opacity: .78; transition: opacity .35s ease, outline-color .35s ease, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.filtri span { position: relative; padding-bottom: 9px; }
+.filtri span::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 100%; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor;
+  transform: translateX(-50%) scaleX(0); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.filtri button[hidden] { display: none; }
+.filtri button:hover img, .filtri button:focus-visible img { opacity: 1; transform: scale(1.03); }
+.filtri button[aria-pressed="true"] img { opacity: 1; filter: none; outline-color: var(--inchiostro); }
+.filtri button[aria-pressed="true"] span::after { transform: translateX(-50%) scaleX(1); }
 .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: clamp(18px, 2.4vw, 32px); }
 .card { position: relative; display: grid; gap: 14px; }
 .card__foto { position: relative; aspect-ratio: 1; overflow: hidden; background: #e7e3dc; }
@@ -172,6 +181,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .firma { background: var(--nero); color: var(--avorio); padding: clamp(64px, 9vw, 110px) 0; }
 .firma__griglia { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
 .firma__g7 { width: min(100%, 300px); justify-self: center; }
+/* microanimazione della firma: il G7 si disegna, il 7 scende al suo posto, poi un luccichio di ghiaccio sull'angolo.
+   Parte una volta quando la sezione entra nello schermo (site.js aggiunge .visibile); lo stato di base è il disegno finito. */
+.piede__anteprima { flex-basis: 100%; margin: 0; font-size: 12px; letter-spacing: .04em; opacity: .55; }
+.firma__luce, .firma__stella { transform-box: fill-box; transform-origin: center; }
+.firma__stella { opacity: .0; }
+.firma__luce circle { opacity: .55; }
+.js .firma__g7 .firma__tratto { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.js .firma__g7 .firma__sette { opacity: 0; transform: translate(10px, -14px); }
+.js .firma__g7 .firma__incastro, .js .firma__g7 .firma__luce circle { opacity: 0; }
+.js .firma__g7.visibile .firma__tratto { animation: tn-traccia 1.5s cubic-bezier(.55, 0, .35, 1) .2s forwards; }
+.js .firma__g7.visibile .firma__tratto + .firma__tratto { animation-delay: .35s; }
+.js .firma__g7.visibile .firma__tratto + .firma__tratto + .firma__tratto { animation-duration: .7s; animation-delay: 1.15s; }
+.js .firma__g7.visibile .firma__sette { animation: tn-sette 1.1s cubic-bezier(.16, 1, .3, 1) .9s forwards; }
+.js .firma__g7.visibile .firma__incastro { animation: tn-appari .5s ease 1.6s forwards; }
+.js .firma__g7.visibile .firma__luce circle { animation: tn-alone-firma 2.2s cubic-bezier(.3, 0, .2, 1) 1.9s forwards; }
+.js .firma__g7.visibile .firma__stella { animation: tn-stella-firma 1.8s cubic-bezier(.3, 0, .2, 1) 2s forwards; }
+@keyframes tn-sette { to { opacity: 1; transform: none; } }
+@keyframes tn-alone-firma { 0% { opacity: 0; transform: scale(.3); } 35% { opacity: 1; transform: scale(1.25); } 100% { opacity: .55; transform: scale(1); } }
+@keyframes tn-stella-firma { 0% { opacity: 0; transform: scale(.2) rotate(-10deg); } 30% { opacity: 1; transform: scale(1.1) rotate(0); } 55% { opacity: .85; transform: scale(.9) rotate(4deg); } 100% { opacity: 0; transform: scale(.5) rotate(12deg); } }
 .firma h2 { margin: 12px 0 18px; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4vw, 46px); line-height: 1.05; }
 .firma p { margin: 0 0 14px; color: rgba(244, 240, 232, .76); max-width: 52ch; }
 .firma .kicker { color: var(--argento); }
@@ -316,6 +344,9 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .intro { display: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .rivela { opacity: 1; transform: none; }
+  .js .firma__g7 .firma__tratto { stroke-dashoffset: 0; }
+  .js .firma__g7 .firma__sette, .js .firma__g7 .firma__incastro { opacity: 1; transform: none; }
+  .js .firma__g7 .firma__luce circle { opacity: .55; }
 }
 
 /* ------------------------------------------------------------------ pagine di testo (privacy, 404) */

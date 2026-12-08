@@ -11,9 +11,9 @@ Sito della marca TERRANOVA, con la **linea elegante** in apertura e la **linea s
 ## 1. Che cosa fa
 
 ### Area pubblica
-- **Apertura elegante**: la scritta TERRANOVA emerge da una sottile fessura di luce, la doppia linea si apre dal centro e un riflesso di ghiaccio la attraversa (circa 2 secondi, solo CSS, nessuna schermata di attesa). Poi compaiono testo e pulsanti, e il lupo si disegna a linee mentre la pagina è già utilizzabile. Con «riduci movimento» tutto è subito al suo posto.
-- **Collezione elegante** con filtri per T-shirt, Polo e Maglioni.
-- **Banda «La firma»** con il G7 elegante.
+- **Apertura (una volta per visita)**: il G7 elegante si disegna e prende un luccichio di ghiaccio, resta un istante, poi il 7 scivola a destra e apre la scritta sportiva; le lettere diventano quelle eleganti e la doppia linea del 7 scende sotto la scritta, che si posa esattamente sulla scritta della pagina. Il velo si ritira e si può già scorrere: il lupo si disegna a linee e i suoi occhi si accendono di ghiaccio. Un tocco, la rotella o un tasto saltano l'apertura; con «riduci movimento» il sito si apre già completo (`public/assets/js/intro.js`).
+- **Collezione elegante** con quattro tessere fotografiche (Tutti, T-shirt, Polo, Maglioni) che filtrano i capi; la scelta è sottolineata dalla doppia linea.
+- **Banda «La firma»** con il G7 elegante che si disegna quando entra nello schermo, con un luccichio di ghiaccio sull'angolo del 7 (una sola volta, statico con «riduci movimento»).
 - **Linea sportiva**: scritta con la T che diventa 7, simbolo Asse e le sei magliette. Passando sopra una maglietta si vede il retro.
 - **Scheda prodotto** con foto, descrizione, colori, taglie e prezzo. Senza prezzo compare «Prezzo su richiesta». Il pulsante «Richiedi questo capo» compila già il modulo.
 - **Galleria dei dettagli**, presa in automatico dalle foto dei prodotti.
@@ -22,6 +22,9 @@ Sito della marca TERRANOVA, con la **linea elegante** in apertura e la **linea s
 - **Pagina privacy** (modello da completare) e **pagina 404**.
 - Pensato per smartphone, tablet e computer. Caratteri e immagini sono serviti dal sito stesso: nessuna richiesta a servizi esterni.
 - **SEO**: titolo e descrizione, Open Graph per i social, dati strutturati, `sitemap.xml`, `robots.txt`. Il catalogo iniziale è già scritto nella pagina, quindi i motori di ricerca lo leggono anche senza JavaScript.
+
+### Anteprima, fuori dai motori di ricerca
+Finché la pubblicazione ufficiale non è autorizzata, `index.html` e `privacy.html` hanno `<meta name="robots" content="noindex, nofollow">` e in fondo alla pagina c'è la riga «Anteprima del sito, non ancora pubblicata ufficialmente». Per la pubblicazione ufficiale basta togliere quelle due righe.
 
 ### Pannello amministrativo (accesso con email e password)
 - **Richieste**:
