@@ -95,7 +95,9 @@
   function applySettings() {
     $$("[data-testo]").forEach((el) => {
       const v = el.dataset.testo.split(".").reduce((o, k) => (o ? o[k] : undefined), settings);
-      if (typeof v === "string" && v.trim()) el.textContent = v;
+      // riscrive solo se il testo cambia davvero, così un titolo diviso in parole per l'animazione resta com'è
+      const uguale = (t) => t.replace(/\s+/g, " ").trim() === el.textContent.replace(/\s+/g, " ").trim();
+      if (typeof v === "string" && v.trim()) { if (!uguale(v)) el.textContent = v; }
       else if (el.dataset.vuoto) el.textContent = el.dataset.vuoto;
     });
     const avviso = $("#avviso");
