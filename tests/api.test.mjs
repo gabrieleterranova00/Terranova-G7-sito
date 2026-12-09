@@ -241,6 +241,14 @@ test("avvisami: iscrizione, conteggi, Excel, email a tutti e cancellazione", asy
   assert.equal((await iscrivi({ email: "@@" }, "10.9.0.3")).status, 400);
   assert.equal((await call("POST", "/api/avvisami", { origin: "https://altro.example", ip: "10.9.0.4", body: {} })).status, 403);
   assert.equal((await iscrivi({ email: "y@example.com", prodottoId: "sport-spalle" }, "10.9.0.5")).status, 201);
+  for (const [i, t] of ["S", "M", "L", "XL", "XXL"].entries()) {
+    for (const id of ["polo-g7-oro", "maglione-g7"]) {
+      const r = await iscrivi({ email: "tanti@example.com", prodottoId: id, taglia: t }, `10.9.1.${i}`);
+      assert.equal(r.status, i * 2 + (id === "maglione-g7") < 8 ? 201 : 429, `${id} ${t}`);
+    }
+  }
+  const lista = await call("GET", "/api/admin/avvisi", { cookie: owner });
+  for (const e of lista.data.avvisi.filter((x) => x.email === "tanti@example.com")) await call("DELETE", `/api/admin/avvisi/${e.id}`, { cookie: owner });
 
   assert.equal((await call("GET", "/api/admin/avvisi")).status, 401);
   const l = await call("GET", "/api/admin/avvisi", { cookie: owner });

@@ -13,7 +13,7 @@ Il pannello si apre all'indirizzo **`https://<tuo-sito>/admin/`**. Funziona anch
 Dopo 8 tentativi sbagliati l'accesso si blocca per 15 minuti. La sessione dura 12 ore. Il pulsante **Esci** in alto chiude subito la sessione.
 
 ## Lista d'attesa («Avvisami»)
-Finché un capo non è segnato come **Disponibile**, sul sito compare «In arrivo» e, nella scheda, il modulo **Avvisami**. Chi lo compila sceglie la taglia (e il colore, se ce n'è più d'uno) e lascia l'email; nome e profilo TikTok/Instagram sono facoltativi. Riceve subito un'email di conferma.
+Finché un capo non è segnato come **Disponibile**, sul sito compare «In arrivo» e, nella scheda, il modulo **Avvisami**. Chi lo compila sceglie la taglia (e il colore, se ce n'è più d'uno) e lascia l'email; nome e profilo TikTok/Instagram sono facoltativi. Riceve subito un'email di conferma (quando l'invio è attivo). La stessa email può essere in lista per al massimo 8 capi o taglie, e dallo stesso collegamento si possono fare al massimo 12 iscrizioni l'ora: così nessuno può gonfiare i numeri da solo.
 
 Nel pannello, alla voce **Lista d'attesa**:
 - in alto i totali: richieste in attesa, persone diverse, capi richiesti e la somma per taglia;

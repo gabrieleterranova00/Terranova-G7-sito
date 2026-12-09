@@ -1,6 +1,7 @@
 // Catalogue, texts and customer requests in the store. The first read writes the starting content.
 import crypto from "node:crypto";
 import { store } from "./store.mjs";
+import { HttpError } from "./http.mjs";
 import seed from "./seed-data.mjs";
 import { VERSIONE, aggiornaProdotti, aggiornaTesti } from "./migrazioni.mjs";
 
@@ -88,6 +89,7 @@ export async function deleteRequest(id) {
 // Ogni iscrizione: chi, quale capo, quale taglia. «avvisatoIl» si riempie quando parte l'email.
 // Il codice «chiave» serve al link per cancellarsi, che è in ogni email.
 const AVV_ID = /^[0-9]{14,20}-[a-f0-9]{8}$/;
+export const MAX_PER_EMAIL = 8;
 
 export async function listWaitlist() {
   const s = await store("terranova");
@@ -99,6 +101,9 @@ export async function addWaitlist(e) {
   const all = await listWaitlist();
   const same = all.find((x) => x.email === e.email && x.prodottoId === e.prodottoId && x.taglia === e.taglia && x.colore === e.colore && !x.avvisatoIl);
   if (same) return { rec: same, nuovo: false };
+  // una stessa email può aspettare al massimo MAX_PER_EMAIL capi/taglie: chi prova a gonfiare i numeri si ferma qui
+  if (all.filter((x) => x.email === e.email && !x.avvisatoIl).length >= MAX_PER_EMAIL)
+    throw new HttpError(429, `Con questa email sei già in lista per ${MAX_PER_EMAIL} capi: ti avviseremo per quelli.`);
   const now = new Date();
   const id = `${now.toISOString().replace(/[-:.TZ]/g, "")}-${crypto.randomBytes(4).toString("hex")}`;
   const rec = { id, ...e, chiave: crypto.randomBytes(16).toString("hex"), avvisatoIl: null, createdAt: now.toISOString() };
