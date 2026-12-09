@@ -82,25 +82,22 @@
   const GB = (() => { const b = $("ig").getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, h: b.height, w: b.width }; })();
   const bbS = elegEl[0].getBBox(), bbT = elegEl[EB.length - 1].getBBox();
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
-  // Il 7 che diventa la doppia linea, in un solo gesto e senza mai spezzare il doppio tratto:
-  // la diagonale ruota sul proprio centro (che è già all'altezza della linea) e si distende in orizzontale,
-  // la punta in basso passa dall'altro lato e attraversa la scritta dietro le lettere; intanto la barra
-  // (il braccio alto della F) si stacca dall'angolo e si accorcia, rientrando nell'asta della F.
+  // Il 7 che diventa la doppia linea, come un solo corpo flessibile che non si spezza mai: l'angolo del 7
+  // scende all'altezza della linea e scorre a sinistra attraverso la scritta (dietro le lettere), la barra
+  // resta attaccata e intanto si accorcia verso l'angolo, e la diagonale gira dall'altra parte finché si
+  // allinea alla barra: l'angolo si apre fino a sparire e il 7 si distende nella doppia linea.
   const A0 = Math.atan2(DY, -DX), DL = Math.hypot(DX, DY);
   const gira = bezier(0.4, 0, 0.2, 1);
   const caduta = (t) => {
-    const r = gira(seg(t, 2850, 3400));                       // rotazione e spostamento del centro
-    const g = gira(seg(t, 3050, 3950));                       // la linea si allunga
-    const ang = lerp(A0, Math.PI, r);
-    const c = [lerp(CX1 - DX / 2, (UL[0] + UL[2]) / 2, r), lerp(30 + DY / 2, UL[1], r)];
-    const h = lerp(DL / 2, (UL[2] - UL[0]) / 2, g);
-    const ux = Math.cos(ang), uy = Math.sin(ang);
-    const A = [c[0] - ux * h, c[1] - uy * h], B = [c[0] + ux * h, c[1] + uy * h];  // A: l'angolo, B: la punta
-    // la barra (il braccio alto della F) si stacca dall'angolo e rientra nell'asta della F
-    const xb = lerp(CX1, L1, morbida(seg(t, 2850, 3200)));
-    const bar = xb - L1 > 0.5 ? [[L1, 30], [xb, 30]] : null;
-    const pts = [A, B].concat(bar || []);
-    return { pts, bar, A, B };
+    const s = gira(seg(t, 3050, 3900));                       // poi l'angolo scorre a sinistra, dietro la scritta
+    const r = gira(seg(t, 2850, 3350));                       // la diagonale gira e l'angolo scende
+    const g = gira(seg(t, 3050, 3950));                       // la diagonale si allunga a destra
+    const A = [lerp(CX1, UL[0], s), lerp(30, UL[1], r)];
+    const ang = lerp(A0, 0, r), Ld = lerp(DL, UL[2] - UL[0], g);
+    const B = [A[0] + Math.cos(ang) * Ld, A[1] + Math.sin(ang) * Ld];
+    const Lb = (CX1 - L1) * (1 - gira(seg(t, 2850, 3400)));  // la barra si accorcia verso il 7
+    const pts = Lb > 0.5 ? [[A[0] - Lb, A[1]], A, B] : [A, B];
+    return { pts };
   };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
@@ -268,9 +265,8 @@
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
       const pu = morbida(seg(t, 3150, 4050));
-      const { bar, A, B } = caduta(t);
-      const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
-      const dd = `M${f(A)} L${f(B)}` + (bar ? ` M${f(bar[0])} L${f(bar[1])}` : "");
+      const { pts } = caduta(t);
+      const dd = "M" + pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L");
       $("i7").setAttribute("d", dd); $("i7in").setAttribute("d", dd);
       // la linea interna non è più dipinta di nero: diventa un vuoto, così sotto si vede l'alone
       const vi = $("i-varco-in");
