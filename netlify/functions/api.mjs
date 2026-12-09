@@ -371,6 +371,7 @@ async function notify(r) {
 // ------------------------------------------------------------------ entry point
 export default async function handler(req, context) {
   try {
+    D.impostaContesto(context?.deploy?.context);
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "");
     for (const r of routes) {

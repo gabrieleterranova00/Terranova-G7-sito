@@ -1,4 +1,4 @@
-// TERRANOVA · pannello amministrativo
+// SEVENFROST · pannello amministrativo
 // Tutti i controlli di sicurezza sono sul server: questa pagina mostra solo ciò che l'API consente.
 (() => {
   "use strict";
@@ -438,7 +438,7 @@
         const res = await fetch("/api/admin/backup", { credentials: "same-origin" });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).errore || "Backup non riuscito.");
         const blob = await res.blob();
-        const a = h("a", { href: URL.createObjectURL(blob), download: `terranova-backup-${new Date().toISOString().slice(0, 10)}.json` });
+        const a = h("a", { href: URL.createObjectURL(blob), download: `sevenfrost-backup-${new Date().toISOString().slice(0, 10)}.json` });
         document.body.append(a);
         a.click();
         a.remove();

@@ -1,4 +1,4 @@
-// TERRANOVA · animazioni allo scorrimento
+// SEVENFROST · animazioni allo scorrimento
 // - le scritte delle sezioni compaiono gradualmente, i titoli parola per parola;
 // - i capi entrano in sequenza (la foto si apre dal basso, una doppia linea la attraversa);
 // - la linea sportiva si accende quando arriva: le linee d'oro, la scritta e il simbolo G7 dorato si disegnano.
