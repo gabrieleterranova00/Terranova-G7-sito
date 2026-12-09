@@ -226,6 +226,122 @@ route("POST", "/api/admin/richieste/pulizia", async (req) => {
   return json({ ok: true, eliminate: n });
 });
 
+// ------------------------------------------------------------------ lista d'attesa («Avvisami»)
+route("POST", "/api/avvisami", async (req, ctx) => {
+  checkOrigin(req, { required: false });
+  await A.rateLimit("avvisami", clientIp(req, ctx), 12, 3600_000);
+  const body = await readJSON(req, 5_000);
+  const e = V.waitlistEntry(body, await D.getProducts());
+  const { rec, nuovo } = await D.addWaitlist(e);
+  if (nuovo) await sendEmails([confirmEmail(rec, siteUrl(req))]).catch((x) => console.error("[avvisami]", x.message));
+  return json({ ok: true, gia: !nuovo }, nuovo ? 201 : 200);
+});
+
+// Link «non avvisarmi più» presente in ogni email: la pagina chiede conferma con un pulsante,
+// così i programmi che aprono i link delle email per controllarli non cancellano niente da soli.
+route("GET", "/api/avvisami/annulla/([0-9]{14,20}-[a-f0-9]{8})/([a-f0-9]{32})", async (req, ctx, m) => {
+  const e = await D.getWaitlist(m[1]);
+  const ok = e && A.tokenMatches(m[2], e.chiave);
+  return page(ok ? "Non vuoi più l'avviso?" : "Avviso già cancellato",
+    ok ? `<p>Non ti scriveremo più per <strong>${esc(e.prodotto)}</strong>${e.taglia ? ` (taglia ${esc(e.taglia)})` : ""}.</p>
+<form method="post"><button class="btn btn--scuro" type="submit">Sì, cancellami</button></form>`
+      : "<p>Questo avviso non esiste più: non riceverai altre email.</p>");
+});
+
+route("POST", "/api/avvisami/annulla/([0-9]{14,20}-[a-f0-9]{8})/([a-f0-9]{32})", async (req, ctx, m) => {
+  checkOrigin(req, { required: false });
+  const e = await D.getWaitlist(m[1]);
+  if (e && A.tokenMatches(m[2], e.chiave)) await D.deleteWaitlist(e.id);
+  return page("Fatto", "<p>Ti abbiamo tolto dalla lista: non riceverai altre email per questo capo.</p>");
+});
+
+route("GET", "/api/admin/avvisi", async (req) => {
+  await A.requireUser(req);
+  const avvisi = (await D.listWaitlist()).map(({ chiave, ...x }) => x);
+  return json({ avvisi, emailAttiva: emailReady() });
+});
+
+route("GET", "/api/admin/avvisi/excel", async (req) => {
+  await A.requireUser(req);
+  const cell = (v) => {
+    let t = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; // niente formule eseguite da Excel
+    return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const day = (iso) => (iso ? new Date(iso).toLocaleString("it-IT", { timeZone: "Europe/Rome" }) : "");
+  const rows = [["Data", "Capo", "Taglia", "Colore", "Email", "Nome", "Profilo social", "Avvisato il"]];
+  for (const e of (await D.listWaitlist()).reverse()) rows.push([day(e.createdAt), e.prodotto, e.taglia, e.colore, e.email, e.nome, (e.social || "").replace(/^@/, ""), day(e.avvisatoIl)]); // senza @: Excel la leggerebbe come formula
+  const csv = "﻿" + rows.map((r) => r.map(cell).join(";")).join("\r\n");
+  return new Response(csv, { headers: {
+    "content-type": "text/csv; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff",
+    "content-disposition": `attachment; filename="sevenfrost-lista-attesa-${new Date().toISOString().slice(0, 10)}.csv"`,
+  } });
+});
+
+route("DELETE", "/api/admin/avvisi/([0-9]{14,20}-[a-f0-9]{8})", async (req, ctx, m) => {
+  checkOrigin(req);
+  await A.requireUser(req);
+  if (!(await D.getWaitlist(m[1]))) throw new HttpError(404, "Iscrizione non trovata.");
+  await D.deleteWaitlist(m[1]);
+  return json({ ok: true });
+});
+
+// Toglie dalla lista chi è già stato avvisato (per non tenere dati più del necessario).
+route("POST", "/api/admin/avvisi/pulizia", async (req) => {
+  checkOrigin(req);
+  await A.requireUser(req, ["proprietario"]);
+  let n = 0;
+  for (const e of await D.listWaitlist()) if (e.avvisatoIl) { await D.deleteWaitlist(e.id); n++; }
+  return json({ ok: true, eliminate: n });
+});
+
+// Email di prova: arriva solo a chi è nel pannello, per vedere com'è prima di mandarla a tutti.
+route("POST", "/api/admin/avvisi/prova", async (req) => {
+  checkOrigin(req);
+  const me = await A.requireUser(req);
+  const body = await readJSON(req, 5_000);
+  const p = (await D.getProducts()).find((x) => x.id === body.prodottoId);
+  if (!p) throw new HttpError(404, "Prodotto non trovato.");
+  if (!emailReady()) throw new HttpError(409, EMAIL_OFF);
+  const finto = { id: "prova", chiave: "", prodotto: p.name, prodottoId: p.id, taglia: p.sizes[0] || "", colore: p.colors[0] || "", email: me.email, nome: me.nome || "" };
+  await sendEmails([availableEmail(finto, p, V.text(body.nota, "messaggio", { max: 600 }), siteUrl(req))]);
+  return json({ ok: true, a: me.email });
+});
+
+// «Avvisa tutti»: il capo diventa disponibile sul sito e parte un'email per ogni persona in attesa.
+route("POST", "/api/admin/avvisi/invia", async (req) => {
+  checkOrigin(req);
+  await A.requireUser(req);
+  const body = await readJSON(req, 5_000);
+  const products = await D.getProducts();
+  const p = products.find((x) => x.id === body.prodottoId);
+  if (!p) throw new HttpError(404, "Prodotto non trovato.");
+  if (!emailReady()) throw new HttpError(409, EMAIL_OFF);
+  const nota = V.text(body.nota, "messaggio", { max: 600 });
+  const base = siteUrl(req);
+  if (!p.disponibile || !p.visible) {
+    p.disponibile = true;
+    p.visible = true;
+    p.updatedAt = new Date().toISOString();
+    await D.saveProducts(products);
+  }
+  const attesa = (await D.listWaitlist()).filter((e) => e.prodottoId === p.id && !e.avvisatoIl);
+  let inviate = 0, errore = "";
+  for (let i = 0; i < attesa.length; i += 100) {
+    const gruppo = attesa.slice(i, i + 100);
+    try {
+      await sendEmails(gruppo.map((e) => availableEmail(e, p, nota, base)));
+    } catch (x) {
+      errore = x.message;
+      break;
+    }
+    const ora = new Date().toISOString();
+    for (const e of gruppo) { e.avvisatoIl = ora; await D.saveWaitlist(e); }
+    inviate += gruppo.length;
+  }
+  return json({ ok: !errore, inviate, mancanti: attesa.length - inviate, errore }, errore && !inviate ? 502 : 200);
+});
+
 // ------------------------------------------------------------------ admin: texts and contacts
 route("GET", "/api/admin/contenuti", async (req) => {
   await A.requireUser(req);
@@ -308,10 +424,10 @@ route("DELETE", "/api/admin/utenti", async (req) => {
 // ------------------------------------------------------------------ admin: backup (owner only)
 route("GET", "/api/admin/backup", async (req) => {
   await A.requireUser(req, ["proprietario"]);
-  const [products, settings, richieste, users, media] = await Promise.all([
-    D.getProducts(), D.getSettings(), D.listRequests(), A.listUsers(), store("terranova-media").then((s) => s.list("img-")),
+  const [products, settings, richieste, users, media, avvisi] = await Promise.all([
+    D.getProducts(), D.getSettings(), D.listRequests(), A.listUsers(), store("terranova-media").then((s) => s.list("img-")), D.listWaitlist(),
   ]);
-  const body = { formato: "terranova-backup", versione: 1, creatoIl: new Date().toISOString(), products, settings, richieste,
+  const body = { formato: "terranova-backup", versione: 1, creatoIl: new Date().toISOString(), products, settings, richieste, avvisi,
     utenti: users.map(A.publicUser), foto: media };
   const day = new Date().toISOString().slice(0, 10);
   return json(body, 200, { "content-disposition": `attachment; filename="terranova-backup-${day}.json"` });
@@ -345,6 +461,15 @@ route("POST", "/api/admin/ripristino", async (req) => {
     await D.saveRequest(clean);
     restored++;
   }
+  for (const e of Array.isArray(b.avvisi) ? b.avvisi : []) {
+    if (!e || !/^[0-9]{14,20}-[a-f0-9]{8}$/.test(e.id) || !/^[a-f0-9]{32}$/.test(e.chiave || "") || (await D.getWaitlist(e.id))) continue;
+    await D.saveWaitlist({
+      id: e.id, chiave: e.chiave, prodottoId: V.text(e.prodottoId, "prodotto", { max: 80 }), prodotto: V.text(e.prodotto, "prodotto", { max: 80 }),
+      taglia: V.text(e.taglia, "taglia", { max: 20 }), colore: V.text(e.colore, "colore", { max: 60 }), email: V.email(e.email),
+      nome: V.text(e.nome, "nome", { max: 80 }), social: V.text(e.social, "profilo social", { max: 60 }),
+      avvisatoIl: e.avvisatoIl ? V.text(e.avvisatoIl, "data", { max: 40 }) : null, createdAt: V.text(e.createdAt, "data", { max: 40 }),
+    });
+  }
   await D.saveProducts(products);
   await D.saveSettings(settings);
   return json({ ok: true, prodotti: products.length, richiesteRipristinate: restored });
@@ -366,6 +491,78 @@ async function notify(r) {
     body: JSON.stringify({ from, to: to.split(",").map((x) => x.trim()), reply_to: r.email, subject: `TERRANOVA · nuova richiesta da ${r.nome}`, text: lines }),
   });
   if (!res.ok) throw new Error(`email non inviata (${res.status})`);
+}
+
+// ------------------------------------------------------------------ email ai clienti («Avvisami»)
+// Si inviano con Resend (RESEND_API_KEY) dall'indirizzo NOTIFY_EMAIL_FROM, che deve essere di un dominio
+// verificato su Resend. Una email per persona: nessuno vede gli indirizzi degli altri.
+const EMAIL_OFF = "L'invio delle email non è ancora attivo: su Netlify vanno impostate RESEND_API_KEY e NOTIFY_EMAIL_FROM (vedi il manuale).";
+const emailReady = () => Boolean(process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL_FROM);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const siteUrl = (req) => (process.env.URL || new URL(req.url).origin).replace(/\/+$/, "");
+const euroFmt = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+
+async function sendEmails(list) {
+  if (!emailReady() || !list.length) return;
+  const from = process.env.NOTIFY_EMAIL_FROM, reply = process.env.NOTIFY_EMAIL_TO?.split(",")[0].trim();
+  const res = await fetch("https://api.resend.com/emails/batch", {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify(list.map((m) => ({ from, ...(reply ? { reply_to: reply } : {}), ...m }))),
+  });
+  if (!res.ok) throw new Error(`email non inviate (Resend ${res.status}: ${(await res.text()).slice(0, 200)})`);
+}
+
+const capo = (e) => [e.taglia && `taglia ${e.taglia}`, e.colore].filter(Boolean).join(", ");
+const unsubscribe = (e, base) => (e.chiave ? `${base}/api/avvisami/annulla/${e.id}/${e.chiave}` : `${base}/`);
+
+function emailHtml(titolo, paragrafi, bottone, e, base) {
+  return `<!doctype html><html lang="it"><body style="margin:0;background:#0e0f11;font-family:Georgia,'Times New Roman',serif;color:#f3f0e8">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0e0f11"><tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+<tr><td align="center" style="letter-spacing:.42em;font-size:15px;color:#f3f0e8;padding-bottom:6px">SEVENFROST</td></tr>
+<tr><td style="border-top:1px solid #3a3d42;border-bottom:1px solid #3a3d42;height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>
+<tr><td style="padding:34px 4px 8px;font-size:24px;line-height:1.3;color:#f3f0e8">${esc(titolo)}</td></tr>
+${paragrafi.map((t) => `<tr><td style="padding:8px 4px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#c9c6bf">${t}</td></tr>`).join("")}
+${bottone ? `<tr><td style="padding:26px 4px 8px"><a href="${esc(bottone[1])}" style="display:inline-block;background:#f3f0e8;color:#0e0f11;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:14px 26px">${esc(bottone[0])}</a></td></tr>` : ""}
+<tr><td style="padding:40px 4px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#7d7a74">Ricevi questa email perché hai chiesto sul sito SEVENFROST di essere avvisato per questo capo. <a href="${esc(unsubscribe(e, base))}" style="color:#7d7a74">Non avvisarmi più</a>.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function confirmEmail(e, base) {
+  const ciao = e.nome ? `Ciao ${e.nome},` : "Ciao,";
+  const det = capo(e);
+  return {
+    to: [e.email],
+    subject: `Ti avviseremo: ${e.prodotto} · SEVENFROST`,
+    html: emailHtml("Sei nella lista", [esc(ciao), `ti scriveremo appena <strong style="color:#f3f0e8">${esc(e.prodotto)}</strong>${det ? ` (${esc(det)})` : ""} sarà disponibile, con il prezzo e il link per richiederlo.`, "Nessun impegno: deciderai solo allora se prenderlo."], null, e, base),
+    text: `${ciao}\nti scriveremo appena ${e.prodotto}${det ? ` (${det})` : ""} sarà disponibile, con il prezzo e il link per richiederlo.\nNessun impegno: deciderai solo allora se prenderlo.\n\nNon avvisarmi più: ${unsubscribe(e, base)}`,
+  };
+}
+
+function availableEmail(e, p, nota, base) {
+  const ciao = e.nome ? `Ciao ${e.nome},` : "Ciao,";
+  const det = capo(e);
+  const link = `${base}/#capo-${p.id}`;
+  const prezzo = p.price === null || p.price === undefined ? "" : euroFmt.format(p.price);
+  const righe = [esc(ciao), `<strong style="color:#f3f0e8">${esc(p.name)}</strong>${det ? ` (${esc(det)})` : ""} è disponibile.`,
+    prezzo && `Prezzo: <strong style="color:#f3f0e8">${esc(prezzo)}</strong>`, nota && esc(nota).replace(/\n/g, "<br>"),
+    "Chi è in lista lo vede per primo: i pezzi sono pochi."].filter(Boolean);
+  const img = p.images[0] ? `<img src="${esc(base + p.images[0].src)}" alt="${esc(p.images[0].alt || p.name)}" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0">` : "";
+  if (img) righe.splice(1, 0, img);
+  return {
+    to: [e.email],
+    subject: `È arrivata: ${p.name} · SEVENFROST`,
+    html: emailHtml("Il capo che aspettavi è arrivato", righe, ["Vedilo e richiedilo", link], e, base),
+    text: [ciao, `${p.name}${det ? ` (${det})` : ""} è disponibile.`, prezzo && `Prezzo: ${prezzo}`, nota, `Vedilo e richiedilo: ${link}`].filter(Boolean).join("\n")
+      + `\n\nNon avvisarmi più: ${unsubscribe(e, base)}`,
+  };
+}
+
+function page(titolo, corpo) {
+  return new Response(`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(titolo)} · SEVENFROST</title><link rel="stylesheet" href="/assets/css/site.css"></head>
+<body class="pagina"><main class="testo-pagina"><div class="wrap prosa"><p class="kicker">SEVENFROST</p><h1>${esc(titolo)}</h1>${corpo}<p><a href="/">Torna al sito</a></p></div></main></body></html>`,
+  { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff" } });
 }
 
 // ------------------------------------------------------------------ entry point

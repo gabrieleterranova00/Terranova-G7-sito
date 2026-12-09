@@ -100,7 +100,7 @@
     $("#utente").hidden = false;
     $("#utente-nome").textContent = `${user.nome || user.email} · ${user.role}`;
     $$("[data-solo-proprietario]").forEach((el) => (el.hidden = user.role !== "proprietario"));
-    openTab(location.hash.slice(1) || "richieste");
+    openTab(location.hash.slice(1) || "attesa");
   }
 
   $("#form-accesso").addEventListener("submit", async (e) => {
@@ -125,10 +125,10 @@
   });
 
   // ================================================================ schede
-  const tabs = ["richieste", "prodotti", "contenuti", "account", "backup"];
+  const tabs = ["attesa", "richieste", "prodotti", "contenuti", "account", "backup"];
   const loaders = {};
   function openTab(name) {
-    if (!tabs.includes(name) || (name === "backup" && me.role !== "proprietario")) name = "richieste";
+    if (!tabs.includes(name) || (name === "backup" && me.role !== "proprietario")) name = "attesa";
     $$(".schede button").forEach((b) => b.setAttribute("aria-current", b.dataset.scheda === name ? "page" : "false"));
     tabs.forEach((t) => ($(`#scheda-${t}`).hidden = t !== name));
     history.replaceState(null, "", `#${name}`);
@@ -211,6 +211,142 @@
     } catch (err) { notice(err.message, true); }
   });
 
+  // ================================================================ lista d'attesa
+  let avvisi = [], catalogo = [];
+  const ORDINE_TAGLIE = (t) => { const i = SIZES.indexOf(t); return i < 0 ? 99 : i; };
+  loaders.attesa = async () => {
+    const [a, p] = await Promise.all([api("/api/admin/avvisi"), api("/api/admin/prodotti")]);
+    avvisi = a.avvisi;
+    catalogo = p.products;
+    $("#email-spenta").hidden = a.emailAttiva;
+    renderAttesa();
+  };
+  const contaPer = (list, key) => {
+    const m = new Map();
+    for (const e of list) { const k = e[key] || (key === "colore" ? "Indifferente" : "—"); m.set(k, (m.get(k) || 0) + 1); }
+    return m;
+  };
+  function renderAttesa() {
+    const attesa = avvisi.filter((e) => !e.avvisatoIl);
+    const persone = new Set(attesa.map((e) => e.email)).size;
+    $("#conta-attesa").textContent = attesa.length;
+    $("#conta-attesa").hidden = !attesa.length;
+    const capi = new Map();
+    for (const e of avvisi) { if (!capi.has(e.prodottoId)) capi.set(e.prodottoId, []); capi.get(e.prodottoId).push(e); }
+    const taglieTot = contaPer(attesa, "taglia");
+    $("#riepilogo-attesa").replaceChildren(
+      h("div", { class: "numero" }, h("strong", { text: attesa.length }), h("span", { text: attesa.length === 1 ? "richiesta in attesa" : "richieste in attesa" })),
+      h("div", { class: "numero" }, h("strong", { text: persone }), h("span", { text: persone === 1 ? "persona" : "persone diverse" })),
+      h("div", { class: "numero" }, h("strong", { text: [...capi.values()].filter((l) => l.some((e) => !e.avvisatoIl)).length }), h("span", { text: "capi richiesti" })),
+      taglieTot.size ? h("div", { class: "numero numero--taglie" }, h("span", { text: "Taglie, in tutto" }), barre(taglieTot)) : null);
+    const box = $("#capi-attesa");
+    if (!capi.size) {
+      box.replaceChildren(h("p", { class: "vuoto", text: "Ancora nessuno in lista. Quando qualcuno preme «Avvisami» su un capo, lo trovi qui con la taglia scelta." }));
+    } else {
+      const righe = [...capi.entries()].map(([id, list]) => ({ id, list, attesa: list.filter((e) => !e.avvisatoIl), p: catalogo.find((x) => x.id === id) }))
+        .sort((a, b) => b.attesa.length - a.attesa.length || a.list[0].prodotto.localeCompare(b.list[0].prodotto, "it"));
+      box.replaceChildren(...righe.map(capoAttesa));
+    }
+    renderIscritti();
+  }
+  const larga = (el, pc) => { el.style.width = `${pc}%`; return el; }; // CSSOM: ammesso dalla Content-Security-Policy
+  function barre(mappa, ordina = true) {
+    const voci = [...mappa.entries()].sort((a, b) => (ordina ? ORDINE_TAGLIE(a[0]) - ORDINE_TAGLIE(b[0]) : b[1] - a[1]));
+    const max = Math.max(...voci.map((v) => v[1]), 1);
+    return h("div", { class: "barre" }, voci.map(([k, n]) => h("div", { class: "barra" },
+      h("span", { class: "barra__nome", text: k }), h("span", { class: "barra__linea" }, larga(h("i"), Math.max(6, (n / max) * 100))), h("strong", { text: n }))));
+  }
+  function capoAttesa({ id, list, attesa, p }) {
+    const nome = (p && p.name) || list[0].prodotto;
+    const avvisati = list.length - attesa.length;
+    const nota = h("textarea", { rows: 2, maxlength: 600, placeholder: "Facoltativo: una riga in più nell'email (es. «Solo 30 pezzi numerati»)", "aria-label": "Messaggio aggiuntivo nell'email" });
+    const colori = contaPer(attesa, "colore");
+    const stato = !p ? "Prodotto eliminato" : p.disponibile ? "Disponibile sul sito" : "In arrivo";
+    const prezzo = p && p.price != null ? euro.format(p.price) : "senza prezzo";
+    const invia = async (btn) => {
+      if (!p) return;
+      if (p.price == null && !confirm(`«${nome}» non ha ancora un prezzo: l'email partirà senza prezzo. Continuare?`)) return;
+      if (!confirm(`Mandare l'email «è arrivato» a ${attesa.length} ${attesa.length === 1 ? "persona" : "persone"} per «${nome}»?\nIl capo diventerà ordinabile sul sito.`)) return;
+      await busy(btn, async () => {
+        try {
+          const r = await api("/api/admin/avvisi/invia", { method: "POST", body: { prodottoId: id, nota: nota.value } });
+          notice(r.ok ? `Email inviate: ${r.inviate}. «${nome}» ora è disponibile sul sito.` : `Inviate ${r.inviate}, non inviate ${r.mancanti}: ${r.errore}. Riprova più tardi: chi ha già ricevuto l'email non la riceve due volte.`, !r.ok);
+          await loaders.attesa();
+        } catch (e) { notice(e.message, true); }
+      });
+    };
+    const prova = async (btn) => {
+      await busy(btn, async () => {
+        try {
+          const r = await api("/api/admin/avvisi/prova", { method: "POST", body: { prodottoId: id, nota: nota.value } });
+          notice(`Email di prova inviata a ${r.a}: controlla la posta.`);
+        } catch (e) { notice(e.message, true); }
+      });
+    };
+    const foto = p && p.images[0];
+    return h("article", { class: `capo-attesa${attesa.length ? "" : " capo-attesa--fatto"}` },
+      h("div", { class: "capo-attesa__testa" },
+        foto ? h("img", { src: foto.thumb, alt: "", width: 64, height: 64, loading: "lazy" }) : h("span", { class: "capo-attesa__vuota" }),
+        h("div", {}, h("strong", { class: "capo-attesa__nome", text: nome }), h("span", { class: "capo-attesa__meta", text: `${stato} · ${prezzo}${avvisati ? ` · già avvisati: ${avvisati}` : ""}` })),
+        h("div", { class: "capo-attesa__numero" }, h("strong", { text: attesa.length }), h("span", { text: "in attesa" }))),
+      attesa.length ? h("div", { class: "capo-attesa__dati" },
+        h("div", {}, h("span", { class: "etichetta-piccola", text: "Taglie" }), barre(contaPer(attesa, "taglia"))),
+        colori.size > 1 || !colori.has("Indifferente") ? h("div", {}, h("span", { class: "etichetta-piccola", text: "Colori" }), barre(colori, false)) : null) : null,
+      attesa.length && p ? h("div", { class: "capo-attesa__azioni" },
+        nota,
+        h("div", { class: "riga" },
+          h("button", { class: "btn", type: "button", text: `È arrivato: avvisa tutti (${attesa.length})`, onclick: (e) => invia(e.currentTarget) }),
+          h("button", { class: "btn btn--secondario", type: "button", text: "Email di prova a me", onclick: (e) => prova(e.currentTarget) }))) : null);
+  }
+  function renderIscritti() {
+    const q = $("#cerca-attesa").value.trim().toLowerCase();
+    const list = avvisi.filter((e) => !q || [e.email, e.nome, e.social, e.prodotto, e.taglia, e.colore].join(" ").toLowerCase().includes(q));
+    const box = $("#elenco-attesa");
+    if (!list.length) return box.replaceChildren(h("p", { class: "vuoto", text: avvisi.length ? "Nessuna iscrizione con questa ricerca." : "Nessuna iscrizione." }));
+    box.replaceChildren(...list.map((e) => h("div", { class: "iscritto" },
+      h("div", {},
+        h("strong", { text: e.prodotto }), " ",
+        h("span", { class: "iscritto__det", text: [e.taglia && `taglia ${e.taglia}`, e.colore].filter(Boolean).join(" · ") })),
+      h("div", { class: "iscritto__chi" },
+        h("a", { href: `mailto:${e.email}`, text: e.email }),
+        e.nome ? h("span", { text: e.nome }) : null,
+        e.social ? h("span", { text: e.social }) : null),
+      h("div", { class: "iscritto__piede" },
+        h("span", { class: "richiesta__data", text: `${data(e.createdAt)}${e.avvisatoIl ? ` · avvisato il ${data(e.avvisatoIl)}` : " · in attesa"}` }),
+        h("button", { class: "btn btn--pericolo btn--piccolo", type: "button", text: "Elimina", onclick: async () => {
+          if (!confirm(`Togliere ${e.email} dalla lista di «${e.prodotto}»?`)) return;
+          try {
+            await api(`/api/admin/avvisi/${e.id}`, { method: "DELETE" });
+            avvisi = avvisi.filter((x) => x.id !== e.id);
+            renderAttesa();
+            notice("Iscrizione eliminata.");
+          } catch (err) { notice(err.message, true); }
+        } })))));
+  }
+  $("#cerca-attesa").addEventListener("input", renderIscritti);
+  $("#aggiorna-attesa").addEventListener("click", () => loaders.attesa().catch((e) => notice(e.message, true)));
+  $("#excel-attesa").addEventListener("click", async (ev) => {
+    await busy(ev.currentTarget, async () => {
+      try {
+        const res = await fetch("/api/admin/avvisi/excel", { credentials: "same-origin" });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).errore || "Download non riuscito.");
+        const a = h("a", { href: URL.createObjectURL(await res.blob()), download: `sevenfrost-lista-attesa-${new Date().toISOString().slice(0, 10)}.csv` });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        notice("File scaricato: aprilo con Excel, Numbers o Google Fogli.");
+      } catch (err) { notice(err.message, true); }
+    });
+  });
+  $("#pulizia-attesa").addEventListener("click", async () => {
+    if (!confirm("Togliere dalla lista tutte le persone già avvisate?")) return;
+    try {
+      const r = await api("/api/admin/avvisi/pulizia", { method: "POST", body: {} });
+      notice(`Tolte ${r.eliminate} iscrizioni già avvisate.`);
+      loaders.attesa();
+    } catch (err) { notice(err.message, true); }
+  });
+
   // ================================================================ prodotti
   let products = [];
   let editing = null; // id, or "" for a new product
@@ -228,7 +364,7 @@
       p.images[0] ? h("img", { src: p.images[0].thumb, alt: "", width: 64, height: 64, loading: "lazy" }) : h("img", { alt: "", src: "data:," }),
       h("div", {},
         h("div", { class: "prodotto__nome" }, p.name, p.visible ? null : h("span", { class: "nascosto", text: "nascosto" })),
-        h("div", { class: "prodotto__meta", text: `${p.line === "elegante" ? "Elegante" : "Sportiva"} · ${p.category} · ${p.price == null ? "prezzo su richiesta" : euro.format(p.price)}${p.featured ? " · in evidenza" : ""}` })),
+        h("div", { class: "prodotto__meta", text: `${p.line === "elegante" ? "Elegante" : "Sportiva"} · ${p.category} · ${p.disponibile ? "disponibile" : "in arrivo"} · ${p.price == null ? "senza prezzo" : euro.format(p.price)}${p.featured ? " · in evidenza" : ""}` })),
       h("div", { class: "prodotto__azioni" },
         h("button", { class: "btn btn--secondario btn--piccolo", type: "button", text: p.visible ? "Nascondi" : "Mostra", onclick: () => quickSave(p, { visible: !p.visible }) }),
         h("button", { class: "btn btn--piccolo", type: "button", text: "Modifica", onclick: () => edit(p) }),
@@ -271,6 +407,7 @@
     $$('input[name="sizes"]', fP).forEach((c) => (c.checked = v.sizes.includes(c.value)));
     fP.visible.checked = v.visible;
     fP.featured.checked = v.featured;
+    fP.disponibile.checked = !!v.disponibile;
     fP.order.value = v.order;
     photos = v.images.map((im) => ({ ...im }));
     renderPhotos();
@@ -349,7 +486,7 @@
       name: fP.name.value, price: fP.price.value.trim(), line: fP.line.value, category: fP.category.value,
       description: fP.description.value, colors: fP.colors.value.split(",").map((s) => s.trim()).filter(Boolean),
       sizes: $$('input[name="sizes"]:checked', fP).map((c) => c.value), visible: fP.visible.checked,
-      featured: fP.featured.checked, order: fP.order.value, images: photos,
+      featured: fP.featured.checked, disponibile: fP.disponibile.checked, order: fP.order.value, images: photos,
     };
     await busy(fP.querySelector('button[type="submit"]'), async () => {
       try {

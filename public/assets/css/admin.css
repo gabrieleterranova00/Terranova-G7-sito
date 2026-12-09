@@ -113,3 +113,45 @@ legend { font-size: 13px; font-weight: 500; color: var(--testo-2); padding: 0 6p
   .prodotto__azioni { grid-column: 1 / -1; justify-content: start; }
   .testata__etichetta { display: none; }
 }
+
+/* ------------------------------------------------------------------ lista d'attesa */
+.contatore--attesa { background: #b4e2fa; }
+.riepilogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; align-items: start; }
+.numero { background: var(--nero); color: var(--avorio); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.numero strong { font-size: 32px; line-height: 1.1; font-weight: 500; }
+.numero > span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b9b3a8; }
+.numero--taglie { grid-column: span 2; gap: 10px; }
+.numero--taglie .barra__linea { background: rgba(244, 240, 232, .12); }
+.numero--taglie .barra__linea i { background: #b4e2fa; }
+.capi-attesa { display: grid; gap: 14px; margin-bottom: 22px; }
+.capo-attesa { background: var(--carta); border: 1px solid var(--linea); border-left: 4px solid #b4e2fa; padding: 16px; display: grid; gap: 16px; }
+.capo-attesa--fatto { border-left-color: var(--linea); opacity: .75; }
+.capo-attesa__testa { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; }
+.capo-attesa__testa img, .capo-attesa__vuota { width: 64px; height: 64px; object-fit: cover; background: #e7e3dc; display: block; }
+.capo-attesa__nome { display: block; font-size: 16px; }
+.capo-attesa__meta { font-size: 13px; color: var(--testo-2); }
+.capo-attesa__numero { text-align: right; display: grid; }
+.capo-attesa__numero strong { font-size: 30px; line-height: 1; font-weight: 500; }
+.capo-attesa__numero span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--testo-2); }
+.capo-attesa__dati { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.capo-attesa__azioni { display: grid; gap: 10px; }
+.etichetta-piccola { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--testo-2); }
+.barre { display: grid; gap: 6px; }
+.barra { display: grid; grid-template-columns: minmax(36px, auto) 1fr 28px; gap: 10px; align-items: center; font-size: 13px; }
+.barra__nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.barra__linea { height: 8px; background: #e7e3dc; display: block; }
+.barra__linea i { display: block; height: 100%; background: var(--nero); }
+.barra strong { text-align: right; }
+.iscritti { margin-bottom: 18px; }
+.iscritti summary, .pulizia summary { cursor: pointer; font-weight: 500; padding: 10px 0; }
+.iscritti .compatto { margin: 8px 0 12px; max-width: 320px; }
+.iscritto { background: var(--carta); border: 1px solid var(--linea); padding: 12px 14px; display: grid; gap: 6px; font-size: 14px; }
+.iscritto__det { color: var(--testo-2); }
+.iscritto__chi { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.iscritto__chi a { color: var(--testo); }
+.iscritto__piede { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .numero--taglie { grid-column: 1 / -1; }
+  .capo-attesa__testa { grid-template-columns: 52px 1fr auto; }
+  .capo-attesa__testa img, .capo-attesa__vuota { width: 52px; height: 52px; }
+}

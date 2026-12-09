@@ -226,6 +226,82 @@ test("collaboratori: possono lavorare ma non gestire account e backup", async ()
   assert.equal((await call("DELETE", "/api/admin/utenti", { cookie: owner, body: { email: OWNER.email } })).status, 400);
 });
 
+test("avvisami: iscrizione, conteggi, Excel, email a tutti e cancellazione", async () => {
+  const iscrivi = (body, ip) => call("POST", "/api/avvisami", { ip, body: { prodottoId: "tshirt-lupo", taglia: "M", consenso: true, ...body } });
+  const a = await iscrivi({ email: "Luca@Example.com", nome: "Luca", social: "luca.g7", colore: "Nero · lupo grigio argento" }, "10.9.0.1");
+  assert.equal(a.status, 201, JSON.stringify(a.data));
+  assert.equal((await iscrivi({ email: "luca@example.com", colore: "Nero · lupo grigio argento" }, "10.9.0.1")).data.gia, true, "niente doppioni");
+  assert.equal((await iscrivi({ email: "sara@example.com", taglia: "S" }, "10.9.0.2")).status, 201);
+  assert.equal((await iscrivi({ email: "x@example.com", taglia: "" }, "10.9.0.3")).status, 400, "taglia obbligatoria");
+  assert.equal((await iscrivi({ email: "x@example.com", taglia: "XS" }, "10.9.0.3")).status, 400, "taglia che il capo non ha");
+  assert.equal((await iscrivi({ email: "x@example.com", colore: "Viola" }, "10.9.0.3")).status, 400);
+  assert.equal((await iscrivi({ email: "x@example.com", consenso: false }, "10.9.0.3")).status, 400);
+  assert.equal((await iscrivi({ email: "x@example.com", sito: "spam" }, "10.9.0.3")).status, 400);
+  assert.equal((await iscrivi({ email: "x@example.com", prodottoId: "non-esiste" }, "10.9.0.3")).status, 400);
+  assert.equal((await iscrivi({ email: "@@" }, "10.9.0.3")).status, 400);
+  assert.equal((await call("POST", "/api/avvisami", { origin: "https://altro.example", ip: "10.9.0.4", body: {} })).status, 403);
+  assert.equal((await iscrivi({ email: "y@example.com", prodottoId: "sport-spalle" }, "10.9.0.5")).status, 201);
+
+  assert.equal((await call("GET", "/api/admin/avvisi")).status, 401);
+  const l = await call("GET", "/api/admin/avvisi", { cookie: owner });
+  assert.equal(l.data.avvisi.length, 3);
+  assert.equal(l.data.emailAttiva, false);
+  assert.ok(l.data.avvisi.every((x) => x.chiave === undefined), "il codice per cancellarsi non esce dal server");
+  const luca = l.data.avvisi.find((x) => x.email === "luca@example.com");
+  assert.equal(luca.social, "@luca.g7");
+  assert.equal((await call("GET", "/api/admin/sportspalle")).status, 404);
+
+  const x = await call("GET", "/api/admin/avvisi/excel", { cookie: owner });
+  assert.equal(x.status, 200);
+  const csv = new TextDecoder("utf-8", { ignoreBOM: true }).decode(x.data);
+  assert.ok(csv.startsWith("﻿Data;Capo;Taglia;Colore;Email"));
+  assert.equal(csv.trim().split("\r\n").length, 4);
+  assert.ok(csv.includes("T-shirt Lupo;M;Nero · lupo grigio argento;luca@example.com;Luca;luca.g7;"));
+
+  assert.equal((await call("POST", "/api/admin/avvisi/invia", { cookie: owner, body: { prodottoId: "tshirt-lupo" } })).status, 409, "senza Resend non parte niente");
+
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { sent.push({ url, body: JSON.parse(init.body) }); return new Response("{}", { status: 200 }); };
+  Object.assign(process.env, { RESEND_API_KEY: "re_prova", NOTIFY_EMAIL_FROM: "SEVENFROST <avvisi@example.com>", URL: "https://sito.example" });
+  try {
+    const prova = await call("POST", "/api/admin/avvisi/prova", { cookie: owner, body: { prodottoId: "tshirt-lupo" } });
+    assert.equal(prova.status, 200);
+    assert.deepEqual(sent[0].body[0].to, [OWNER.email]);
+    const inv = await call("POST", "/api/admin/avvisi/invia", { cookie: owner, body: { prodottoId: "tshirt-lupo", nota: "Pochi pezzi <subito>" } });
+    assert.equal(inv.status, 200, JSON.stringify(inv.data));
+    assert.equal(inv.data.inviate, 2);
+    const batch = sent[1].body;
+    assert.equal(sent[1].url, "https://api.resend.com/emails/batch");
+    assert.equal(batch.length, 2);
+    assert.ok(batch.every((m) => m.to.length === 1), "una email per persona");
+    const m = batch.find((b) => b.to[0] === "luca@example.com");
+    assert.match(m.subject, /T-shirt Lupo/);
+    assert.ok(m.html.includes("Pochi pezzi &lt;subito&gt;") && !m.html.includes("<subito>"));
+    assert.ok(m.html.includes("https://sito.example/#capo-tshirt-lupo"));
+    const link = m.text.match(/https:\/\/sito\.example(\/api\/avvisami\/annulla\/\S+)/)[1];
+    assert.equal((await call("POST", "/api/admin/avvisi/invia", { cookie: owner, body: { prodottoId: "tshirt-lupo" } })).data.inviate, 0, "nessuno avvisato due volte");
+    const cat = await call("GET", "/api/catalogo");
+    assert.equal(cat.data.products.find((p) => p.id === "tshirt-lupo").disponibile, true);
+
+    const pag = await call("GET", link, { origin: null });
+    assert.equal(pag.status, 200);
+    assert.equal((await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.length, 3, "aprire il link non cancella");
+    assert.equal((await call("POST", link.replace(/[a-f0-9]{32}$/, "0".repeat(32)), { origin: null })).status, 200);
+    assert.equal((await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.length, 3, "codice sbagliato: niente");
+    await call("POST", link, { origin: null });
+    assert.equal((await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.length, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const k of ["RESEND_API_KEY", "NOTIFY_EMAIL_FROM", "URL"]) delete process.env[k];
+  }
+  const pul = await call("POST", "/api/admin/avvisi/pulizia", { cookie: owner, body: {} });
+  assert.equal(pul.data.eliminate, 1);
+  const rest = (await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi;
+  assert.deepEqual(rest.map((x) => x.prodottoId), ["sport-spalle"]);
+  assert.equal((await call("DELETE", `/api/admin/avvisi/${rest[0].id}`, { cookie: owner })).status, 200);
+});
+
 test("backup senza password e ripristino", async () => {
   const b = await call("GET", "/api/admin/backup", { cookie: owner });
   assert.equal(b.status, 200);
