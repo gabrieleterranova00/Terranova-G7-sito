@@ -67,6 +67,12 @@
     const s = box.h / raw.h;
     el.setAttribute("transform", `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${(box.cx - s * raw.cx).toFixed(2)} ${(box.yb - s * raw.yb).toFixed(2)})`);
   };
+  // dove le lettere eleganti nascono: sopra quelle sportive, con la stessa altezza delle maiuscole
+  const SC = 63.7 / EB[FE].h;
+  const QUI = [(() => {
+    const bb = elegEl[FE].getBBox(), h = 84 * EB[FE].h / EB[FE].h, s = h / EB[FE].h;
+    return { cx: 50 + s * (EB[FE].cx - bb.x), yb: 114, h };
+  })()].concat(SB.map((b, i) => ({ cx: b.cx, yb: 114 + (EB[FE + i + 1].yb - EB[FE].yb) * SC, h: EB[FE + i + 1].h * SC })));
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
@@ -114,8 +120,31 @@
 
   // ---------------------------------------------------------------- un fotogramma
   const ATTERRA = 4150;
-  const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
-  const FINE = ATTERRA + SOSTA;
+  // Il tempo della coreografia (t) scorre a velocità diverse rispetto al tempo reale (tr): rallenta e si ferma
+  // dove serve respiro. Punti chiave [reale, coreografia], uniti da una curva monotona senza scatti:
+  // il G7 si disegna con calma, resta fermo con la sua luce, il 7 apre FROST7 che si lascia leggere,
+  // poi la scritta si trasforma e si posa; dopo, l'aura.
+  const TEMPI = [[0, 0], [1700, 1350], [1900, 1500], [2600, 1500], [4200, 2700], [4900, 2750], [5300, 2800], [7400, ATTERRA]];
+  const POSA = 7400;              // la scritta è sulla pagina
+  const FINE = 8600;              // fine dell'aura: il velo si ritira
+  const pend = (() => {           // pendenze di Fritsch–Carlson: niente oscillazioni, le soste restano ferme
+    const n = TEMPI.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((TEMPI[i + 1][1] - TEMPI[i][1]) / (TEMPI[i + 1][0] - TEMPI[i][0]));
+    m[0] = d[0]; m[n - 1] = d[n - 2]; // ogni movimento ha già il suo arrivo morbido
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (3 * d[i - 1] * d[i]) / (2 * d[i] + d[i - 1]) * 1.0;
+    for (let i = 1; i < n - 1; i++) if (d[i - 1] > 0 && d[i] > 0) m[i] = (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+    return m;
+  })();
+  const coreo = (tr) => {
+    if (tr <= 0) return 0;
+    const n = TEMPI.length;
+    if (tr >= TEMPI[n - 1][0]) return TEMPI[n - 1][1];
+    let i = 0;
+    while (tr > TEMPI[i + 1][0]) i++;
+    const [x0, y0] = TEMPI[i], [x1, y1] = TEMPI[i + 1], h = x1 - x0, u = (tr - x0) / h;
+    const h00 = (1 + 2 * u) * (1 - u) * (1 - u), h10 = u * (1 - u) * (1 - u), h01 = u * u * (3 - 2 * u), h11 = u * u * (u - 1);
+    return h00 * y0 + h10 * h * pend[i] + h01 * y1 + h11 * h * pend[i + 1];
+  };
   // tiene dentro lo schermo tutto ciò che è visibile, da sinistra (Lx) a destra (Rx), con un margine
   const contieni = (c, Lx, Rx) => {
     const m = Math.min(24, VW * 0.05), avail = VW - 2 * m;
@@ -126,7 +155,7 @@
     return { s, cx, cy };
   };
   function frame(tr) {
-    const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);
+    const t = coreo(tr);
     // 1 · il G7 si disegna, come un solo gesto
     dash($("ig-out"), tratto(seg(t, 0, 1150)));
     dash($("ig-in"), tratto(seg(t, 150, 1250)));
@@ -147,20 +176,21 @@
     $("i-sweep").style.strokeDashoffset = (0.1 - sw * 0.38).toFixed(4);
     $("i-sweep").style.opacity = (seg(t, 1100, 1200) * (1 - seg(t, 1400, 1550))).toFixed(3);
     // luccichio: un nucleo bianco e raggi sottili che sfumano, si accende, pulsa una volta e si spegne
-    const pl = esce(seg(tr, 1300, 1600)), spegni = 1 - morbida(seg(tr, 1950, 2350));
-    const lampo = Math.sin(Math.PI * seg(tr, 1450, 1950));
+    const gt = 1300 + (tr - 1700) / 1.1; // il luccichio vive nella sosta del G7
+    const pl = esce(seg(gt, 1300, 1600)), spegni = 1 - morbida(seg(gt, 1950, 2350));
+    const lampo = Math.sin(Math.PI * seg(gt, 1450, 1950));
     const g = $("i-glow");
     g.setAttribute("cx", (cx - 1).toFixed(2));
     g.setAttribute("r", (lerp(1.5, 4.5, pl) * (1 + 0.2 * lampo)).toFixed(2));
     g.style.opacity = (0.75 * pl * spegni).toFixed(3);
     const r = 10 * pl * (1 + 0.28 * lampo) * lerp(0.7, 1, spegni);
-    $("i-stella").setAttribute("transform", `translate(${(cx - 1).toFixed(2)} 29) rotate(${lerp(-8, 10, seg(tr, 1300, 2350)).toFixed(1)}) scale(${Math.max(r, 0.01).toFixed(2)})`);
+    $("i-stella").setAttribute("transform", `translate(${(cx - 1).toFixed(2)} 29) rotate(${lerp(-8, 10, seg(gt, 1300, 2350)).toFixed(1)}) scale(${Math.max(r, 0.01).toFixed(2)})`);
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    const pxCam = t < 2850 ? 0 : scivola(seg(t, 3350, 4100));
-    const Rx = (t < 2850 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
-    applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Math.min(40, L) - 4, Rx));
+    const pxCam = t < 2750 ? 0 : scivola(seg(t, 3350, 4100));
+    let Lx = Math.min(40, L) - 4;
+    const Rx = (t < 2750 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
@@ -175,39 +205,40 @@
     $("i-stem").style.strokeWidth = lerp(4.5 * K, 12, pt);
     dash($("i-stem"), tratto(seg(t, 1000, 1250)));
     // il braccio centrale della F esce dall'asta appena l'asta lo raggiunge
-    dash($("i-braccio"), tratto(seg(t, 2150, 2650)));
+    dash($("i-braccio"), tratto(seg(t, 1950, 2450)));
 
-    // 4 · le lettere sportive diventano quelle eleganti, una dopo l’altra
-    const T0 = 2750, STEP = 65, DUR = 950;
-    const q = (i) => morbida(seg(t, T0 + i * STEP, T0 + i * STEP + DUR));
-    const q0 = q(0);
-    place($("i-stem"), STEM, mix(STEM, EF[FE], q0));
-    place($("i-braccio"), STEM, mix(STEM, EF[FE], q0));
-    $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(q0, 0.05, 0.45)).toFixed(3);
-    place(elegEl[FE], EB[FE], mix(STEM, EF[FE], q0));
-    elegEl[FE].style.opacity = seg(q0, 0.15, 0.7).toFixed(3);
-    // SEVEN: le lettere affiorano una dopo l'altra verso sinistra, partendo accanto alla F
-    for (let k = FE - 1; k >= 0; k--) {
-      const a = morbida(seg(t, T0 + 200 + (FE - 1 - k) * 90, T0 + 200 + (FE - 1 - k) * 90 + 900));
-      place(elegEl[k], EB[k], mix({ cx: EF[k].cx + 26, yb: EF[k].yb + 6, h: EF[k].h * 0.94 }, EF[k], a));
-      elegEl[k].style.opacity = seg(a, 0, 0.75).toFixed(3);
-    }
+    // 4 · in due tempi. Prima ogni lettera sportiva diventa quella elegante restando dov'è (la F per prima,
+    // mentre la barra rientra nel 7); poi FROST scivola al suo posto e SEVEN si apre dalla F, verso sinistra.
+    const T0 = 2750;
+    const c = (j) => morbida(seg(t, T0 + j * 90, T0 + j * 90 + 520));
+    const m2 = (j) => morbida(seg(t, 3170 + (4 - j) * 30, 3170 + (4 - j) * 30 + 860));
+    const c0 = c(0), fF = mix(QUI[0], EF[FE], m2(0));
+    $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(c0, 0, 0.6)).toFixed(3);
+    place(elegEl[FE], EB[FE], fF);
+    elegEl[FE].style.opacity = seg(c0, 0.25, 1).toFixed(3);
     SB.forEach((b, i) => {
       const r = esce(clamp((edge - b.x1) / (b.w + 60)));
-      const qi = q(i + 1);
-      const from = { cx: b.cx, yb: b.yb + (1 - r) * 6, h: b.h };
-      const box = mix(from, EF[FE + i + 1], qi);
-      place(sportEl[i], b, box);
-      sportEl[i].style.opacity = (t < T0 ? r : 1 - seg(qi, 0.1, 0.55)).toFixed(3);
-      place(elegEl[FE + i + 1], EB[FE + i + 1], box);
-      elegEl[FE + i + 1].style.opacity = seg(qi, 0.3, 0.85).toFixed(3);
+      const ci = c(i + 1);
+      place(sportEl[i], b, { cx: b.cx, yb: b.yb + (1 - r) * 6, h: b.h });
+      sportEl[i].style.opacity = (t < T0 ? r : 1 - seg(ci, 0, 0.6)).toFixed(3);
+      place(elegEl[FE + i + 1], EB[FE + i + 1], mix(QUI[i + 1], EF[FE + i + 1], m2(i + 1)));
+      elegEl[FE + i + 1].style.opacity = seg(ci, 0.25, 1).toFixed(3);
     });
+    // SEVEN si apre da dietro la F e la segue, una lettera dopo l'altra
+    for (let k = FE - 1; k >= 0; k--) {
+      const a0 = 3330 + (FE - 1 - k) * 65;
+      const a = morbida(seg(t, a0, a0 + 560));
+      place(elegEl[k], EB[k], { cx: fF.cx - (EF[FE].cx - EF[k].cx) * lerp(0.9, 1, a), yb: EF[k].yb, h: EF[k].h });
+      elegEl[k].style.opacity = esce(seg(a, 0.05, 1)).toFixed(3);
+      if (a > 0) Lx = Math.min(Lx, fF.cx - (EF[FE].cx - EF[k].cx) * lerp(0.9, 1, a) - EF[k].h * 0.5);
+    }
+    applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Lx, Rx));
 
     // la barra rientra nel 7, il 7 scende e si distende nella doppia linea
-    if (t < 2850) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
+    if (t < 2750) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
-      const pr = morbida(seg(t, 2850, 3550));
+      const pr = morbida(seg(t, 2750, 3400));
       const pu = morbida(seg(t, 3250, 4100));
       const py = morbida(seg(t, 3250, 3750));
       const px = scivola(seg(t, 3350, 4100));
@@ -220,6 +251,15 @@
       const ml = pr > 0.99 ? 1 : 10;
       $("i7").style.strokeMiterlimit = ml; $("i7in").style.strokeMiterlimit = ml;
     }
+
+    // 5 · aura: un alone di ghiaccio si apre dietro la scritta e sull'ultima lettera si accende lo stesso
+    // luccichio del G7 (la luce che attraversa la scritta arriva subito dopo, dalla pagina)
+    const al = morbida(seg(tr, POSA - 900, POSA + 500)) * (1 - 0.35 * morbida(seg(tr, POSA + 800, FINE)));
+    $("i-aura").style.opacity = al.toFixed(3);
+    const s2 = seg(tr, POSA - 200, FINE), on = esce(seg(s2, 0, 0.3)), off = 1 - morbida(seg(s2, 0.45, 1));
+    const st = $("i-stella2");
+    st.setAttribute("transform", `translate(${(EF[EB.length - 1].cx + 10).toFixed(1)} ${(EF[EB.length - 1].yb - EF[EB.length - 1].h + 3).toFixed(1)}) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(26 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
+    st.style.opacity = (0.9 * on * off).toFixed(3);
   }
 
   // ---------------------------------------------------------------- riproduzione

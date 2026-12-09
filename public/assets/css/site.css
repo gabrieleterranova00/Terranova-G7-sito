@@ -113,7 +113,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
       e i suoi occhi si accendono di ghiaccio. Si può già scorrere.
    Lo stato finale è quello di base: con «riduci movimento» o senza JavaScript tutto è già al suo posto. */
 .intro { position: fixed; inset: 0; z-index: 100; background: var(--nero); transition: opacity .7s cubic-bezier(.4, 0, .2, 1);
-  animation: tn-sicura .6s ease 8s forwards; }
+  animation: tn-sicura .6s ease 11s forwards; }
 .intro__svg { display: block; width: 100%; height: 100%; }
 .intro--via { opacity: 0; pointer-events: none; }
 .intro-attiva .hero--elegante *, .intro-attiva .hero--elegante *::after, .intro-attiva .topbar { animation-play-state: paused !important; }
@@ -123,8 +123,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__marchio::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(100deg, transparent 38%, rgba(214, 236, 250, .9) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 135% 0;
-  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=4") center / 100% 100% no-repeat;
-  mask: url("../img/logo/scritta-elegante-maschera.svg?v=4") center / 100% 100% no-repeat;
+  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=5") center / 100% 100% no-repeat;
+  mask: url("../img/logo/scritta-elegante-maschera.svg?v=5") center / 100% 100% no-repeat;
   animation: tn-luce 1.2s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .hero--elegante .kicker, .hero__testo, .hero__azioni { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) both; }
 .hero--elegante .kicker { animation-delay: .35s; }
