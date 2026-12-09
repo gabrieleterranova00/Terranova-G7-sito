@@ -1,6 +1,7 @@
-// TERRANOVA · apertura
-// Il G7 elegante si disegna e prende luce; il 7 scivola a destra e apre la scritta sportiva;
-// le lettere diventano quelle eleganti mentre il 7 scende e si distende nella doppia linea.
+// SEVENFROST · apertura
+// Il G7 elegante si disegna e prende luce; il 7 scivola a destra e apre la scritta sportiva FROST7
+// (la barra del 7 è il braccio alto della F); le lettere diventano quelle eleganti, SEVEN compare
+// davanti a FROST, mentre il 7 scende e si distende nella doppia linea.
 // La scritta finale si posa esattamente sulla scritta della pagina, poi il velo si ritira.
 // Una volta per sessione. Qualsiasi tocco, rotella o tasto porta subito alla fine.
 (() => {
@@ -25,6 +26,7 @@
   const svg = $("intro-svg"), scena = $("intro-scena");
   const meta = JSON.parse($("intro-dati").textContent);
   const { K, SB, EB, EM, UL } = meta;
+  const FE = meta.FE || 0; // posizione della F nella scritta elegante: le lettere prima (SEVEN) compaiono da sole
   const meta2 = document.querySelector(".hero__scritta");
 
   // ---------------------------------------------------------------- tempo e curve
@@ -55,8 +57,8 @@
   const esce = bezier(0.2, 0.7, 0.3, 1);       // per ciò che affiora
 
   // ---------------------------------------------------------------- geometria
-  const CX0 = 56 + (127.25 - 56.25) * K, CX1 = 690, DX = 31.8, DY = 106;
-  const L0 = 56 + (54 - 56.25) * K, L1 = 20;
+  const CX0 = 56 + (127.25 - 56.25) * K, CX1 = meta.CX1 || 690, DX = 31.8, DY = 106;
+  const L0 = 56 + (54 - 56.25) * K, L1 = 50; // la barra parte dall'asta: è il braccio alto della F
   const STEM = { cx: 56, yb: 114, h: 84 };
   const EF = EB.map((b) => ({ cx: EM[0] * b.cx + EM[1], yb: EM[0] * b.yb + EM[2], h: EM[0] * b.h }));
   const sportEl = SB.map((_, i) => $("is" + i)), elegEl = EB.map((_, i) => $("ie" + i));
@@ -79,9 +81,11 @@
     const s = Math.min(Math.min(VH * 0.4, 300) / 118, (VW * (VW < VH ? 0.46 : 0.62)) / 92);
     return { s, cx: 82, cy: 81 };
   };
+  // stessa grandezza delle lettere di prima (al massimo 860 px per 672 unità), centrata sulla scritta
   const camSport = () => {
-    const s = Math.min(Math.min(VW * 0.84, 860) / 672, (VH * 0.42) / 116);
-    return { s, cx: 356, cy: 82 };
+    const larga = CX1 - L1 + 16;
+    const s = Math.min((VW * 0.84) / larga, 860 / 672, (VH * 0.42) / 116);
+    return { s, cx: (L1 + CX1) / 2, cy: 82 };
   };
   // la scritta della pagina: è lì che la scritta elegante si posa
   const camPagina = () => {
@@ -170,24 +174,33 @@
     $("i-stem").setAttribute("d", "M56 30 V" + lerp(37.4, 114, pt).toFixed(2));
     $("i-stem").style.strokeWidth = lerp(4.5 * K, 12, pt);
     dash($("i-stem"), tratto(seg(t, 1000, 1250)));
+    // il braccio centrale della F esce dall'asta appena l'asta lo raggiunge
+    dash($("i-braccio"), tratto(seg(t, 2150, 2650)));
 
     // 4 · le lettere sportive diventano quelle eleganti, una dopo l’altra
     const T0 = 2750, STEP = 65, DUR = 950;
     const q = (i) => morbida(seg(t, T0 + i * STEP, T0 + i * STEP + DUR));
     const q0 = q(0);
-    place($("i-stem"), STEM, mix(STEM, EF[0], q0));
-    $("i-stem").style.opacity = (1 - seg(q0, 0.05, 0.45)).toFixed(3);
-    place(elegEl[0], EB[0], mix(STEM, EF[0], q0));
-    elegEl[0].style.opacity = seg(q0, 0.15, 0.7).toFixed(3);
+    place($("i-stem"), STEM, mix(STEM, EF[FE], q0));
+    place($("i-braccio"), STEM, mix(STEM, EF[FE], q0));
+    $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(q0, 0.05, 0.45)).toFixed(3);
+    place(elegEl[FE], EB[FE], mix(STEM, EF[FE], q0));
+    elegEl[FE].style.opacity = seg(q0, 0.15, 0.7).toFixed(3);
+    // SEVEN: le lettere affiorano una dopo l'altra verso sinistra, partendo accanto alla F
+    for (let k = FE - 1; k >= 0; k--) {
+      const a = morbida(seg(t, T0 + 200 + (FE - 1 - k) * 90, T0 + 200 + (FE - 1 - k) * 90 + 900));
+      place(elegEl[k], EB[k], mix({ cx: EF[k].cx + 26, yb: EF[k].yb + 6, h: EF[k].h * 0.94 }, EF[k], a));
+      elegEl[k].style.opacity = seg(a, 0, 0.75).toFixed(3);
+    }
     SB.forEach((b, i) => {
       const r = esce(clamp((edge - b.x1) / (b.w + 60)));
       const qi = q(i + 1);
       const from = { cx: b.cx, yb: b.yb + (1 - r) * 6, h: b.h };
-      const box = mix(from, EF[i + 1], qi);
+      const box = mix(from, EF[FE + i + 1], qi);
       place(sportEl[i], b, box);
       sportEl[i].style.opacity = (t < T0 ? r : 1 - seg(qi, 0.1, 0.55)).toFixed(3);
-      place(elegEl[i + 1], EB[i + 1], box);
-      elegEl[i + 1].style.opacity = seg(qi, 0.3, 0.85).toFixed(3);
+      place(elegEl[FE + i + 1], EB[FE + i + 1], box);
+      elegEl[FE + i + 1].style.opacity = seg(qi, 0.3, 0.85).toFixed(3);
     });
 
     // la barra rientra nel 7, il 7 scende e si distende nella doppia linea

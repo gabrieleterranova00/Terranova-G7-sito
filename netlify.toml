@@ -42,9 +42,10 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
-# Foto, caratteri e loghi: cache lunga
+# Foto: cache lunga. Script, stili e loghi no: il browser ricontrolla a ogni visita,
+# così ogni aggiornamento (nuova apertura, nuovo nome) arriva subito anche sui telefoni.
 [[headers]]
-  for = "/assets/*"
+  for = "/assets/img/prodotti/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
