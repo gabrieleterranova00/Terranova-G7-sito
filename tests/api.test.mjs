@@ -41,7 +41,7 @@ after(() => rmSync(dir, { recursive: true, force: true }));
 test("il catalogo pubblico parte dai prodotti iniziali", async () => {
   const r = await call("GET", "/api/catalogo", { origin: null });
   assert.equal(r.status, 200);
-  assert.equal(r.data.products.length, 14);
+  assert.equal(r.data.products.length, 15);
   assert.ok(r.data.products.every((p) => p.visible));
   assert.equal(r.data.products.filter((p) => p.line === "sportiva").length, 6);
   assert.equal(r.data.settings.contatti.email, "");
@@ -232,14 +232,14 @@ test("backup senza password e ripristino", async () => {
   assert.ok(b.headers.get("content-disposition").includes("attachment"));
   const text = JSON.stringify(b.data);
   assert.ok(!text.includes("passwordHash") && !text.includes("scrypt$"));
-  assert.equal(b.data.products.length, 14);
+  assert.equal(b.data.products.length, 15);
   const changed = { ...b.data, products: b.data.products.slice(0, 3) };
   const r = await call("POST", "/api/admin/ripristino", { cookie: owner, body: changed });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal((await call("GET", "/api/catalogo")).data.products.length, 3);
   assert.equal((await call("POST", "/api/admin/ripristino", { cookie: owner, body: { products: [] } })).status, 400);
   await call("POST", "/api/admin/ripristino", { cookie: owner, body: b.data });
-  assert.equal((await call("GET", "/api/catalogo")).data.products.length, 14);
+  assert.equal((await call("GET", "/api/catalogo")).data.products.length, 15);
 });
 
 test("cambio password e uscita chiudono le sessioni", async () => {

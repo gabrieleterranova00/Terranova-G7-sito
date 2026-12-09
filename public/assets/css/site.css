@@ -1,4 +1,4 @@
-/* TERRANOVA · sito pubblico
+/* SEVENFROST · sito pubblico
    Due anime: la linea elegante (nero, avorio, argento, la luce di ghiaccio, il serif spaziato, la doppia linea)
    e la linea sportiva (grafite, oro, il bastoncino maiuscolo, la barra che diventa 7). */
 
@@ -54,7 +54,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: flex; align-items: center; text-decoration: none; height: 100%; }
 .brand__el { width: 148px; color: var(--avorio); }
-.brand__sport { width: 150px; display: none; }
+.brand__sport { width: 96px; display: none; }
 .topbar.is-sport .brand__el { display: none; }
 .topbar.is-sport .brand__sport { display: block; }
 .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 30px; }
@@ -225,7 +225,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero--sportiva::before { top: 64px; box-shadow: 0 8px 0 -6px var(--oro); }
 .hero--sportiva::after { top: 72px; border-top-width: 2px; opacity: .55; }
 .sport__griglia { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
-.sport__scritta { width: min(100%, 620px); }
+.sport__scritta { width: min(100%, 430px); }
 .sport__asse { width: min(100%, 300px); justify-self: center; }
 .hero--sportiva .kicker { color: var(--oro); font-weight: 700; }
 .hero--sportiva h2 { margin: 18px 0 16px; font-family: var(--sans); font-weight: 700; font-size: clamp(34px, 5.4vw, 64px); line-height: .98; letter-spacing: -.01em; text-transform: uppercase; }
@@ -343,7 +343,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .nav ul { flex-direction: column; gap: 0; padding: 8px var(--margine) 20px; }
   .nav a { display: block; padding: 14px 0; font-size: 13px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
   .brand__el { width: 124px; }
-  .brand__sport { width: 128px; }
+  .brand__sport { width: 84px; }
   .modulo__riga, .modulo__riga--3 { grid-template-columns: 1fr; }
   .firma__punti { grid-template-columns: 1fr; }
   .hero__azioni .btn { width: 100%; }

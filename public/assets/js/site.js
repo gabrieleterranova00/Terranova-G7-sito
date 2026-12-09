@@ -1,4 +1,4 @@
-// TERRANOVA · sito pubblico
+// SEVENFROST · sito pubblico
 // Catalogo e testi arrivano dall'API (gestiti dal pannello); se l'API non risponde si usa il catalogo iniziale.
 // Tutto il testo che arriva dai dati viene inserito con textContent: niente HTML costruito da stringhe.
 (() => {

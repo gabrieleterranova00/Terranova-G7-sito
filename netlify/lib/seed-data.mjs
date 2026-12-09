@@ -3,11 +3,87 @@
 export default {
  "products": [
   {
+   "id": "tshirt-lupo",
+   "line": "elegante",
+   "category": "t-shirt",
+   "name": "T-shirt Lupo",
+   "description": "Cotone pettinato, girocollo a costine. Il lupo piccolo ricamato a punto pieno sul petto; dietro, sotto il collo, la scritta FROST con il lupo al posto della O. Dentro il collo l'etichetta G7FROST.",
+   "price": null,
+   "colors": [
+    "Blu notte · lupo azzurro ghiaccio",
+    "Nero · lupo grigio argento",
+    "Bianco · lupo blu notte",
+    "Sabbia · lupo tabacco"
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "images": [
+    {
+     "src": "/assets/img/prodotti/maglietta-blu-notte-lupo-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-blu-notte-lupo-600.webp",
+     "alt": "T-shirt blu notte con il lupo piccolo ricamato sul petto"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-blu-notte-lupo-retro-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-blu-notte-lupo-retro-600.webp",
+     "alt": "Retro della T-shirt blu notte: FROST con il lupo al posto della O"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-blu-notte-lupo-dettaglio-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-blu-notte-lupo-dettaglio-600.webp",
+     "alt": "Dettaglio del lupo ricamato a punto pieno"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-blu-notte-lupo-retro-dettaglio-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-blu-notte-lupo-retro-dettaglio-600.webp",
+     "alt": "Dettaglio della scritta FROST sul retro"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-nera-lupo-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-nera-lupo-600.webp",
+     "alt": "T-shirt nera con il lupo ricamato grigio argento"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-nera-lupo-retro-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-nera-lupo-retro-600.webp",
+     "alt": "Retro della T-shirt nera con la scritta FROST"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-bianca-lupo-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-bianca-lupo-600.webp",
+     "alt": "T-shirt bianca con il lupo ricamato blu notte"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-bianca-lupo-retro-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-bianca-lupo-retro-600.webp",
+     "alt": "Retro della T-shirt bianca con la scritta FROST"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-sabbia-lupo-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-sabbia-lupo-600.webp",
+     "alt": "T-shirt sabbia con il lupo ricamato marrone tabacco"
+    },
+    {
+     "src": "/assets/img/prodotti/maglietta-sabbia-lupo-retro-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-sabbia-lupo-retro-600.webp",
+     "alt": "Retro della T-shirt sabbia con la scritta FROST"
+    }
+   ],
+   "visible": true,
+   "featured": true,
+   "order": 0
+  },
+  {
    "id": "tshirt-g7-argento",
    "line": "elegante",
    "category": "t-shirt",
    "name": "T-shirt G7 Argento",
-   "description": "Cotone pettinato, girocollo a costine. Il G7 elegante ricamato piccolo sul petto in filo argento; sui colori chiari un argento più scuro, perché si legga.",
+   "description": "Cotone pettinato, girocollo a costine. Il G7 ricamato piccolo sul petto in filo argento, alto quanto il lupo; sui colori chiari un argento più scuro, perché si legga. Dentro il collo l'etichetta G7FROST.",
    "price": null,
    "colors": [
     "Nero",
@@ -51,14 +127,14 @@ export default {
    ],
    "visible": true,
    "featured": true,
-   "order": 0
+   "order": 1
   },
   {
    "id": "tshirt-g7-oro",
    "line": "elegante",
    "category": "t-shirt",
    "name": "T-shirt G7 Oro",
-   "description": "La stessa T-shirt con il G7 ricamato in filo oro: più calda e classica.",
+   "description": "La stessa T-shirt con il G7 piccolo ricamato in filo oro: più calda e classica. Dentro il collo l'etichetta G7FROST.",
    "price": null,
    "colors": [
     "Bianco",
@@ -102,7 +178,7 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 1
+   "order": 2
   },
   {
    "id": "tshirt-g7-doppia-linea",
@@ -147,7 +223,7 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 2
+   "order": 3
   },
   {
    "id": "tshirt-g7-bianco-nero",
@@ -191,14 +267,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 3
+   "order": 4
   },
   {
    "id": "polo-g7-argento",
    "line": "elegante",
    "category": "polo",
    "name": "Polo G7 Argento",
-   "description": "Piquet di cotone, colletto e polsini a costine, due bottoni. G7 ricamato in argento sul petto.",
+   "description": "Piquet di cotone, colletto e polsini a costine, due bottoni. G7 piccolo ricamato in argento sul petto.",
    "price": null,
    "colors": [
     "Nero",
@@ -242,14 +318,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 4
+   "order": 5
   },
   {
    "id": "polo-g7-oro",
    "line": "elegante",
    "category": "polo",
    "name": "Polo G7 Oro",
-   "description": "La polo in piquet con il G7 ricamato in oro.",
+   "description": "La polo in piquet con il G7 piccolo ricamato in oro sul petto.",
    "price": null,
    "colors": [
     "Bianco",
@@ -293,14 +369,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 5
+   "order": 6
   },
   {
    "id": "maglione-lupo",
    "line": "elegante",
    "category": "maglione",
    "name": "Maglione Lupo",
-   "description": "Girocollo in maglia con costine a collo, polsi e fondo. Il lupo Terranova piccolo, ricamato a punto pieno sul petto; il colore del filo cambia con il maglione.",
+   "description": "Girocollo in maglia con costine a collo, polsi e fondo. Il lupo piccolo ricamato a punto pieno sul petto; dietro, sotto il collo, la scritta FROST con il lupo al posto della O. Il colore del filo cambia con il maglione.",
    "price": null,
    "colors": [
     "Blu notte · lupo azzurro ghiaccio",
@@ -327,6 +403,16 @@ export default {
      "alt": "Dettaglio del lupo ricamato a punto pieno"
     },
     {
+     "src": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-1200.webp",
+     "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-600.webp",
+     "alt": "Retro del maglione blu notte: FROST con il lupo al posto della O, sotto il collo"
+    },
+    {
+     "src": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-dettaglio-1200.webp",
+     "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-dettaglio-600.webp",
+     "alt": "Dettaglio della scritta FROST ricamata sul retro"
+    },
+    {
      "src": "/assets/img/prodotti/maglione-nero-lupo-1200.webp",
      "thumb": "/assets/img/prodotti/maglione-nero-lupo-600.webp",
      "alt": "Maglione nero con il lupo ricamato grigio argento"
@@ -344,14 +430,14 @@ export default {
    ],
    "visible": true,
    "featured": true,
-   "order": 6
+   "order": 7
   },
   {
    "id": "maglione-g7",
    "line": "elegante",
    "category": "maglione",
    "name": "Maglione G7",
-   "description": "Girocollo in maglia con il G7 elegante ricamato sul petto, in argento o in oro.",
+   "description": "Girocollo in maglia con il G7 piccolo ricamato sul petto, in argento o in oro.",
    "price": null,
    "colors": [
     "Nero · argento",
@@ -395,14 +481,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 7
+   "order": 8
   },
   {
    "id": "sport-la-linea",
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt La Linea",
-   "description": "La barra della T parte dalla manica, attraversa il petto e diventa il 7. Dietro, la stessa linea passa da manica a manica e si ferma sul simbolo.",
+   "description": "La barra della F parte dalla manica, attraversa il petto, corre sopra FROST e scende nel 7. Dietro, una doppia linea passa da manica a manica e si ferma sul simbolo.",
    "price": null,
    "colors": [
     "Nero"
@@ -433,14 +519,14 @@ export default {
    ],
    "visible": true,
    "featured": true,
-   "order": 8
+   "order": 9
   },
   {
    "id": "sport-asse",
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt Asse",
-   "description": "Stile ringer. Davanti il simbolo Asse grande con la scritta sotto, dietro la scritta piccola sotto il collo.",
+   "description": "Stile ringer. Davanti il simbolo Asse grande con FROST7 sotto, dietro FROST7 piccolo sotto il collo.",
    "price": null,
    "colors": [
     "Bianco · collo e maniche nere"
@@ -471,14 +557,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 9
+   "order": 10
   },
   {
    "id": "sport-maniche",
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt Maniche",
-   "description": "Una doppia linea argento parte dal collo, passa sulla spalla e scende lungo tutta la manica. Dietro il simbolo grande.",
+   "description": "Una doppia linea argento parte dal collo, passa sulla spalla e scende lungo tutta la manica; FROST7 piccolo sul petto. Dietro il simbolo grande.",
    "price": null,
    "colors": [
     "Blu notte"
@@ -509,14 +595,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 10
+   "order": 11
   },
   {
    "id": "sport-la-fascia",
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt La Fascia",
-   "description": "La diagonale del 7 diventa una fascia che attraversa il davanti. Dietro, come una maglia da squadra: TERRANOVA e il 7 come numero.",
+   "description": "La diagonale del 7 diventa una fascia che attraversa il davanti. Dietro, come una maglia da squadra: FROST7 e il 7 come numero.",
    "price": null,
    "colors": [
     "Nero"
@@ -547,14 +633,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 11
+   "order": 12
   },
   {
    "id": "sport-verticale",
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt Verticale",
-   "description": "La scritta sale lungo il fianco, il simbolo piccolo sul petto. Dietro una doppia linea scende lungo la schiena.",
+   "description": "FROST7 sale lungo il fianco, il simbolo piccolo sul petto. Dietro una doppia linea scende lungo la schiena.",
    "price": null,
    "colors": [
     "Bianco"
@@ -585,14 +671,14 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 12
+   "order": 13
   },
   {
    "id": "sport-spalle",
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt Spalle",
-   "description": "Doppia linea nera sul filo delle spalle, la scritta sul petto. Dietro il simbolo sotto il collo e la scritta in basso.",
+   "description": "Doppia linea nera sul filo delle spalle, FROST7 sul petto. Dietro il simbolo sotto il collo e FROST7 in basso.",
    "price": null,
    "colors": [
     "Grigio melange"
@@ -623,19 +709,19 @@ export default {
    ],
    "visible": true,
    "featured": false,
-   "order": 13
+   "order": 14
   }
  ],
  "settings": {
   "heroElegante": {
    "titolo": "Linea Elegante",
-   "testo": "Il lupo e la firma G7, ricamati piccoli su t-shirt, polo e maglioni. Pochi segni, fatti bene."
+   "testo": "Il lupo e la firma G7, ricamati piccoli su t-shirt, polo e maglioni. Dietro, FROST con il lupo al posto della O."
   },
   "heroSportiva": {
    "titolo": "Linea Sportiva",
-   "testo": "La T che diventa 7 e la doppia linea che corre sul capo: stampe grandi, posizioni nuove."
+   "testo": "FROST7: la F che diventa 7 e la doppia linea che corre sul capo. Stampe grandi, posizioni nuove."
   },
-  "chiSiamo": "TERRANOVA ha due anime. La linea elegante porta il lupo bianco con gli occhi di ghiaccio e il G7 a doppia linea, ricamati piccoli come sui capi classici. La linea sportiva porta la scritta con la T allungata che diventa il 7 e il simbolo Asse, con linee che attraversano il capo: sul petto, sulle spalle, lungo le maniche.",
+  "chiSiamo": "SEVENFROST ha due anime. La linea elegante porta il lupo bianco con gli occhi di ghiaccio e il G7 a doppia linea, ricamati piccoli come sui capi classici, e FROST con il lupo al posto della O sotto il collo. La linea sportiva porta FROST7, la scritta in cui il braccio della F corre sopra la parola e diventa il 7, e il simbolo Asse, con linee che attraversano il capo: sul petto, sulle spalle, lungo le maniche.",
   "ordini": "Scegli il capo, il colore e la taglia e inviaci la richiesta: ti rispondiamo con disponibilità, prezzo e tempi di consegna.",
   "contatti": {
    "email": "",

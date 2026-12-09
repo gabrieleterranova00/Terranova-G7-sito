@@ -146,7 +146,7 @@
   // ---------------------------------------------------------------- un fotogramma
   const ATTERRA = 4150;
   const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
-  const POSA = ATTERRA + SOSTA;   // la scritta è sulla pagina (stessi tempi dell'apertura TERRANOVA)
+  const POSA = ATTERRA + SOSTA;   // la scritta è sulla pagina (stessi tempi della vecchia apertura)
   const FINE = POSA + 850;        // la doppia linea si apre e al centro si disegna un piccolo G7, poi il velo si ritira
   function frame(tr) {
     const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);

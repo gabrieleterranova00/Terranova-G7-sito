@@ -1,4 +1,4 @@
-# TERRANOVA · manuale del pannello
+# SEVENFROST · manuale del pannello
 
 Il pannello si apre all'indirizzo **`https://<tuo-sito>/admin/`**. Funziona anche dallo smartphone.
 

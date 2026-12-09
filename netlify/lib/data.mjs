@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { store } from "./store.mjs";
 import seed from "./seed-data.mjs";
+import { VERSIONE, aggiornaProdotti, aggiornaTesti } from "./migrazioni.mjs";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -11,6 +12,12 @@ export async function getProducts() {
   if (!p) {
     p = clone(seed.products);
     await s.setJSON("products", p);
+    await s.setJSON("versione-catalogo", VERSIONE);
+  } else if (((await s.getJSON("versione-catalogo")) || 1) < VERSIONE) {
+    p = aggiornaProdotti(p, seed.products);
+    p.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "it"));
+    await s.setJSON("products", p);
+    await s.setJSON("versione-catalogo", VERSIONE);
   }
   return p;
 }
@@ -26,6 +33,11 @@ export async function getSettings() {
   if (!v) {
     v = clone(seed.settings);
     await s.setJSON("settings", v);
+    await s.setJSON("versione-testi", VERSIONE);
+  } else if (((await s.getJSON("versione-testi")) || 1) < VERSIONE) {
+    v = aggiornaTesti(v, seed.settings);
+    await s.setJSON("settings", v);
+    await s.setJSON("versione-testi", VERSIONE);
   }
   return v;
 }

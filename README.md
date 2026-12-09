@@ -1,6 +1,6 @@
-# TERRANOVA · sito web
+# SEVENFROST · sito web
 
-Sito della marca TERRANOVA, con la **linea elegante** in apertura e la **linea sportiva** più in basso. Comprende il catalogo dei capi, il modulo per le richieste dei clienti e un **pannello amministrativo** con cui il proprietario gestisce tutto da solo. Si pubblica su **Netlify**.
+Sito della marca SEVENFROST, con la **linea elegante** in apertura e la **linea sportiva** più in basso. Comprende il catalogo dei capi, il modulo per le richieste dei clienti e un **pannello amministrativo** con cui il proprietario gestisce tutto da solo. Si pubblica su **Netlify**.
 
 - Sito pubblico: `/`
 - Pannello: `/admin/`
@@ -104,7 +104,7 @@ python3 tests/e2e_browser.py      # in un altro, con la cartella .dati-locali vu
 
 1. **Codice su GitHub**: crea un repository privato nell'account del proprietario e carica questa cartella.
    ```bash
-   git init && git add . && git commit -m "Sito TERRANOVA"
+   git init && git add . && git commit -m "Sito SEVENFROST"
    git branch -M main
    git remote add origin https://github.com/<account>/terranova-sito.git
    git push -u origin main
@@ -154,13 +154,13 @@ In alternativa a GitHub c'è la Netlify CLI: `npx netlify-cli deploy --prod`, da
 - i dati stanno in **Netlify Blobs**, l'archivio chiave-valore incluso nei siti Netlify;
 - l'accesso è implementato nell'API, con password cifrate (scrypt), sessioni lato server e blocco dei tentativi.
 
-Per l'email di avviso: crea un account su resend.com, verifica il dominio mittente, poi imposta `RESEND_API_KEY` e `NOTIFY_EMAIL_FROM` (per esempio `TERRANOVA <avvisi@tuodominio.it>`) e `NOTIFY_EMAIL_TO` (anche più indirizzi separati da virgola). Senza queste variabili le richieste arrivano comunque nel pannello.
+Per l'email di avviso: crea un account su resend.com, verifica il dominio mittente, poi imposta `RESEND_API_KEY` e `NOTIFY_EMAIL_FROM` (per esempio `SEVENFROST <avvisi@tuodominio.it>`) e `NOTIFY_EMAIL_TO` (anche più indirizzi separati da virgola). Senza queste variabili le richieste arrivano comunque nel pannello.
 
 ---
 
 ## 7. Database (Netlify Blobs)
 
-Non c'è niente da creare. Al primo avvio l'API scrive da sola il catalogo e i testi di partenza, presi da `netlify/lib/seed-data.mjs`.
+Non c'è niente da creare. Al primo avvio l'API scrive da sola il catalogo e i testi di partenza, presi da `netlify/lib/seed-data.mjs`. Se il database ha già il catalogo TERRANOVA, alla prima richiesta dopo il rebranding `netlify/lib/migrazioni.mjs` lo porta a SEVENFROST una volta sola: sostituisce solo i capi e i testi rimasti identici a quelli iniziali e aggiunge la T-shirt Lupo; quello che hai modificato dal pannello resta com'è.
 
 | Archivio | Contenuto |
 |---|---|
