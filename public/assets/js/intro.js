@@ -1,7 +1,8 @@
 // SEVENFROST · apertura
 // Il G7 elegante si disegna e prende luce; il 7 scivola a destra e apre la scritta sportiva FROST7
 // (la barra del 7 è il braccio alto della F); le lettere diventano quelle eleganti, SEVEN compare
-// davanti a FROST, mentre il 7 scende e si distende nella doppia linea.
+// davanti a FROST, mentre il 7 scende lungo la sua diagonale e si distende nella doppia linea che passa
+// dietro la scritta, a metà altezza delle lettere; tra SEVEN e FROST si disegna un piccolo G7.
 // La scritta finale si posa esattamente sulla scritta della pagina, poi il velo si ritira.
 // Una volta per sessione. Qualsiasi tocco, rotella o tasto porta subito alla fine.
 (() => {
@@ -60,8 +61,10 @@
   const CX0 = 56 + (127.25 - 56.25) * K, CX1 = meta.CX1 || 690, DX = 31.8, DY = 106;
   const L0 = 56 + (54 - 56.25) * K, L1 = 50; // la barra parte dall'asta: è il braccio alto della F
   const STEM = { cx: 56, yb: 114, h: 84 };
-  const EF = EB.map((b) => ({ cx: EM[0] * b.cx + EM[1], yb: EM[0] * b.yb + EM[2], h: EM[0] * b.h }));
-  const sportEl = SB.map((_, i) => $("is" + i)), elegEl = EB.map((_, i) => $("ie" + i));
+  // nella pagina SEVEN e FROST sono un po' distanziate per fare posto al G7: DW per parte
+  const DW = meta.DW || 0, G7 = meta.G7 || { cx: 351.84, cy: 135.84, mezzo: 22.4 };
+  const EF = EB.map((b, k) => ({ cx: EM[0] * (b.cx + (k < (meta.FE || 0) ? -DW : DW)) + EM[1], yb: EM[0] * b.yb + EM[2], h: EM[0] * b.h }));
+  const sportEl = SB.map((_, i) => $("is" + i)), elegEl = EB.map((_, i) => $("ie" + i)), sagome = EB.map((_, i) => $("ik" + i));
   const mix = (a, b, p) => ({ cx: lerp(a.cx, b.cx, p), yb: lerp(a.yb, b.yb, p), h: lerp(a.h, b.h, p) });
   const place = (el, raw, box) => {
     const s = box.h / raw.h;
@@ -82,7 +85,8 @@
   // Il 7 che diventa la doppia linea, come un tratto d'inchiostro: la cima scorre giù lungo la diagonale fino
   // al piede e, senza fermarsi, gira e corre sulla linea verso destra; intanto la linea si allunga a sinistra.
   // Un solo parametro per tutto il percorso: la velocità resta continua anche nell'angolo.
-  const FOOT = [CX1 - DX, UL[1]], DIAG = Math.hypot(DX, UL[1] - 30), RUN = UL[2] - FOOT[0];
+  // il piede è sulla diagonale stessa del 7, all'altezza della linea: la cima scende senza cambiare direzione
+  const FOOT = [CX1 - DX * (UL[1] - 30) / DY, UL[1]], DIAG = Math.hypot(CX1 - FOOT[0], UL[1] - 30), RUN = UL[2] - FOOT[0];
   const scorre = bezier(0.45, 0, 0.25, 1);
   const caduta = (t) => {
     const q = scorre(seg(t, 3050, 3950)) * (DIAG + RUN);
@@ -181,7 +185,8 @@
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    const r7 = (t < 2850 ? cx : Math.max(...caduta(t).pts.map((p) => p[0]))) + 8;
+    // la linea che corre oltre la scritta non allarga l'inquadratura: conta solo fin dove arriva la T
+    const r7 = (t < 2850 ? cx : Math.min(Math.max(...caduta(t).pts.map((p) => p[0])), EF[EF.length - 1].cx + 30)) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
@@ -277,7 +282,9 @@
     // la doppia linea si apre al centro e lì si disegna un piccolo G7, con lo stesso gesto dell'inizio
     const pv = morbida(seg(tr, POSA - 500, POSA));
     const vr = $("i-varco-r");
-    vr.setAttribute("x", (351.84 - 22.40 * pv).toFixed(2)); vr.setAttribute("width", (44.80 * pv).toFixed(2));
+    vr.setAttribute("x", (G7.cx - G7.mezzo * pv).toFixed(2)); vr.setAttribute("width", (2 * G7.mezzo * pv).toFixed(2));
+    // le lettere coprono la linea: le loro sagome (un po' più larghe) la nascondono, mentre si muovono
+    sagome.forEach((k, i) => { if (!k) return; k.setAttribute("transform", elegEl[i].getAttribute("transform") || ""); k.style.opacity = elegEl[i].style.opacity; });
     if (t >= 2850) { $("i7").setAttribute("mask", "url(#i-varco)"); $("i7in").style.opacity = 0; }
     else { $("i7").removeAttribute("mask"); $("i7in").style.opacity = 1; }
     $("i-mini").style.opacity = tr > POSA - 350 ? 1 : 0;
@@ -286,7 +293,7 @@
     // e sull'angolo del piccolo 7 si accende il luccichio, come sul G7 all'inizio
     const s2 = seg(tr, POSA + 200, FINE), on = esce(seg(s2, 0, 0.35)), off = 1 - morbida(seg(s2, 0.5, 1));
     const st = $("i-stella2");
-    st.setAttribute("transform", `translate(356.17 122.01) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(9 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
+    st.setAttribute("transform", `translate(${(G7.cx + 5.6).toFixed(2)} ${(G7.cy - 16.26).toFixed(2)}) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(9 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
     st.style.opacity = (0.9 * on * off).toFixed(3);
   }
 
