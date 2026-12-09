@@ -133,7 +133,7 @@
   const ATTERRA = 4150;
   const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
   const POSA = ATTERRA + SOSTA;   // la scritta è sulla pagina (stessi tempi dell'apertura TERRANOVA)
-  const FINE = POSA + 500;        // un attimo di aura, poi il velo si ritira
+  const FINE = POSA + 850;        // la doppia linea si apre e al centro si disegna un piccolo G7, poi il velo si ritira
   function frame(tr) {
     const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);
     // 1 · il G7 si disegna, come un solo gesto
@@ -253,18 +253,30 @@
       const P2 = [lerp(CX1 - DX, UL[0], px), lerp(30 + DY, UL[1], py)];
       const dd = (CX1 - Lr > 0.6 ? `M${Lr.toFixed(2)} 30 L` : "M") + `${P1[0].toFixed(2)} ${P1[1].toFixed(2)} L${P2[0].toFixed(2)} ${P2[1].toFixed(2)}`;
       $("i7").setAttribute("d", dd); $("i7in").setAttribute("d", dd);
+      // la linea interna non è più dipinta di nero: diventa un vuoto, così sotto si vede l'alone
+      const vi = $("i-varco-in");
+      vi.setAttribute("d", dd); vi.style.strokeWidth = lerp(5, UL[4], pu); vi.style.strokeMiterlimit = pr > 0.99 ? 1 : 10;
       $("i7").style.strokeWidth = lerp(16, UL[3], pu); $("i7in").style.strokeWidth = lerp(5, UL[4], pu);
       const ml = pr > 0.99 ? 1 : 10;
       $("i7").style.strokeMiterlimit = ml; $("i7in").style.strokeMiterlimit = ml;
     }
 
-    // 5 · aura: un alone di ghiaccio si apre dietro la scritta e sull'ultima lettera si accende lo stesso
-    // luccichio del G7 (la luce che attraversa la scritta arriva subito dopo, dalla pagina)
+    // 5 · aura: un alone di ghiaccio si apre dietro la scritta (la luce che la attraversa arriva subito dopo, dalla pagina)
     const al = morbida(seg(tr, POSA - 900, POSA + 500)) * (1 - 0.35 * morbida(seg(tr, POSA + 800, FINE)));
     $("i-aura").style.opacity = al.toFixed(3);
-    const s2 = seg(tr, POSA - 200, FINE), on = esce(seg(s2, 0, 0.3)), off = 1 - morbida(seg(s2, 0.45, 1));
+    // la doppia linea si apre al centro e lì si disegna un piccolo G7, con lo stesso gesto dell'inizio
+    const pv = morbida(seg(tr, POSA - 500, POSA));
+    const vr = $("i-varco-r");
+    vr.setAttribute("x", (351.84 - 22.40 * pv).toFixed(2)); vr.setAttribute("width", (44.80 * pv).toFixed(2));
+    if (t >= 2850) { $("i7").setAttribute("mask", "url(#i-varco)"); $("i7in").style.opacity = 0; }
+    else { $("i7").removeAttribute("mask"); $("i7in").style.opacity = 1; }
+    $("i-mini").style.opacity = tr > POSA - 350 ? 1 : 0;
+    dash($("i-miniG"), tratto(seg(tr, POSA - 350, POSA + 350)));
+    $("i-mini7").style.opacity = morbida(seg(tr, POSA - 100, POSA + 350)).toFixed(3);
+    // e sull'angolo del piccolo 7 si accende il luccichio, come sul G7 all'inizio
+    const s2 = seg(tr, POSA + 200, FINE), on = esce(seg(s2, 0, 0.35)), off = 1 - morbida(seg(s2, 0.5, 1));
     const st = $("i-stella2");
-    st.setAttribute("transform", `translate(${(EF[EB.length - 1].cx + 10).toFixed(1)} ${(EF[EB.length - 1].yb - EF[EB.length - 1].h + 3).toFixed(1)}) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(26 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
+    st.setAttribute("transform", `translate(356.17 122.01) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(9 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
     st.style.opacity = (0.9 * on * off).toFixed(3);
   }
 
