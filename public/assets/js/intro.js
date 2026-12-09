@@ -90,13 +90,13 @@
   const gira = bezier(0.4, 0, 0.2, 1), accorcia = bezier(0.3, 0, 0.3, 1);
   const caduta = (t) => {
     const r = gira(seg(t, 2950, 3500));                       // il 7 ruota e l'angolo scende all'altezza della linea
-    const rp = gira(seg(t, 3050, 3650));                      // la punta della diagonale segue con un po' di ritardo:
-    const A = [lerp(CX1, AF, r), lerp(30, UL[1], r)];         // così anche la diagonale si curva, come un nastro
+    const A = [lerp(CX1, AF, r), lerp(30, UL[1], r)];         // l'angolo scende al centro della scritta
     const ang = lerp(A0, Math.PI, r), dir = [Math.cos(ang), Math.sin(ang)];
-    const angP = lerp(A0, Math.PI, rp), dirP = [Math.cos(angP), Math.sin(angP)];
-    const angC = (ang + angP) / 2;                            // direzione della corda
-    const Ld = lerp(DL, AF - UL[0], gira(seg(t, 2900, 3850)));   // la diagonale si allunga
-    const B = [A[0] + Math.cos(angC) * Ld, A[1] + Math.sin(angC) * Ld];
+    // la punta non scende mai sotto: risale subito al centro delle lettere e da lì attraversa la scritta
+    const su = gira(seg(t, 2880, 3250));
+    const B = [lerp(CX1 - DX, UL[0], gira(seg(t, 2900, 3850))), lerp(30 + DY, UL[1], su)];
+    const angP = lerp(A0, Math.PI, su), dirP = [Math.cos(angP), Math.sin(angP)];
+    const Ld = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const Lb = (CX1 - L1) * (1 - accorcia(seg(t, 2850, 3250)));      // la barra si accorcia verso l'angolo
     // la barra segue la rotazione solo in parte, e l'angolo si smussa in una curva che cresce mentre gira
     const ab = Math.PI + 0.5 * (ang - A0);
@@ -105,7 +105,9 @@
     // la diagonale: una curva che parte nella direzione dell'angolo e arriva in quella della punta
     const asta = (P) => {
       const k = Math.hypot(B[0] - P[0], B[1] - P[1]) / 3;
-      return `C${f([P[0] + dir[0] * k, P[1] + dir[1] * k])} ${f([B[0] - dirP[0] * k, B[1] - dirP[1] * k])} ${f(B)}`;
+      // la curva resta dentro la scritta: il primo controllo non va più giù della punta
+      const k1 = dir[1] > 0.01 ? Math.min(k, Math.max(0, (Math.max(B[1], UL[1]) - P[1]) / dir[1])) : k;
+      return `C${f([P[0] + dir[0] * k1, P[1] + dir[1] * k1])} ${f([B[0] - dirP[0] * k, B[1] - dirP[1] * k])} ${f(B)}`;
     };
     let pts, d;
     if (Lb > 0.5) {
