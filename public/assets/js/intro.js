@@ -82,8 +82,8 @@
   const GB = (() => { const b = $("ig").getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, h: b.height, w: b.width }; })();
   const bbS = elegEl[0].getBBox(), bbT = elegEl[EB.length - 1].getBBox();
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
-  // Il 7 che diventa la doppia linea, tutto d'un pezzo e senza mai piegarsi (l'angolo del 7 resta sempre lo
-  // stesso): la barra (il braccio alto della F) si accorcia verso l'angolo, mentre la diagonale si allunga e,
+  // Il 7 che diventa la doppia linea, tutto d'un pezzo come un nastro flessibile (ruotando, l'angolo del 7
+  // si smussa in una curva): la barra (il braccio alto della F) si accorcia verso l'angolo, mentre la diagonale si allunga e,
   // ruotando insieme a tutto il 7, con la punta comincia ad attraversare la scritta (dietro le lettere) fino a
   // distendersi in orizzontale all'altezza della linea; sparita la barra, la linea si allunga anche a destra.
   const A0 = Math.atan2(DY, -DX), DL = Math.hypot(DX, DY), AF = CX1 - DX * (UL[1] - 30) / DY;
@@ -95,11 +95,22 @@
     const Ld = lerp(DL, AF - UL[0], gira(seg(t, 2900, 3850)));   // la diagonale si allunga
     const B = [A[0] + dir[0] * Ld, A[1] + dir[1] * Ld];
     const Lb = (CX1 - L1) * (1 - accorcia(seg(t, 2850, 3250)));      // la barra si accorcia verso l'angolo
-    const ab = ang + (Math.PI - A0);                            // la barra ruota con il 7: l'angolo non cambia
+    // la barra segue la rotazione solo in parte, e l'angolo si smussa in una curva che cresce mentre gira
+    const ab = Math.PI + 0.5 * (ang - A0);
     const Rx = (UL[2] - AF) * gira(seg(t, 3250, 3950));          // poi la linea si allunga a destra
-    const pts = Lb > 0.5 ? [[A[0] + Math.cos(ab) * Lb, A[1] + Math.sin(ab) * Lb], A, B]
-      : Rx > 0.5 ? [[A[0] - dir[0] * Rx, A[1] - dir[1] * Rx], B] : [A, B];
-    return { pts };
+    const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+    let pts, d;
+    if (Lb > 0.5) {
+      const T = [A[0] + Math.cos(ab) * Lb, A[1] + Math.sin(ab) * Lb];
+      const rr = Math.min(Lb, Ld * 0.45, 70 * morbida(seg(t, 2900, 3350)));
+      const P1 = [A[0] + Math.cos(ab) * rr, A[1] + Math.sin(ab) * rr], P2 = [A[0] + dir[0] * rr, A[1] + dir[1] * rr];
+      pts = [T, A, B];
+      d = rr > 0.3 ? `M${f(T)} L${f(P1)} Q${f(A)} ${f(P2)} L${f(B)}` : `M${f(T)} L${f(A)} L${f(B)}`;
+    } else {
+      pts = Rx > 0.5 ? [[A[0] - dir[0] * Rx, A[1] - dir[1] * Rx], B] : [A, B];
+      d = `M${f(pts[0])} L${f(pts[1])}`;
+    }
+    return { pts, d };
   };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
@@ -267,8 +278,7 @@
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
       const pu = morbida(seg(t, 3150, 4050));
-      const { pts } = caduta(t);
-      const dd = "M" + pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L");
+      const dd = caduta(t).d;
       $("i7").setAttribute("d", dd); $("i7in").setAttribute("d", dd);
       // la linea interna non è più dipinta di nero: diventa un vuoto, così sotto si vede l'alone
       const vi = $("i-varco-in");
