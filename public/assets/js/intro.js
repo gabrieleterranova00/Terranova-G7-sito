@@ -77,7 +77,7 @@
   const MID = EF.slice(0, FE).map((e, k) => ({ cx: 50 - (FL - e.cx) * hr, yb: 114 + (EB[k].yb - EB[FE].yb) * SC, h: EB[k].h * SC }));
   // la G del G7, in coordinate della scena
   const GB = (() => { const b = $("ig").getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, h: b.height, w: b.width }; })();
-  const SPAN = [MID[0].cx - MID[0].h * 0.5, CX1 + 10];
+  const bbS = elegEl[0].getBBox(), bbT = elegEl[EB.length - 1].getBBox();
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
@@ -95,12 +95,6 @@
     return { s, cx: 82, cy: 81 };
   };
   // stessa grandezza delle lettere di prima (al massimo 860 px per 672 unità), centrata sulla scritta
-  // SEVEN·FROST7 intera, centrata
-  const camSport = () => {
-    const larga = SPAN[1] - SPAN[0];
-    const s = Math.min((VW * 0.86) / larga, 860 / 672, (VH * 0.42) / 116);
-    return { s, cx: (SPAN[0] + SPAN[1]) / 2, cy: 82 };
-  };
   // la scritta della pagina: è lì che la scritta elegante si posa
   const camPagina = () => {
     const r = PAG;
@@ -111,17 +105,25 @@
     return { s, cx: (VW / 2 - ox) / s, cy: (VH / 2 - oy) / s };
   };
   // curva unica che passa per la scritta sportiva a metà strada: nessuna sosta, nessuno scatto
-  // curva unica che passa per la scritta intera a metà strada: nessuna sosta, nessuno scatto
-  const camPercorso = (u) => {
-    const A = camG7(), B = camSport(), C = camPagina();
-    const v = (c) => [Math.log(c.s), c.cx, c.cy];
-    const a = v(A), b = v(B), c = v(C);
-    const m = a.map((_, i) => 2 * b[i] - (a[i] + c[i]) / 2);
-    // lo zoom non deve mai scendere sotto quello finale per poi risalire (sui telefoni accadeva)
-    m[0] = Math.min(Math.max(m[0], Math.min(a[0], c[0])), Math.max(a[0], c[0]));
-    const r = a.map((_, i) => (1 - u) * (1 - u) * a[i] + 2 * (1 - u) * u * m[i] + u * u * c[i]);
-    return { s: Math.exp(r[0]), cx: r[1], cy: r[2] };
+  // La telecamera segue il centro di ciò che si vede (il G7, poi la G e il 7 che si aprono, poi la parola):
+  // sullo schermo la scritta resta ferma al centro e si apre in modo simmetrico, senza andare e tornare.
+  // Lo zoom va dal G7 alla pagina e si allarga dolcemente solo quanto serve per farci stare tutto;
+  // in verticale la scritta sale piano al suo posto nella pagina. Alla fine coincide con la pagina.
+  const camera = (t, Lc, Rc) => {
+    const G = camG7(), P = camPagina();
+    const u = morbida(seg(t, 1550, ATTERRA));
+    const sPath = Math.exp(lerp(Math.log(G.s), Math.log(P.s), u));
+    const sFit = (VW * 0.86) / (Rc - Lc);
+    const s = Math.pow(Math.pow(sPath, -8) + Math.pow(sFit, -8), -1 / 8);   // minimo morbido, senza spigoli
+    const yS = lerp(VH / 2, VH / 2 + (82 - P.cy) * P.s, u);
+    // all'inizio il G7 sta esattamente dove stava nell'apertura originale, poi si passa al centro della scritta
+    const c = { s, cx: (Lc + Rc) / 2 + (G.cx - C0) * (1 - morbida(seg(t, 1700, 3000))), cy: 82 - (yS - VH / 2) / s };
+    const w = morbida(seg(t, 3600, ATTERRA));
+    return { s: Math.exp(lerp(Math.log(c.s), Math.log(P.s), w)), cx: lerp(c.cx, P.cx, w), cy: lerp(c.cy, P.cy, w) };
   };
+  // centro di ciò che si vede quando il G7 è fermo (G a sinistra, 7 a destra)
+  const C0 = (GB.cx - GB.w / 2 - 4 + CX0 + 8) / 2;
+  const smax = (a, b) => (a + b + Math.sqrt((a - b) * (a - b) + 400)) / 2;
   const applicaCam = (c) => {
     const ox = VW / 2 - c.cx * c.s, oy = VH / 2 - c.cy * c.s;
     scena.setAttribute("transform", `matrix(${c.s.toFixed(5)} 0 0 ${c.s.toFixed(5)} ${ox.toFixed(2)} ${oy.toFixed(2)})`);
@@ -132,15 +134,6 @@
   const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
   const POSA = ATTERRA + SOSTA;   // la scritta è sulla pagina (stessi tempi dell'apertura TERRANOVA)
   const FINE = POSA + 500;        // un attimo di aura, poi il velo si ritira
-  // tiene dentro lo schermo tutto ciò che è visibile, da sinistra (Lx) a destra (Rx), con un margine
-  const contieni = (c, Lx, Rx) => {
-    const m = Math.min(24, VW * 0.05), avail = VW - 2 * m;
-    let { s, cx, cy } = c;
-    if ((Rx - Lx) * s > avail) s = avail / (Rx - Lx);
-    if (VW / 2 + (Lx - cx) * s < m) cx = Lx - (m - VW / 2) / s;
-    if (VW / 2 + (Rx - cx) * s > VW - m) cx = Rx - (VW / 2 - m) / s;
-    return { s, cx, cy };
-  };
   function frame(tr) {
     const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);
     // 1 · il G7 si disegna, come un solo gesto
@@ -175,8 +168,7 @@
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
     const pxCam = t < 2850 ? 0 : scivola(seg(t, 3350, 4100));
-    let Lx = Math.min(40, L) - 4;
-    let Rx = (t < 2850 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
+    const r7 = (t < 2850 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
@@ -195,7 +187,6 @@
     }
     $("ig").style.opacity = t < 2620 ? 1 : 0; // ormai è tutta S
     const sBox = { cx: gX, yb: gY + GB.h * sc / 2, h: GB.h * sc };
-    if (t < 2650) Lx = Math.min(Lx, gX - GB.w * sc / 2 - 4); // solo finché la G si vede
     const edge = cx - 26, ce = t < 2900 ? cx - 9 : 4000;
     $("i-clip").setAttribute("points", `-50,-50 ${(ce + 24).toFixed(1)},-50 ${(ce - 51).toFixed(1)},200 -50,200`);
     const pt = morbida(seg(t, 1700, 2550));
@@ -222,9 +213,9 @@
       const m = MID[k], r = esce(clamp((m.cx - 38 - gX) / 80));
       place(elegEl[k], EB[k], mix({ cx: m.cx, yb: m.yb + (1 - r) * 6, h: m.h }, EF[k], gl));
       elegEl[k].style.opacity = r.toFixed(3);
-      if (r > 0) Lx = Math.min(Lx, lerp(m.cx, EF[k].cx, gl) - m.h * 0.5);
     }
-    Lx = Math.min(Lx, sNow.cx - sNow.h * 0.5);
+    // bordo sinistro: la G che diventa S; bordo destro: il 7, poi la T
+    const Lc = sNow.cx - lerp(GB.w / 2 * sc, (bbS.width / 2) * sNow.h / EB[0].h, pS) - 4;
     const fF = mix(QUI[0], EF[FE], gl);
     const c0 = c(0);
     $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(c0, 0, 0.6)).toFixed(3);
@@ -245,8 +236,9 @@
     br.setAttribute("rx", (2.6 * fF.h).toFixed(2)); br.setAttribute("ry", (1.1 * fF.h).toFixed(2));
     br.style.opacity = lb.toFixed(3);
     const tN = mix(QUI[4], EF[EF.length - 1], gl);
-    if (t > 2850) Rx = Math.max(Rx, tN.cx + tN.h * 0.5); // la T conta solo quando c'è
-    applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Lx, Rx));
+    const rT = tN.cx + (bbT.width / 2) * tN.h / EB[EB.length - 1].h + 4;
+    const Rc = smax(r7, lerp(r7 - 200, rT, morbida(seg(t, 2700, 2900)))); // la T conta solo quando c'è
+    applicaCam(camera(t, Lc, Rc));
 
     // la barra rientra nel 7, il 7 scende e si distende nella doppia linea
     if (t < 2850) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
