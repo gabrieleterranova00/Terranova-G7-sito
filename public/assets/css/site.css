@@ -123,8 +123,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__marchio::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(100deg, transparent 38%, rgba(214, 236, 250, .9) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 135% 0;
-  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=11") center / 100% 100% no-repeat;
-  mask: url("../img/logo/scritta-elegante-maschera.svg?v=11") center / 100% 100% no-repeat;
+  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=12") center / 100% 100% no-repeat;
+  mask: url("../img/logo/scritta-elegante-maschera.svg?v=12") center / 100% 100% no-repeat;
   animation: tn-luce 1.2s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .hero--elegante .kicker, .hero__testo, .hero__azioni { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) both; }
 .hero--elegante .kicker { animation-delay: .35s; }
@@ -133,13 +133,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar, .scorri { animation: tn-appari 1s ease .4s both; }
 /* il piccolo G7 sotto la scritta fa da led: bianco, si accende gradualmente insieme agli occhi del lupo (stesso
    ritardo e durata dell'alone tn-alone, picco al 40%) con un cuore di luce bianco-ghiaccio e un alone azzurro,
-   poi si spegne piano e torna quasi bianco */
-.hero__cuore { color: #C6E8F8; animation: tn-cuore 1.8s linear 2.15s both; }
-.hero__cuore-alone { color: #6FB9E0; opacity: 0; animation: tn-cuore-alone 1.8s linear 2.15s both; }
-.hero__cuore-nucleo { color: #F2FBFF; opacity: 0; animation: tn-cuore-nucleo 1.8s linear 2.15s both; }
-@keyframes tn-cuore { 0% { color: #F4F0E8; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { color: #B4E2FA; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { color: #C6E8F8; } }
-@keyframes tn-cuore-alone { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: 0; } }
-@keyframes tn-cuore-nucleo { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: .75; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: 0; } }
+   poi cala leggermente e resta azzurro e luminoso */
+.hero__cuore { color: #B4E2FA; animation: tn-cuore 1.8s linear 2.15s both; }
+.hero__cuore-alone { color: #6FB9E0; opacity: .5; animation: tn-cuore-alone 1.8s linear 2.15s both; }
+.hero__cuore-nucleo { color: #F2FBFF; opacity: .3; animation: tn-cuore-nucleo 1.8s linear 2.15s both; }
+@keyframes tn-cuore { 0% { color: #F4F0E8; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { color: #B4E2FA; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { color: #B4E2FA; } }
+@keyframes tn-cuore-alone { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: .5; } }
+@keyframes tn-cuore-nucleo { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: .75; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: .3; } }
 /* il lupo si disegna a linee, poi si riempie */
 .lupo__tratti path { stroke-dasharray: 1; stroke-width: 0; animation: tn-traccia 1.6s cubic-bezier(.45, 0, .2, 1) .3s both, tn-riempi .9s ease 1.35s both; }
 .lupo__occhi { animation: tn-appari .7s ease 1.8s both; }
