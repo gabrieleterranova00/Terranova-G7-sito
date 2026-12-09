@@ -121,20 +121,87 @@
   }
 
   // ---------------------------------------------------------------- catalogo
+  // il piccolo segno sopra ogni capo: dice a colpo d'occhio di che linea è, con il colore del capo
+  // (il lupo per i capi con il lupo, il G7 per gli altri eleganti, il 7 a doppia linea per la linea sportiva)
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function emblema(p) {
+    const nome = `${p.id} ${p.name} ${(p.images[0] && p.images[0].src) || ""}`.toLowerCase();
+    const sport = p.line === "sportiva";
+    const segno = sport ? "7" : /lupo/.test(nome) ? "lupo" : "g7";
+    const tono = /grigi/.test(nome) ? "grigio" : /-oro|oro\b/.test(nome) ? "oro" : /argento/.test(nome) ? "argento"
+      : /nero|nera/.test(nome) ? "nero" : sport ? "argento" : "argento";
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "emblema__segno");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVGNS, "use");
+    use.setAttribute("href", `#em-${segno}`);
+    svg.append(use);
+    return h("div", { class: `emblema emblema--${segno} emblema--${tono}`, "aria-hidden": "true" },
+      h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
+  }
+
+  const foto = (im, prima) => h("img", { src: im.thumb, srcset: `${im.thumb} 600w, ${im.src} 1200w`, sizes: "(max-width: 600px) 92vw, 380px",
+    width: 600, height: 600, loading: prima ? "lazy" : "eager", decoding: "async", alt: prima ? im.alt || "" : "" });
+
   function card(p) {
-    const pics = [];
     const first = p.images[0];
-    if (first) pics.push(h("img", { src: first.thumb, srcset: `${first.thumb} 600w, ${first.src} 1200w`, sizes: "(max-width: 600px) 92vw, 380px",
-      width: 600, height: 600, loading: "lazy", decoding: "async", alt: first.alt || p.name }));
-    const second = p.line === "sportiva" ? p.images[1] : null;
-    if (second) pics.push(h("img", { src: second.thumb, width: 600, height: 600, loading: "lazy", decoding: "async", alt: "" }));
+    const pics = first ? [foto({ ...first, alt: first.alt || p.name }, true)] : [];
     const cols = p.colors.length > 1 ? `${p.colors.length} colori` : p.colors[0] || "";
-    return h("article", { class: "card", "data-id": p.id, "data-categoria": p.category },
-      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics),
+    const punti = p.images.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" }, p.images.map((_, i) => h("i", { class: i ? "" : "attivo" }))) : null;
+    const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category },
+      emblema(p),
+      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, punti),
       h("h3", { class: "card__nome", text: p.name }),
       h("p", { class: "card__riga" }, h("span", { text: cols }), h("span", { class: "card__prezzo", text: price(p) })),
       h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })));
+    if (p.images.length > 1) giostra.aggiungi(c, p.images);
+    return c;
   }
+
+  // ---------------------------------------------------------------- foto che scorrono da sole
+  // Ogni capo mostra a turno le sue foto (colori, retro, dettagli) con una dissolvenza lenta e un leggero
+  // avvicinamento. Solo i capi sullo schermo si muovono, non tutti insieme; si fermano sotto il puntatore,
+  // quando la pagina non è visibile e per chi ha chiesto meno movimento.
+  const giostra = (() => {
+    const PASSO = 4600, fermo = matchMedia("(prefers-reduced-motion: reduce)");
+    const stato = new WeakMap();
+    let turno = 0;
+    const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      for (const e of entries) { const st = stato.get(e.target); if (!st) continue; st.visibile = e.isIntersecting; programma(e.target, st); }
+    }, { threshold: 0.35 }) : null;
+    function programma(c, st) {
+      clearTimeout(st.timer);
+      if (!st.visibile || st.sopra || document.hidden || fermo.matches) return;
+      st.timer = setTimeout(() => avanti(c, st), st.primo ? PASSO * 0.55 + st.ritardo : PASSO);
+      st.primo = false;
+    }
+    async function avanti(c, st) {
+      const box = c.querySelector(".card__foto");
+      if (!box || !c.isConnected) return;
+      const k = (st.i + 1) % st.immagini.length, im = st.immagini[k];
+      const nuova = foto(im, false);
+      nuova.classList.add("arriva");
+      try { await nuova.decode(); } catch (e) { /* la mostriamo comunque */ }
+      if (!c.isConnected) return;
+      const vecchie = [...box.querySelectorAll("img")];
+      box.insertBefore(nuova, box.querySelector(".card__punti"));
+      requestAnimationFrame(() => requestAnimationFrame(() => nuova.classList.remove("arriva")));
+      setTimeout(() => vecchie.forEach((v) => v.remove()), 1500);
+      st.i = k;
+      box.querySelectorAll(".card__punti i").forEach((d, j) => d.classList.toggle("attivo", j === k));
+      programma(c, st);
+    }
+    document.addEventListener("visibilitychange", () => document.querySelectorAll(".card").forEach((c) => { const st = stato.get(c); if (st) programma(c, st); }));
+    return {
+      aggiungi(c, immagini) {
+        const st = { immagini, i: 0, visibile: !io, sopra: false, timer: 0, primo: true, ritardo: (turno++ % 6) * 650 };
+        stato.set(c, st);
+        c.addEventListener("pointerenter", () => { st.sopra = true; programma(c, st); });
+        c.addEventListener("pointerleave", () => { st.sopra = false; st.primo = true; st.ritardo = 0; programma(c, st); });
+        if (io) io.observe(c); else programma(c, st);
+      },
+    };
+  })();
 
   let filter = "tutti";
   function renderGrids() {
