@@ -82,20 +82,24 @@
   const GB = (() => { const b = $("ig").getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, h: b.height, w: b.width }; })();
   const bbS = elegEl[0].getBBox(), bbT = elegEl[EB.length - 1].getBBox();
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
-  // Il 7 che diventa la doppia linea, come un tratto d'inchiostro: la cima scorre giù lungo la diagonale fino
-  // al piede e, senza fermarsi, gira e corre sulla linea verso destra; intanto la linea si allunga a sinistra.
-  // Un solo parametro per tutto il percorso: la velocità resta continua anche nell'angolo.
-  // il piede è sulla diagonale stessa del 7, all'altezza della linea: la cima scende senza cambiare direzione
-  const FOOT = [CX1 - DX * (UL[1] - 30) / DY, UL[1]], DIAG = Math.hypot(CX1 - FOOT[0], UL[1] - 30), RUN = UL[2] - FOOT[0];
-  const scorre = bezier(0.45, 0, 0.25, 1);
+  // Il 7 che diventa la doppia linea, in un solo gesto: la barra si accorcia verso l'angolo e, senza fermarsi,
+  // la coda scende lungo la diagonale fino al piede; intanto dal piede nasce la doppia linea, che si allunga
+  // da entrambe le parti: a sinistra attraversa la scritta (dietro le lettere), a destra si posa oltre la T.
+  // il piede è sulla diagonale stessa del 7, all'altezza della linea
+  const FOOT = [CX1 - DX * (UL[1] - 30) / DY, UL[1]], DIAG = Math.hypot(CX1 - FOOT[0], UL[1] - 30), BAR = CX1 - L1;
+  const scorre = bezier(0.32, 0, 0.25, 1);
   const caduta = (t) => {
-    const q = scorre(seg(t, 3050, 3950)) * (DIAG + RUN);
-    const sx = lerp(FOOT[0], UL[0], morbida(seg(t, 3200, 4100)));
-    if (q < DIAG) {
-      const u = q / DIAG;
-      return { pts: [[lerp(CX1, FOOT[0], u), lerp(30, FOOT[1], u)], FOOT, [sx, UL[1]]], top: [lerp(CX1, FOOT[0], u), lerp(30, FOOT[1], u)] };
-    }
-    return { pts: [[FOOT[0] + (q - DIAG), UL[1]], [sx, UL[1]]], top: null };
+    // la coda: un solo parametro lungo barra + diagonale, la velocità resta continua anche nell'angolo
+    const a = scorre(seg(t, 2850, 3700)) * (BAR + DIAG);
+    // la punta in basso del 7 (sotto la linea) risale fino al piede mentre la linea comincia a uscire
+    const pb = morbida(seg(t, 2850, 3050));
+    const bot = [lerp(CX1 - DX, FOOT[0], pb), lerp(30 + DY, FOOT[1], pb)];
+    const g = scorre(seg(t, 2900, 3850));
+    const sx = lerp(FOOT[0], UL[0], g), rx = lerp(FOOT[0], UL[2], g);
+    let poly = null;
+    if (a < BAR) poly = [[L1 + a, 30], [CX1, 30], bot];
+    else if (a < BAR + DIAG - 0.5) { const u = (a - BAR) / DIAG; poly = [[lerp(CX1, FOOT[0], u), lerp(30, FOOT[1], u)], bot]; }
+    return { poly, sx, rx, pts: (poly || []).concat([[sx, UL[1]], [rx, UL[1]]]) };
   };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
@@ -262,17 +266,16 @@
     if (t < 2850) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
-      const pr = morbida(seg(t, 2850, 3250));   // la barra rientra prima che il tratto cominci a scorrere
-      const pu = morbida(seg(t, 3250, 4100));
-      const { pts, top } = caduta(t);
-      const Lr = lerp(L1, CX1, pr), br = CX1 - Lr;
-      const dd = (br > 0.6 && top ? `M${(top[0] - br).toFixed(2)} ${top[1].toFixed(2)} L` : "M") + pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L");
+      const pu = morbida(seg(t, 3150, 4050));
+      const { poly, sx, rx } = caduta(t);
+      const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+      const dd = (poly ? "M" + poly.map(f).join(" L") : "") + (rx - sx > 0.5 ? ` M${f([sx, UL[1]])} L${f([rx, UL[1]])}` : "");
       $("i7").setAttribute("d", dd); $("i7in").setAttribute("d", dd);
       // la linea interna non è più dipinta di nero: diventa un vuoto, così sotto si vede l'alone
       const vi = $("i-varco-in");
-      vi.setAttribute("d", dd); vi.style.strokeWidth = lerp(5, UL[4], pu); vi.style.strokeMiterlimit = pr > 0.99 ? 1 : 10;
+      vi.setAttribute("d", dd); vi.style.strokeWidth = lerp(5, UL[4], pu); vi.style.strokeMiterlimit = 10;
       $("i7").style.strokeWidth = lerp(16, UL[3], pu); $("i7in").style.strokeWidth = lerp(5, UL[4], pu);
-      const ml = pr > 0.99 ? 1 : 10;
+      const ml = 10;
       $("i7").style.strokeMiterlimit = ml; $("i7in").style.strokeMiterlimit = ml;
     }
 
