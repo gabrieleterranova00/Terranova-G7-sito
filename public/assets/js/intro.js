@@ -79,8 +79,10 @@
   // ---------------------------------------------------------------- inquadrature
   // Ogni inquadratura è: scala e punto della scena al centro dello schermo.
   let VW = 0, VH = 0;
+  let PAG = null; // posizione della scritta della pagina: letta solo quando cambia lo schermo, mai durante i fotogrammi
   const misura = () => {
     VW = innerWidth; VH = innerHeight;
+    PAG = meta2.getBoundingClientRect();
     svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   };
   const camG7 = () => {
@@ -95,7 +97,7 @@
   };
   // la scritta della pagina: è lì che la scritta elegante si posa
   const camPagina = () => {
-    const r = meta2.getBoundingClientRect();
+    const r = PAG;
     const k = r.width / 858;
     const s = k / EM[0];
     const ox = r.left + (4 - EM[1] / EM[0]) * k;
@@ -124,7 +126,7 @@
   // dove serve respiro. Punti chiave [reale, coreografia], uniti da una curva monotona senza scatti:
   // il G7 si disegna con calma, resta fermo con la sua luce, il 7 apre FROST7 che si lascia leggere,
   // poi la scritta si trasforma e si posa; dopo, l'aura.
-  const TEMPI = [[0, 0], [1700, 1350], [1900, 1500], [2600, 1500], [4200, 2700], [4900, 2750], [5300, 2800], [7400, ATTERRA]];
+  const TEMPI = [[0, 0], [1700, 1350], [1900, 1500], [2600, 1540], [4200, 2700], [5000, 2770], [7400, ATTERRA]];
   const POSA = 7400;              // la scritta è sulla pagina
   const FINE = 8600;              // fine dell'aura: il velo si ritira
   const pend = (() => {           // pendenze di Fritsch–Carlson: niente oscillazioni, le soste restano ferme
@@ -207,12 +209,15 @@
     // il braccio centrale della F esce dall'asta appena l'asta lo raggiunge
     dash($("i-braccio"), tratto(seg(t, 1950, 2450)));
 
-    // 4 · in due tempi. Prima ogni lettera sportiva diventa quella elegante restando dov'è (la F per prima,
-    // mentre la barra rientra nel 7); poi FROST scivola al suo posto e SEVEN si apre dalla F, verso sinistra.
-    const T0 = 2750;
-    const c = (j) => morbida(seg(t, T0 + j * 90, T0 + j * 90 + 520));
-    const m2 = (j) => morbida(seg(t, 3170 + (4 - j) * 30, 3170 + (4 - j) * 30 + 860));
-    const c0 = c(0), fF = mix(QUI[0], EF[FE], m2(0));
+    // 4 · Prima un'onda: ogni lettera sportiva diventa quella elegante restando al suo posto (dalla F verso destra),
+    // mentre la barra rientra nel 7. Poi FROST scivola come una parola sola, e SEVEN arriva da sinistra,
+    // una lettera dopo l'altra, e si aggancia a FROST: la spaziatura è sempre quella della parola intera.
+    const T0 = 2720;
+    const c = (j) => morbida(seg(t, T0 + j * 70, T0 + j * 70 + 700));
+    const gl = morbida(seg(t, 3150, 4150));
+    const bx = (j) => mix(QUI[j], EF[FE + j], gl);
+    const fF = bx(0), fR = bx(1), fT = bx(4);
+    const c0 = c(0);
     $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(c0, 0, 0.6)).toFixed(3);
     place(elegEl[FE], EB[FE], fF);
     elegEl[FE].style.opacity = seg(c0, 0.25, 1).toFixed(3);
@@ -221,17 +226,26 @@
       const ci = c(i + 1);
       place(sportEl[i], b, { cx: b.cx, yb: b.yb + (1 - r) * 6, h: b.h });
       sportEl[i].style.opacity = (t < T0 ? r : 1 - seg(ci, 0, 0.6)).toFixed(3);
-      place(elegEl[FE + i + 1], EB[FE + i + 1], mix(QUI[i + 1], EF[FE + i + 1], m2(i + 1)));
+      place(elegEl[FE + i + 1], EB[FE + i + 1], bx(i + 1));
       elegEl[FE + i + 1].style.opacity = seg(ci, 0.25, 1).toFixed(3);
     });
-    // SEVEN si apre da dietro la F e la segue, una lettera dopo l'altra
+    // la parola intera in questo istante: da dove sono la F e la T si ricava dove starebbe ogni lettera di SEVEN
+    const B = (fT.cx - fF.cx) / (EF[EF.length - 1].cx - EF[FE].cx), A = fF.cx - B * EF[FE].cx, hr = fR.h / EF[FE + 1].h;
+    const v = seg(t, 3300, 4150);
     for (let k = FE - 1; k >= 0; k--) {
-      const a0 = 3330 + (FE - 1 - k) * 65;
-      const a = morbida(seg(t, a0, a0 + 560));
-      place(elegEl[k], EB[k], { cx: fF.cx - (EF[FE].cx - EF[k].cx) * lerp(0.9, 1, a), yb: EF[k].yb, h: EF[k].h });
-      elegEl[k].style.opacity = esce(seg(a, 0.05, 1)).toFixed(3);
-      if (a > 0) Lx = Math.min(Lx, fF.cx - (EF[FE].cx - EF[k].cx) * lerp(0.9, 1, a) - EF[k].h * 0.5);
+      const s0 = ((FE - 1 - k) / (FE - 1)) * 0.5;      // N per prima, S per ultima
+      const a = morbida(seg(v, s0, s0 + 0.5));
+      const x = A + B * (EF[k].cx - (1 - a) * 34);   // arriva da sinistra e si posa accanto alla lettera dopo
+      place(elegEl[k], EB[k], { cx: x, yb: fR.yb + (EF[k].yb - EF[FE + 1].yb) * hr + (1 - a) * 2, h: EF[k].h * hr });
+      elegEl[k].style.opacity = esce(seg(a, 0, 0.85)).toFixed(3);
+      if (a > 0) Lx = Math.min(Lx, x - EF[k].h * hr * 0.5);
     }
+    // una luce di ghiaccio accompagna l'unione, lungo SEVEN, da destra verso sinistra
+    const br = $("i-brina"), lb = Math.sin(Math.PI * v);
+    br.setAttribute("cx", (A + B * lerp(EF[FE].cx - 40, EF[0].cx + 40, morbida(v))).toFixed(2));
+    br.setAttribute("cy", (fR.yb - fR.h * 0.45).toFixed(2));
+    br.setAttribute("rx", (150 * B).toFixed(2)); br.setAttribute("ry", (60 * hr).toFixed(2));
+    br.style.opacity = lb.toFixed(3);
     applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Lx, Rx));
 
     // la barra rientra nel 7, il 7 scende e si distende nella doppia linea
@@ -289,6 +303,6 @@
   addEventListener("resize", misura);
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => addEventListener(e, salta, { capture: true, passive: true }));
   // aspetta i caratteri della pagina, così la scritta si posa sul punto giusto
-  const via = () => { frame(0); raf = requestAnimationFrame(loop); };
+  const via = () => { misura(); frame(0); raf = requestAnimationFrame(loop); };
   (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 400))]) : Promise.resolve()).then(via);
 })();
