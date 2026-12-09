@@ -111,11 +111,17 @@
     return { s, cx: (VW / 2 - ox) / s, cy: (VH / 2 - oy) / s };
   };
   // curva unica che passa per la scritta sportiva a metà strada: nessuna sosta, nessuno scatto
-  // due tratti: dal G7 alla scritta intera (ci si ferma centrati), poi dalla scritta alla pagina
-  const camTra = (A, B, u) => ({ s: Math.exp(lerp(Math.log(A.s), Math.log(B.s), u)), cx: lerp(A.cx, B.cx, u), cy: lerp(A.cy, B.cy, u) });
-  const camPercorso = (t) => t < 2730
-    ? camTra(camG7(), camSport(), morbida(seg(t, 1550, 2700)))
-    : camTra(camSport(), camPagina(), morbida(seg(t, 2760, ATTERRA)));
+  // curva unica che passa per la scritta intera a metà strada: nessuna sosta, nessuno scatto
+  const camPercorso = (u) => {
+    const A = camG7(), B = camSport(), C = camPagina();
+    const v = (c) => [Math.log(c.s), c.cx, c.cy];
+    const a = v(A), b = v(B), c = v(C);
+    const m = a.map((_, i) => 2 * b[i] - (a[i] + c[i]) / 2);
+    // lo zoom non deve mai scendere sotto quello finale per poi risalire (sui telefoni accadeva)
+    m[0] = Math.min(Math.max(m[0], Math.min(a[0], c[0])), Math.max(a[0], c[0]));
+    const r = a.map((_, i) => (1 - u) * (1 - u) * a[i] + 2 * (1 - u) * u * m[i] + u * u * c[i]);
+    return { s: Math.exp(r[0]), cx: r[1], cy: r[2] };
+  };
   const applicaCam = (c) => {
     const ox = VW / 2 - c.cx * c.s, oy = VH / 2 - c.cy * c.s;
     scena.setAttribute("transform", `matrix(${c.s.toFixed(5)} 0 0 ${c.s.toFixed(5)} ${ox.toFixed(2)} ${oy.toFixed(2)})`);
@@ -123,31 +129,9 @@
 
   // ---------------------------------------------------------------- un fotogramma
   const ATTERRA = 4150;
-  // Il tempo della coreografia (t) scorre a velocità diverse rispetto al tempo reale (tr): rallenta e si ferma
-  // dove serve respiro. Punti chiave [reale, coreografia], uniti da una curva monotona senza scatti:
-  // il G7 si disegna con calma, resta fermo con la sua luce, il 7 apre FROST7 che si lascia leggere,
-  // poi la scritta si trasforma e si posa; dopo, l'aura.
-  const TEMPI = [[0, 0], [1700, 1350], [1900, 1500], [2400, 1540], [3900, 2700], [4350, 2760], [6300, ATTERRA]];
-  const POSA = 6300;              // la scritta è sulla pagina
-  const FINE = 7400;              // fine dell'aura: il velo si ritira
-  const pend = (() => {           // pendenze di Fritsch–Carlson: niente oscillazioni, le soste restano ferme
-    const n = TEMPI.length, d = [], m = [];
-    for (let i = 0; i < n - 1; i++) d.push((TEMPI[i + 1][1] - TEMPI[i][1]) / (TEMPI[i + 1][0] - TEMPI[i][0]));
-    m[0] = d[0]; m[n - 1] = d[n - 2]; // ogni movimento ha già il suo arrivo morbido
-    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (3 * d[i - 1] * d[i]) / (2 * d[i] + d[i - 1]) * 1.0;
-    for (let i = 1; i < n - 1; i++) if (d[i - 1] > 0 && d[i] > 0) m[i] = (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
-    return m;
-  })();
-  const coreo = (tr) => {
-    if (tr <= 0) return 0;
-    const n = TEMPI.length;
-    if (tr >= TEMPI[n - 1][0]) return TEMPI[n - 1][1];
-    let i = 0;
-    while (tr > TEMPI[i + 1][0]) i++;
-    const [x0, y0] = TEMPI[i], [x1, y1] = TEMPI[i + 1], h = x1 - x0, u = (tr - x0) / h;
-    const h00 = (1 + 2 * u) * (1 - u) * (1 - u), h10 = u * (1 - u) * (1 - u), h01 = u * u * (3 - 2 * u), h11 = u * u * (u - 1);
-    return h00 * y0 + h10 * h * pend[i] + h01 * y1 + h11 * h * pend[i + 1];
-  };
+  const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
+  const POSA = ATTERRA + SOSTA;   // la scritta è sulla pagina (stessi tempi dell'apertura TERRANOVA)
+  const FINE = POSA + 500;        // un attimo di aura, poi il velo si ritira
   // tiene dentro lo schermo tutto ciò che è visibile, da sinistra (Lx) a destra (Rx), con un margine
   const contieni = (c, Lx, Rx) => {
     const m = Math.min(24, VW * 0.05), avail = VW - 2 * m;
@@ -158,7 +142,7 @@
     return { s, cx, cy };
   };
   function frame(tr) {
-    const t = coreo(tr);
+    const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);
     // 1 · il G7 si disegna, come un solo gesto
     dash($("ig-out"), tratto(seg(t, 0, 1150)));
     dash($("ig-in"), tratto(seg(t, 150, 1250)));
@@ -168,7 +152,7 @@
 
     // luce di ghiaccio sull’angolo del 7
     const sw = morbida(seg(t, 1100, 1500));
-    const ps = scivola(seg(t, 1700, 2700));
+    const ps = scivola(seg(t, 1700, 3000));
     const pw = morbida(seg(t, 1700, 2600));
     const cx = lerp(CX0, CX1, ps), L = lerp(L0, L1, morbida(seg(t, 1700, 2500)));
     const W = lerp(8 * K, 16, pw), w = lerp(1.1 * K, 5, pw);
@@ -178,7 +162,7 @@
     $("i-sweep").style.strokeDashoffset = (0.1 - sw * 0.38).toFixed(4);
     $("i-sweep").style.opacity = (seg(t, 1100, 1200) * (1 - seg(t, 1400, 1550))).toFixed(3);
     // luccichio: un nucleo bianco e raggi sottili che sfumano, si accende, pulsa una volta e si spegne
-    const gt = 1300 + (tr - 1700) / 1.1; // il luccichio vive nella sosta del G7
+    const gt = tr; // il luccichio vive nella sosta del G7
     const pl = esce(seg(gt, 1300, 1600)), spegni = 1 - morbida(seg(gt, 1950, 2350));
     const lampo = Math.sin(Math.PI * seg(gt, 1450, 1950));
     const g = $("i-glow");
@@ -190,16 +174,16 @@
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    const pxCam = t < 2700 ? 0 : scivola(seg(t, 3250, 4100));
+    const pxCam = t < 2850 ? 0 : scivola(seg(t, 3350, 4100));
     let Lx = Math.min(40, L) - 4;
-    let Rx = (t < 2700 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
+    let Rx = (t < 2850 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
     $("i7").style.strokeWidth = W; $("i7in").style.strokeWidth = w; $("i7k").style.strokeWidth = W + 3.5;
     $("i7k").style.opacity = 1 - seg(t, 1700, 2300);
     // la G scivola a sinistra, simmetrica al 7, e si ridisegna nella S: le sue linee si ritirano mentre la S si traccia
-    const pS = scivola(seg(t, 1700, 2700));
+    const pS = scivola(seg(t, 1700, 3000));
     const sc = lerp(1, MID[0].h / GB.h, pS);
     const gX = lerp(GB.cx, MID[0].cx, pS), gY = lerp(GB.cy, MID[0].yb - MID[0].h / 2, pS);
     $("ig").setAttribute("transform", `translate(${gX.toFixed(2)} ${gY.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${(-GB.cx).toFixed(2)} ${(-GB.cy).toFixed(2)})`);
@@ -223,11 +207,11 @@
 
     // 4 · SEVEN compare mentre la G passa (come il 7 scopre FROST). Poi un'onda: FROST diventa elegante
     // restando al suo posto, e tutta la parola si unisce e si posa: SEVEN e FROST con un solo movimento.
-    const T0 = 2700;
-    const c = (j) => morbida(seg(t, T0 + j * 60, T0 + j * 60 + 600));
+    const T0 = 2750;
+    const c = (j) => morbida(seg(t, T0 + j * 65, T0 + j * 65 + 600));
     const gl = morbida(seg(t, 3050, 4150));
     // la S: prima il tratto, poi si riempie
-    const sNow = t < 2760 ? sBox : mix(MID[0], EF[0], gl);
+    const sNow = mix(sBox, EF[0], gl);
     const ls = $("i-s-linea");
     place(ls, EB[0], sNow);
     dash(ls, tratto(seg(t, 2000, 2600)));
@@ -261,17 +245,17 @@
     br.setAttribute("rx", (2.6 * fF.h).toFixed(2)); br.setAttribute("ry", (1.1 * fF.h).toFixed(2));
     br.style.opacity = lb.toFixed(3);
     const tN = mix(QUI[4], EF[EF.length - 1], gl);
-    Rx = Math.max(Rx, tN.cx + tN.h * 0.5);
-    applicaCam(contieni(camPercorso(t), Lx, Rx));
+    if (t > 2850) Rx = Math.max(Rx, tN.cx + tN.h * 0.5); // la T conta solo quando c'è
+    applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Lx, Rx));
 
     // la barra rientra nel 7, il 7 scende e si distende nella doppia linea
-    if (t < 2700) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
+    if (t < 2850) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
-      const pr = morbida(seg(t, 2700, 3350));
-      const pu = morbida(seg(t, 3150, 4100));
-      const py = morbida(seg(t, 3150, 3700));
-      const px = scivola(seg(t, 3250, 4100));
+      const pr = morbida(seg(t, 2850, 3550));
+      const pu = morbida(seg(t, 3250, 4100));
+      const py = morbida(seg(t, 3250, 3750));
+      const px = scivola(seg(t, 3350, 4100));
       const Lr = lerp(L1, CX1, pr);
       const P1 = [lerp(CX1, UL[2], px), lerp(30, UL[1], py)];
       const P2 = [lerp(CX1 - DX, UL[0], px), lerp(30 + DY, UL[1], py)];
