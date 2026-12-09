@@ -6,6 +6,12 @@ import { VERSIONE, aggiornaProdotti, aggiornaTesti } from "./migrazioni.mjs";
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
+// Anteprime (deploy preview) e sito ufficiale usano lo stesso database: l'aggiornamento al rebranding
+// si salva solo dal sito ufficiale (o in locale); in anteprima si mostra soltanto, senza scriverlo.
+let contesto;
+export const impostaContesto = (c) => { contesto = c; };
+const puoSalvareAggiornamento = () => !contesto || contesto === "production";
+
 export async function getProducts() {
   const s = await store("terranova");
   let p = await s.getJSON("products");
@@ -16,8 +22,10 @@ export async function getProducts() {
   } else if (((await s.getJSON("versione-catalogo")) || 1) < VERSIONE) {
     p = aggiornaProdotti(p, seed.products);
     p.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "it"));
-    await s.setJSON("products", p);
-    await s.setJSON("versione-catalogo", VERSIONE);
+    if (puoSalvareAggiornamento()) {
+      await s.setJSON("products", p);
+      await s.setJSON("versione-catalogo", VERSIONE);
+    }
   }
   return p;
 }
@@ -36,8 +44,10 @@ export async function getSettings() {
     await s.setJSON("versione-testi", VERSIONE);
   } else if (((await s.getJSON("versione-testi")) || 1) < VERSIONE) {
     v = aggiornaTesti(v, seed.settings);
-    await s.setJSON("settings", v);
-    await s.setJSON("versione-testi", VERSIONE);
+    if (puoSalvareAggiornamento()) {
+      await s.setJSON("settings", v);
+      await s.setJSON("versione-testi", VERSIONE);
+    }
   }
   return v;
 }

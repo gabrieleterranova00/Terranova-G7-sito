@@ -8,7 +8,7 @@ import path from "node:path";
 const vecchio = JSON.parse(readFileSync(new URL("./catalogo-terranova-v1.json", import.meta.url), "utf8"));
 const dir = mkdtempSync(path.join(tmpdir(), "sevenfrost-migra-"));
 process.env.TN_LOCAL_STORE = dir;
-const { getProducts, getSettings } = await import("../netlify/lib/data.mjs");
+const { getProducts, getSettings, impostaContesto } = await import("../netlify/lib/data.mjs");
 const { store } = await import("../netlify/lib/store.mjs");
 const { default: seed } = await import("../netlify/lib/seed-data.mjs");
 
@@ -22,6 +22,14 @@ test("il catalogo TERRANOVA salvato passa a SEVENFROST, senza toccare ci√≤ che √
     testi.contatti.email = "negozio@example.com";
     await s.setJSON("products", prodotti);
     await s.setJSON("settings", testi);
+
+    // in anteprima si vede il catalogo nuovo, ma il database del sito ufficiale non cambia
+    impostaContesto("deploy-preview");
+    assert.equal((await getProducts()).length, 15);
+    assert.equal((await getSettings()).chiSiamo, seed.settings.chiSiamo);
+    assert.equal((await s.getJSON("products")).length, 14);
+    assert.equal((await s.getJSON("settings")).chiSiamo, vecchio.settings.chiSiamo);
+    impostaContesto("production");
 
     const p = await getProducts();
     assert.equal(p.length, 15);
