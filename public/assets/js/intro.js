@@ -128,10 +128,14 @@
   // ---------------------------------------------------------------- inquadrature
   // Ogni inquadratura è: scala e punto della scena al centro dello schermo.
   let VW = 0, VH = 0;
+  const lupoPag = document.querySelector(".hero__lupo"), lupoG = $("i-lupo"), testa = lupoG.querySelector(".i-lupo-testa");
+  const dett = [...lupoG.querySelectorAll(".i-lupo-det")];
+  let lupoBox = null;
   let PAG = null; // posizione della scritta della pagina (la pagina sotto può ancora assestarsi mentre carica)
   const misura = () => {
     VW = innerWidth; VH = innerHeight;
     PAG = meta2.getBoundingClientRect();
+    lupoBox = lupoPag ? lupoPag.getBoundingClientRect() : null;
     svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
   };
   const camG7 = () => {
@@ -177,7 +181,10 @@
   const ATTERRA = 4150;
   const SOSTA = 700;              // il G7 formato resta un momento fermo, con la sua luce, prima della scritta
   const POSA = ATTERRA + SOSTA;   // la scritta è sulla pagina (stessi tempi della vecchia apertura)
-  const FINE = POSA + 850;        // la doppia linea si apre e al centro si disegna un piccolo G7, poi il velo si ritira
+  // la doppia linea si apre e al centro si disegna un piccolo G7; intanto sopra la scritta il lupo si forma a linee,
+  // senza colore (prima la testa, poi i dettagli); poi il velo si ritira e il lupo della pagina si colora
+  const LUPO = POSA - 150;
+  const FINE = LUPO + 1900;
   function frame(tr) {
     const t = tr < 1500 ? tr : Math.max(1500, tr - SOSTA);
     // 1 · il G7 si disegna, come un solo gesto
@@ -314,10 +321,20 @@
     dash($("i-miniG"), tratto(seg(tr, POSA - 350, POSA + 350)));
     $("i-mini7").style.opacity = morbida(seg(tr, POSA - 100, POSA + 350)).toFixed(3);
     // e sull'angolo del piccolo 7 si accende il luccichio, come sul G7 all'inizio
-    const s2 = seg(tr, POSA + 200, FINE), on = esce(seg(s2, 0, 0.35)), off = 1 - morbida(seg(s2, 0.5, 1));
+    const s2 = seg(tr, POSA + 200, POSA + 1050), on = esce(seg(s2, 0, 0.35)), off = 1 - morbida(seg(s2, 0.5, 1));
     const st = $("i-stella2");
     st.setAttribute("transform", `translate(${(G7.cx + 5.6).toFixed(2)} ${(G7.cy - 16.26).toFixed(2)}) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(9 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
     st.style.opacity = (0.9 * on * off).toFixed(3);
+
+    // 6 · il lupo, sopra la scritta e nel punto esatto del lupo della pagina: si forma a linee, senza colore,
+    // con una dissolvenza graduale; prima la testa, poi i dettagli uno dopo l'altro, dall'alto in basso
+    if (lupoBox) {
+      const k = lupoBox.width / 484;
+      lupoG.setAttribute("transform", `matrix(${k.toFixed(5)} 0 0 ${k.toFixed(5)} ${lupoBox.left.toFixed(2)} ${lupoBox.top.toFixed(2)})`);
+    }
+    lupoG.setAttribute("opacity", tr > LUPO ? 1 : 0);
+    testa.setAttribute("opacity", morbida(seg(tr, LUPO, LUPO + 750)).toFixed(3));
+    dett.forEach((d, i) => d.setAttribute("opacity", morbida(seg(tr, LUPO + 450 + i * 70, LUPO + 1000 + i * 70)).toFixed(3)));
   }
 
   // ---------------------------------------------------------------- riproduzione
@@ -337,13 +354,14 @@
   const loop = (now) => {
     if (start === null) start = now;
     const t = now - start;
+    lupoBox = lupoPag ? lupoPag.getBoundingClientRect() : null;
     PAG = meta2.getBoundingClientRect(); // letta a inizio fotogramma, prima di ogni modifica: non costringe a ricalcolare
     frame(Math.min(t, FINE));
     if (t < FINE) raf = requestAnimationFrame(loop);
     else chiudi();
   };
 
-  root.classList.add("intro-attiva");
+  root.classList.add("intro-attiva", "lupo-intro");
   misura();
   addEventListener("resize", misura);
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => addEventListener(e, salta, { capture: true, passive: true }));
