@@ -79,6 +79,20 @@
   const GB = (() => { const b = $("ig").getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, h: b.height, w: b.width }; })();
   const bbS = elegEl[0].getBBox(), bbT = elegEl[EB.length - 1].getBBox();
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
+  // Il 7 che diventa la doppia linea, come un tratto d'inchiostro: la cima scorre giù lungo la diagonale fino
+  // al piede e, senza fermarsi, gira e corre sulla linea verso destra; intanto la linea si allunga a sinistra.
+  // Un solo parametro per tutto il percorso: la velocità resta continua anche nell'angolo.
+  const FOOT = [CX1 - DX, UL[1]], DIAG = Math.hypot(DX, UL[1] - 30), RUN = UL[2] - FOOT[0];
+  const scorre = bezier(0.45, 0, 0.25, 1);
+  const caduta = (t) => {
+    const q = scorre(seg(t, 3050, 3950)) * (DIAG + RUN);
+    const sx = lerp(FOOT[0], UL[0], morbida(seg(t, 3200, 4100)));
+    if (q < DIAG) {
+      const u = q / DIAG;
+      return { pts: [[lerp(CX1, FOOT[0], u), lerp(30, FOOT[1], u)], FOOT, [sx, UL[1]]], top: [lerp(CX1, FOOT[0], u), lerp(30, FOOT[1], u)] };
+    }
+    return { pts: [[FOOT[0] + (q - DIAG), UL[1]], [sx, UL[1]]], top: null };
+  };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
   // ---------------------------------------------------------------- inquadrature
@@ -167,8 +181,7 @@
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    const pxCam = t < 2850 ? 0 : scivola(seg(t, 3350, 4100));
-    const r7 = (t < 2850 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
+    const r7 = (t < 2850 ? cx : Math.max(...caduta(t).pts.map((p) => p[0]))) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
@@ -244,14 +257,11 @@
     if (t < 2850) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
-      const pr = morbida(seg(t, 2850, 3550));
+      const pr = morbida(seg(t, 2850, 3250));   // la barra rientra prima che il tratto cominci a scorrere
       const pu = morbida(seg(t, 3250, 4100));
-      const py = morbida(seg(t, 3250, 3750));
-      const px = scivola(seg(t, 3350, 4100));
-      const Lr = lerp(L1, CX1, pr);
-      const P1 = [lerp(CX1, UL[2], px), lerp(30, UL[1], py)];
-      const P2 = [lerp(CX1 - DX, UL[0], px), lerp(30 + DY, UL[1], py)];
-      const dd = (CX1 - Lr > 0.6 ? `M${Lr.toFixed(2)} 30 L` : "M") + `${P1[0].toFixed(2)} ${P1[1].toFixed(2)} L${P2[0].toFixed(2)} ${P2[1].toFixed(2)}`;
+      const { pts, top } = caduta(t);
+      const Lr = lerp(L1, CX1, pr), br = CX1 - Lr;
+      const dd = (br > 0.6 && top ? `M${(top[0] - br).toFixed(2)} ${top[1].toFixed(2)} L` : "M") + pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L");
       $("i7").setAttribute("d", dd); $("i7in").setAttribute("d", dd);
       // la linea interna non è più dipinta di nero: diventa un vuoto, così sotto si vede l'alone
       const vi = $("i-varco-in");
