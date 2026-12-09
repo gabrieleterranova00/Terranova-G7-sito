@@ -68,18 +68,23 @@
     el.setAttribute("transform", `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${(box.cx - s * raw.cx).toFixed(2)} ${(box.yb - s * raw.yb).toFixed(2)})`);
   };
   // dove le lettere eleganti nascono: sopra quelle sportive, con la stessa altezza delle maiuscole
-  const SC = 63.7 / EB[FE].h;
-  const QUI = [(() => {
-    const bb = elegEl[FE].getBBox(), h = 84 * EB[FE].h / EB[FE].h, s = h / EB[FE].h;
-    return { cx: 50 + s * (EB[FE].cx - bb.x), yb: 114, h };
-  })()].concat(SB.map((b, i) => ({ cx: b.cx, yb: 114 + (EB[FE + i + 1].yb - EB[FE].yb) * SC, h: EB[FE + i + 1].h * SC })));
+  const SC = 63.7 / EB[FE].h;  // lettere eleganti alla stessa altezza delle maiuscole sportive
+  const bbF = elegEl[FE].getBBox();
+  const QUI = [{ cx: 50 + SC * (EB[FE].cx - bbF.x), yb: 114, h: EB[FE].h * SC }]
+    .concat(SB.map((b, i) => ({ cx: b.cx, yb: 114 + (EB[FE + i + 1].yb - EB[FE].yb) * SC, h: EB[FE + i + 1].h * SC })));
+  // SEVEN a sinistra dell'asta della F, con la spaziatura finale della parola, alla stessa altezza
+  const hr = SC / EM[0], FL = EF[FE].cx - (EB[FE].cx - bbF.x) * EM[0];
+  const MID = EF.slice(0, FE).map((e, k) => ({ cx: 50 - (FL - e.cx) * hr, yb: 114 + (EB[k].yb - EB[FE].yb) * SC, h: EB[k].h * SC }));
+  // la G del G7, in coordinate della scena
+  const GB = (() => { const b = $("ig").getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2, h: b.height, w: b.width }; })();
+  const SPAN = [MID[0].cx - MID[0].h * 0.5, CX1 + 10];
   const dash = (el, p) => { el.style.strokeDashoffset = (1 - p).toFixed(4); };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
   // ---------------------------------------------------------------- inquadrature
   // Ogni inquadratura è: scala e punto della scena al centro dello schermo.
   let VW = 0, VH = 0;
-  let PAG = null; // posizione della scritta della pagina: letta solo quando cambia lo schermo, mai durante i fotogrammi
+  let PAG = null; // posizione della scritta della pagina (la pagina sotto può ancora assestarsi mentre carica)
   const misura = () => {
     VW = innerWidth; VH = innerHeight;
     PAG = meta2.getBoundingClientRect();
@@ -90,10 +95,11 @@
     return { s, cx: 82, cy: 81 };
   };
   // stessa grandezza delle lettere di prima (al massimo 860 px per 672 unità), centrata sulla scritta
+  // SEVEN·FROST7 intera, centrata
   const camSport = () => {
-    const larga = CX1 - L1 + 16;
-    const s = Math.min((VW * 0.84) / larga, 860 / 672, (VH * 0.42) / 116);
-    return { s, cx: (L1 + CX1) / 2, cy: 82 };
+    const larga = SPAN[1] - SPAN[0];
+    const s = Math.min((VW * 0.86) / larga, 860 / 672, (VH * 0.42) / 116);
+    return { s, cx: (SPAN[0] + SPAN[1]) / 2, cy: 82 };
   };
   // la scritta della pagina: è lì che la scritta elegante si posa
   const camPagina = () => {
@@ -105,16 +111,11 @@
     return { s, cx: (VW / 2 - ox) / s, cy: (VH / 2 - oy) / s };
   };
   // curva unica che passa per la scritta sportiva a metà strada: nessuna sosta, nessuno scatto
-  const camPercorso = (u) => {
-    const A = camG7(), B = camSport(), C = camPagina();
-    const v = (c) => [Math.log(c.s), c.cx, c.cy];
-    const a = v(A), b = v(B), c = v(C);
-    const m = a.map((_, i) => 2 * b[i] - (a[i] + c[i]) / 2);
-    // lo zoom non deve mai scendere sotto quello finale per poi risalire (sui telefoni accadeva)
-    m[0] = Math.min(Math.max(m[0], Math.min(a[0], c[0])), Math.max(a[0], c[0]));
-    const r = a.map((_, i) => (1 - u) * (1 - u) * a[i] + 2 * (1 - u) * u * m[i] + u * u * c[i]);
-    return { s: Math.exp(r[0]), cx: r[1], cy: r[2] };
-  };
+  // due tratti: dal G7 alla scritta intera (ci si ferma centrati), poi dalla scritta alla pagina
+  const camTra = (A, B, u) => ({ s: Math.exp(lerp(Math.log(A.s), Math.log(B.s), u)), cx: lerp(A.cx, B.cx, u), cy: lerp(A.cy, B.cy, u) });
+  const camPercorso = (t) => t < 2730
+    ? camTra(camG7(), camSport(), morbida(seg(t, 1550, 2700)))
+    : camTra(camSport(), camPagina(), morbida(seg(t, 2760, ATTERRA)));
   const applicaCam = (c) => {
     const ox = VW / 2 - c.cx * c.s, oy = VH / 2 - c.cy * c.s;
     scena.setAttribute("transform", `matrix(${c.s.toFixed(5)} 0 0 ${c.s.toFixed(5)} ${ox.toFixed(2)} ${oy.toFixed(2)})`);
@@ -126,9 +127,9 @@
   // dove serve respiro. Punti chiave [reale, coreografia], uniti da una curva monotona senza scatti:
   // il G7 si disegna con calma, resta fermo con la sua luce, il 7 apre FROST7 che si lascia leggere,
   // poi la scritta si trasforma e si posa; dopo, l'aura.
-  const TEMPI = [[0, 0], [1700, 1350], [1900, 1500], [2600, 1540], [4200, 2700], [5000, 2770], [7400, ATTERRA]];
-  const POSA = 7400;              // la scritta è sulla pagina
-  const FINE = 8600;              // fine dell'aura: il velo si ritira
+  const TEMPI = [[0, 0], [1700, 1350], [1900, 1500], [2400, 1540], [3900, 2700], [4350, 2760], [6300, ATTERRA]];
+  const POSA = 6300;              // la scritta è sulla pagina
+  const FINE = 7400;              // fine dell'aura: il velo si ritira
   const pend = (() => {           // pendenze di Fritsch–Carlson: niente oscillazioni, le soste restano ferme
     const n = TEMPI.length, d = [], m = [];
     for (let i = 0; i < n - 1; i++) d.push((TEMPI[i + 1][1] - TEMPI[i][1]) / (TEMPI[i + 1][0] - TEMPI[i][0]));
@@ -167,8 +168,7 @@
 
     // luce di ghiaccio sull’angolo del 7
     const sw = morbida(seg(t, 1100, 1500));
-    const pg = morbida(seg(t, 1700, VW < VH ? 2150 : 2450)); // sui telefoni la G si ritira prima, così resta nello schermo
-    const ps = scivola(seg(t, 1700, 3000));
+    const ps = scivola(seg(t, 1700, 2700));
     const pw = morbida(seg(t, 1700, 2600));
     const cx = lerp(CX0, CX1, ps), L = lerp(L0, L1, morbida(seg(t, 1700, 2500)));
     const W = lerp(8 * K, 16, pw), w = lerp(1.1 * K, 5, pw);
@@ -190,16 +190,28 @@
     $("i-stella").style.opacity = (pl * spegni).toFixed(3);
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
-    const pxCam = t < 2750 ? 0 : scivola(seg(t, 3350, 4100));
+    const pxCam = t < 2700 ? 0 : scivola(seg(t, 3250, 4100));
     let Lx = Math.min(40, L) - 4;
-    const Rx = (t < 2750 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
+    let Rx = (t < 2700 ? cx : lerp(CX1, UL[2], pxCam)) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
     $("i7").style.strokeWidth = W; $("i7in").style.strokeWidth = w; $("i7k").style.strokeWidth = W + 3.5;
     $("i7k").style.opacity = 1 - seg(t, 1700, 2300);
-    $("ig").style.opacity = (1 - pg).toFixed(3);
-    $("ig").setAttribute("transform", `translate(${(-9 * pg).toFixed(2)} 0)`);
+    // la G scivola a sinistra, simmetrica al 7, e si ridisegna nella S: le sue linee si ritirano mentre la S si traccia
+    const pS = scivola(seg(t, 1700, 2700));
+    const sc = lerp(1, MID[0].h / GB.h, pS);
+    const gX = lerp(GB.cx, MID[0].cx, pS), gY = lerp(GB.cy, MID[0].yb - MID[0].h / 2, pS);
+    $("ig").setAttribute("transform", `translate(${gX.toFixed(2)} ${gY.toFixed(2)}) scale(${sc.toFixed(4)}) translate(${(-GB.cx).toFixed(2)} ${(-GB.cy).toFixed(2)})`);
+    // la G si ritira con lo stesso passo con cui la S si traccia: un solo segno che cambia forma
+    if (t > 1700) {
+      $("ig-out").style.strokeDashoffset = (-tratto(seg(t, 2050, 2600))).toFixed(4);
+      $("ig-in").style.strokeDashoffset = (-tratto(seg(t, 2000, 2500))).toFixed(4);
+      $("ig-bar").style.strokeDashoffset = (-morbida(seg(t, 1750, 2150))).toFixed(4);
+    }
+    $("ig").style.opacity = t < 2620 ? 1 : 0; // ormai è tutta S
+    const sBox = { cx: gX, yb: gY + GB.h * sc / 2, h: GB.h * sc };
+    if (t < 2650) Lx = Math.min(Lx, gX - GB.w * sc / 2 - 4); // solo finché la G si vede
     const edge = cx - 26, ce = t < 2900 ? cx - 9 : 4000;
     $("i-clip").setAttribute("points", `-50,-50 ${(ce + 24).toFixed(1)},-50 ${(ce - 51).toFixed(1)},200 -50,200`);
     const pt = morbida(seg(t, 1700, 2550));
@@ -209,14 +221,27 @@
     // il braccio centrale della F esce dall'asta appena l'asta lo raggiunge
     dash($("i-braccio"), tratto(seg(t, 1950, 2450)));
 
-    // 4 · Prima un'onda: ogni lettera sportiva diventa quella elegante restando al suo posto (dalla F verso destra),
-    // mentre la barra rientra nel 7. Poi FROST scivola come una parola sola, e SEVEN arriva da sinistra,
-    // una lettera dopo l'altra, e si aggancia a FROST: la spaziatura è sempre quella della parola intera.
-    const T0 = 2720;
-    const c = (j) => morbida(seg(t, T0 + j * 70, T0 + j * 70 + 700));
-    const gl = morbida(seg(t, 3150, 4150));
-    const bx = (j) => mix(QUI[j], EF[FE + j], gl);
-    const fF = bx(0), fR = bx(1), fT = bx(4);
+    // 4 · SEVEN compare mentre la G passa (come il 7 scopre FROST). Poi un'onda: FROST diventa elegante
+    // restando al suo posto, e tutta la parola si unisce e si posa: SEVEN e FROST con un solo movimento.
+    const T0 = 2700;
+    const c = (j) => morbida(seg(t, T0 + j * 60, T0 + j * 60 + 600));
+    const gl = morbida(seg(t, 3050, 4150));
+    // la S: prima il tratto, poi si riempie
+    const sNow = t < 2760 ? sBox : mix(MID[0], EF[0], gl);
+    const ls = $("i-s-linea");
+    place(ls, EB[0], sNow);
+    dash(ls, tratto(seg(t, 2000, 2600)));
+    ls.style.opacity = (seg(t, 2000, 2040) * (1 - seg(t, 2650, 2850))).toFixed(3);
+    place(elegEl[0], EB[0], sNow);
+    elegEl[0].style.opacity = morbida(seg(t, 2450, 2720)).toFixed(3);
+    for (let k = 1; k < FE; k++) {
+      const m = MID[k], r = esce(clamp((m.cx - 38 - gX) / 80));
+      place(elegEl[k], EB[k], mix({ cx: m.cx, yb: m.yb + (1 - r) * 6, h: m.h }, EF[k], gl));
+      elegEl[k].style.opacity = r.toFixed(3);
+      if (r > 0) Lx = Math.min(Lx, lerp(m.cx, EF[k].cx, gl) - m.h * 0.5);
+    }
+    Lx = Math.min(Lx, sNow.cx - sNow.h * 0.5);
+    const fF = mix(QUI[0], EF[FE], gl);
     const c0 = c(0);
     $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(c0, 0, 0.6)).toFixed(3);
     place(elegEl[FE], EB[FE], fF);
@@ -226,36 +251,27 @@
       const ci = c(i + 1);
       place(sportEl[i], b, { cx: b.cx, yb: b.yb + (1 - r) * 6, h: b.h });
       sportEl[i].style.opacity = (t < T0 ? r : 1 - seg(ci, 0, 0.6)).toFixed(3);
-      place(elegEl[FE + i + 1], EB[FE + i + 1], bx(i + 1));
+      place(elegEl[FE + i + 1], EB[FE + i + 1], mix(QUI[i + 1], EF[FE + i + 1], gl));
       elegEl[FE + i + 1].style.opacity = seg(ci, 0.25, 1).toFixed(3);
     });
-    // la parola intera in questo istante: da dove sono la F e la T si ricava dove starebbe ogni lettera di SEVEN
-    const B = (fT.cx - fF.cx) / (EF[EF.length - 1].cx - EF[FE].cx), A = fF.cx - B * EF[FE].cx, hr = fR.h / EF[FE + 1].h;
-    const v = seg(t, 3300, 4150);
-    for (let k = FE - 1; k >= 0; k--) {
-      const s0 = ((FE - 1 - k) / (FE - 1)) * 0.5;      // N per prima, S per ultima
-      const a = morbida(seg(v, s0, s0 + 0.5));
-      const x = A + B * (EF[k].cx - (1 - a) * 34);   // arriva da sinistra e si posa accanto alla lettera dopo
-      place(elegEl[k], EB[k], { cx: x, yb: fR.yb + (EF[k].yb - EF[FE + 1].yb) * hr + (1 - a) * 2, h: EF[k].h * hr });
-      elegEl[k].style.opacity = esce(seg(a, 0, 0.85)).toFixed(3);
-      if (a > 0) Lx = Math.min(Lx, x - EF[k].h * hr * 0.5);
-    }
-    // una luce di ghiaccio accompagna l'unione, lungo SEVEN, da destra verso sinistra
-    const br = $("i-brina"), lb = Math.sin(Math.PI * v);
-    br.setAttribute("cx", (A + B * lerp(EF[FE].cx - 40, EF[0].cx + 40, morbida(v))).toFixed(2));
-    br.setAttribute("cy", (fR.yb - fR.h * 0.45).toFixed(2));
-    br.setAttribute("rx", (150 * B).toFixed(2)); br.setAttribute("ry", (60 * hr).toFixed(2));
+    // una luce di ghiaccio dove SEVEN e FROST si uniscono
+    const nN = mix(MID[FE - 1], EF[FE - 1], gl), br = $("i-brina"), lb = Math.sin(Math.PI * gl);
+    br.setAttribute("cx", ((nN.cx + fF.cx) / 2).toFixed(2));
+    br.setAttribute("cy", (fF.yb - fF.h * 0.5).toFixed(2));
+    br.setAttribute("rx", (2.6 * fF.h).toFixed(2)); br.setAttribute("ry", (1.1 * fF.h).toFixed(2));
     br.style.opacity = lb.toFixed(3);
-    applicaCam(contieni(camPercorso(morbida(seg(t, 1550, ATTERRA))), Lx, Rx));
+    const tN = mix(QUI[4], EF[EF.length - 1], gl);
+    Rx = Math.max(Rx, tN.cx + tN.h * 0.5);
+    applicaCam(contieni(camPercorso(t), Lx, Rx));
 
     // la barra rientra nel 7, il 7 scende e si distende nella doppia linea
-    if (t < 2750) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
+    if (t < 2700) { dash($("i7"), p7); dash($("i7k"), p7); dash($("i7in"), pIn); }
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
-      const pr = morbida(seg(t, 2750, 3400));
-      const pu = morbida(seg(t, 3250, 4100));
-      const py = morbida(seg(t, 3250, 3750));
-      const px = scivola(seg(t, 3350, 4100));
+      const pr = morbida(seg(t, 2700, 3350));
+      const pu = morbida(seg(t, 3150, 4100));
+      const py = morbida(seg(t, 3150, 3700));
+      const px = scivola(seg(t, 3250, 4100));
       const Lr = lerp(L1, CX1, pr);
       const P1 = [lerp(CX1, UL[2], px), lerp(30, UL[1], py)];
       const P2 = [lerp(CX1 - DX, UL[0], px), lerp(30 + DY, UL[1], py)];
@@ -293,6 +309,7 @@
   const loop = (now) => {
     if (start === null) start = now;
     const t = now - start;
+    PAG = meta2.getBoundingClientRect(); // letta a inizio fotogramma, prima di ogni modifica: non costringe a ricalcolare
     frame(Math.min(t, FINE));
     if (t < FINE) raf = requestAnimationFrame(loop);
     else chiudi();
