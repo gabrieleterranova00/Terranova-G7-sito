@@ -83,3 +83,38 @@ export async function saveRequest(r) {
 export async function deleteRequest(id) {
   await (await store("terranova")).del(`req/${id}`);
 }
+
+// ------------------------------------------------------------------ lista d'attesa («Avvisami»)
+// Ogni iscrizione: chi, quale capo, quale taglia. «avvisatoIl» si riempie quando parte l'email.
+// Il codice «chiave» serve al link per cancellarsi, che è in ogni email.
+const AVV_ID = /^[0-9]{14,20}-[a-f0-9]{8}$/;
+
+export async function listWaitlist() {
+  const s = await store("terranova");
+  const keys = (await s.list("avv/")).sort().reverse();
+  return (await Promise.all(keys.map((k) => s.getJSON(k)))).filter(Boolean);
+}
+
+export async function addWaitlist(e) {
+  const all = await listWaitlist();
+  const same = all.find((x) => x.email === e.email && x.prodottoId === e.prodottoId && x.taglia === e.taglia && x.colore === e.colore && !x.avvisatoIl);
+  if (same) return { rec: same, nuovo: false };
+  const now = new Date();
+  const id = `${now.toISOString().replace(/[-:.TZ]/g, "")}-${crypto.randomBytes(4).toString("hex")}`;
+  const rec = { id, ...e, chiave: crypto.randomBytes(16).toString("hex"), avvisatoIl: null, createdAt: now.toISOString() };
+  await (await store("terranova")).setJSON(`avv/${id}`, rec);
+  return { rec, nuovo: true };
+}
+
+export async function getWaitlist(id) {
+  if (!AVV_ID.test(id)) return null;
+  return (await store("terranova")).getJSON(`avv/${id}`);
+}
+
+export async function saveWaitlist(e) {
+  await (await store("terranova")).setJSON(`avv/${e.id}`, e);
+}
+
+export async function deleteWaitlist(id) {
+  await (await store("terranova")).del(`avv/${id}`);
+}

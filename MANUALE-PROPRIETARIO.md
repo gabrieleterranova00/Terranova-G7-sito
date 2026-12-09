@@ -12,6 +12,35 @@ Il pannello si apre all'indirizzo **`https://<tuo-sito>/admin/`**. Funziona anch
 
 Dopo 8 tentativi sbagliati l'accesso si blocca per 15 minuti. La sessione dura 12 ore. Il pulsante **Esci** in alto chiude subito la sessione.
 
+## Lista d'attesa («Avvisami»)
+Finché un capo non è segnato come **Disponibile**, sul sito compare «In arrivo» e, nella scheda, il modulo **Avvisami**. Chi lo compila sceglie la taglia (e il colore, se ce n'è più d'uno) e lascia l'email; nome e profilo TikTok/Instagram sono facoltativi. Riceve subito un'email di conferma.
+
+Nel pannello, alla voce **Lista d'attesa**:
+- in alto i totali: richieste in attesa, persone diverse, capi richiesti e la somma per taglia;
+- per ogni capo: quante persone aspettano, divise per **taglia** e per **colore**. Ti dice quanti pezzi ordinare;
+- **Scarica per Excel**: un file con tutte le iscrizioni (data, capo, taglia, colore, email, nome, profilo). Si apre con Excel, Numbers o Google Fogli, anche dal telefono;
+- **Tutte le iscrizioni**: l'elenco completo, con la ricerca e il pulsante per eliminarne una.
+
+Quando arriva la merce:
+1. In **Prodotti** → **Modifica**, scrivi il prezzo e salva.
+2. Torna in **Lista d'attesa**. Se vuoi, scrivi una riga in più per l'email (es. «Solo 30 pezzi numerati»).
+3. **Email di prova a me** ti manda l'email com'è, per controllarla.
+4. **È arrivato: avvisa tutti** manda un'email a ciascuno (nessuno vede gli indirizzi degli altri), con foto, prezzo e il pulsante che apre direttamente la scheda del capo. Il capo diventa «Disponibile» sul sito. Chi è già stato avvisato non riceve l'email due volte.
+
+Ogni email ha il link «Non avvisarmi più». Dopo gli avvisi, usa **Togli chi è già stato avvisato** (in fondo, solo proprietario) per non tenere dati inutili.
+
+### Attivare l'invio delle email
+L'invio usa **Resend** (gratuito fino a 100 email al giorno e 3.000 al mese). Serve un **dominio tuo** (es. `sevenfrost.it`): Resend non manda email ad altri da indirizzi Gmail o da `netlify.app`.
+1. Crea un account su resend.com, aggiungi il dominio e copia i record DNS che indica.
+2. Crea una chiave API.
+3. Su Netlify → *Site configuration* → *Environment variables* aggiungi:
+   - `RESEND_API_KEY`: la chiave;
+   - `NOTIFY_EMAIL_FROM`: il mittente, es. `SEVENFROST <avvisi@sevenfrost.it>`;
+   - `NOTIFY_EMAIL_TO` (facoltativo): la tua email, dove arrivano le risposte dei clienti e l'avviso delle richieste dal modulo.
+4. Rifai la pubblicazione (*Deploys* → *Trigger deploy*). Nel pannello sparisce l'avviso rosso «invio non attivo».
+
+Finché l'invio non è attivo le iscrizioni si raccolgono lo stesso: non si perde nessuno.
+
 ## Richieste
 Sono i messaggi arrivati dal modulo del sito. Le nuove hanno il bordo dorato e sono contate accanto alla voce «Richieste».
 - **Ordine** o **informazioni**: lo indica l'etichetta in alto a sinistra.

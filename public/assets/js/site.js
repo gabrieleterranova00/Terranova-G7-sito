@@ -19,7 +19,8 @@
     return el;
   };
   const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
-  const price = (p) => (p.price === null || p.price === undefined ? "Prezzo su richiesta" : euro.format(p.price));
+  // un capo non ancora «disponibile» (deciso dal pannello) si mostra «In arrivo» e si può chiedere l'avviso
+  const price = (p) => (!p.disponibile ? "In arrivo" : p.price === null || p.price === undefined ? "Prezzo su richiesta" : euro.format(p.price));
 
   let products = [];
   let settings = {};
@@ -273,7 +274,73 @@
     }));
     $("#scheda-miniature").hidden = p.images.length < 2;
     show(0);
+    $("#scheda-richiedi").hidden = !p.disponibile;
+    // in arrivo: le taglie si scelgono nel modulo «Avvisami», non serve ripeterle; un rimando porta al modulo
+    if (!p.disponibile) {
+      $("#scheda-taglie").parentElement.hidden = true;
+      $("#scheda-prezzo").replaceChildren(h("span", { text: "In arrivo" }), " ",
+        h("button", { type: "button", class: "scheda__vai", text: "Avvisami ↓", onclick: () => avv.scrollIntoView({ behavior: "smooth", block: "start" }) }));
+    }
+    prepareAvvisami(p);
     dlg.showModal();
+  }
+
+  // ---------------------------------------------------------------- avvisami
+  // Per i capi in arrivo: taglia (e colore, se ce n'è più d'uno) più l'email. Il pannello conta le richieste
+  // per capo e taglia e, quando il capo arriva, manda l'email a tutti in una volta.
+  const avv = $("#avvisami");
+  function prepareAvvisami(p) {
+    if (!avv) return;
+    avv.hidden = !!p.disponibile;
+    if (p.disponibile) return;
+    $("#avv-esito").hidden = true;
+    const box = $("#avv-taglie");
+    box.replaceChildren(...p.sizes.map((t) => h("label", { class: "scelta" }, h("input", { type: "radio", name: "taglia", value: t }), h("span", { text: t }))));
+    $("#avv-taglie-campo").hidden = !p.sizes.length;
+    $("#avv-taglie-campo").removeAttribute("aria-invalid");
+    const col = $("#avv-colore");
+    col.replaceChildren(...(p.colors.length > 1 ? [h("option", { value: "", text: "Indifferente" })] : []), ...p.colors.map((c) => h("option", { value: c, text: c })));
+    $("#avv-colore-campo").hidden = p.colors.length < 2;
+    avv.email.removeAttribute("aria-invalid");
+  }
+  if (avv) {
+    const started = Date.now();
+    const esito = $("#avv-esito");
+    const say = (msg, ok) => { esito.textContent = msg; esito.className = `esito ${ok ? "esito--ok" : "esito--errore"}`; esito.hidden = false; };
+    avv.addEventListener("change", (e) => { if (e.target.name === "taglia") $("#avv-taglie-campo").removeAttribute("aria-invalid"); });
+    avv.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!current) return;
+      const d = Object.fromEntries(new FormData(avv));
+      const errors = [];
+      avv.email.removeAttribute("aria-invalid");
+      if (current.sizes.length && !d.taglia) { errors.push("Scegli la taglia."); $("#avv-taglie-campo").setAttribute("aria-invalid", "true"); }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || "").trim())) { errors.push("Controlla l'indirizzo email."); avv.email.setAttribute("aria-invalid", "true"); }
+      if (!avv.consenso.checked) errors.push("Serve il consenso per poterti avvisare.");
+      if (errors.length) return say(errors.join(" "), false);
+      const btn = avv.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Un attimo…";
+      try {
+        if (Date.now() - started < 2000) await new Promise((r) => setTimeout(r, 900));
+        const res = await fetch("/api/avvisami", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ ...d, email: d.email.trim(), prodottoId: current.id, consenso: true }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.errore || "Invio non riuscito.");
+        const cosa = [d.taglia && `taglia ${d.taglia}`, d.colore].filter(Boolean).join(", ");
+        say(out.gia ? `Eri già in lista${cosa ? ` per ${cosa}` : ""}: ti avviseremo appena arriva.`
+          : `Fatto! Ti scriviamo appena ${current.name}${cosa ? ` (${cosa})` : ""} è disponibile. Vuoi anche un'altra taglia? Sceglila e premi di nuovo.`, true);
+        avv.querySelectorAll('input[name="taglia"]').forEach((x) => (x.checked = false));
+      } catch (err) {
+        say(err.message && !/fetch|network|json/i.test(err.message) ? err.message : "Invio non riuscito: controlla la connessione e riprova.", false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Avvisami";
+      }
+    });
   }
 
   document.addEventListener("click", (e) => {
@@ -388,6 +455,17 @@
     renderGrids();
     renderGallery();
     fillProducts();
+    // link diretto a un capo (es. dall'email «è arrivata»): /#capo-tshirt-lupo apre la sua scheda
+    const apriDaLink = () => {
+      const m = location.hash.match(/^#capo-([a-z0-9-]+)$/);
+      if (m && products.some((p) => p.id === m[1])) {
+        const c = document.querySelector(`.card[data-id="${m[1]}"]`);
+        if (c) c.scrollIntoView({ block: "center" });
+        openProduct(m[1], c && c.querySelector("[data-apri]"));
+      }
+    };
+    apriDaLink();
+    addEventListener("hashchange", apriDaLink);
   }).catch(() => {
     applySettings();
   });

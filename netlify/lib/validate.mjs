@@ -92,6 +92,7 @@ export function product(input, { id } = {}) {
     images,
     visible: bool(input.visible),
     featured: bool(input.featured),
+    disponibile: bool(input.disponibile),
     order: int(input.order, "ordine", 0, 9999, 0),
   };
 }
@@ -151,4 +152,24 @@ export function customerRequest(input, products) {
   }
   if (!bool(input.consenso)) throw new HttpError(400, "Per inviare la richiesta serve il consenso al trattamento dei dati.");
   return out;
+}
+
+// «Avvisami»: chi vuole sapere quando un capo arriva. Solo l'email è obbligatoria.
+export function waitlistEntry(input, products) {
+  if (text(input.sito, "sito", { max: 200 })) throw new HttpError(400, "Richiesta non valida.");
+  const p = products.find((x) => x.id === input.prodottoId && x.visible);
+  if (!p) throw new HttpError(400, "Il capo scelto non è disponibile.");
+  const taglia = oneOf(input.taglia, "taglia", SIZES, { required: false });
+  if (!taglia && p.sizes.length) throw new HttpError(400, "Scegli la taglia.");
+  if (taglia && p.sizes.length && !p.sizes.includes(taglia)) throw new HttpError(400, "Taglia non disponibile per questo capo.");
+  const colore = text(input.colore, "colore", { max: 60 });
+  if (colore && !p.colors.includes(colore)) throw new HttpError(400, "Colore non disponibile per questo capo.");
+  let social = text(input.social, "profilo social", { max: 60 });
+  if (social && !/^@?[a-zA-Z0-9._]{1,40}$/.test(social)) throw new HttpError(400, "Scrivi il nome del profilo, per esempio @nome.");
+  if (social && !social.startsWith("@")) social = `@${social}`;
+  if (!bool(input.consenso)) throw new HttpError(400, "Serve il consenso per poterti avvisare.");
+  return {
+    prodottoId: p.id, prodotto: p.name, taglia, colore: colore || (p.colors.length === 1 ? p.colors[0] : ""),
+    email: email(input.email), nome: text(input.nome, "nome", { max: 80 }), social,
+  };
 }

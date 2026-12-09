@@ -16,7 +16,8 @@
   };
   let visto = false;
   try { visto = sessionStorage.getItem("tn-intro") === "1"; } catch { /* storage non disponibile */ }
-  if (visto || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // chi arriva dal link di un capo (es. l'email «è arrivata») va dritto alla scheda, senza apertura
+  if (visto || /^#capo-/.test(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.classList.add("senza-intro");
     fine();
     return;

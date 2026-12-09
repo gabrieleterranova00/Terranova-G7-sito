@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="testata">
-  <img src="/assets/img/logo/scritta-elegante-avorio.svg?v=20" alt="SEVENFROST" width="202" height="14">
+  <img src="/assets/img/logo/scritta-elegante-avorio.svg?v=21" alt="SEVENFROST" width="202" height="14">
   <span class="testata__etichetta">Pannello</span>
   <div class="testata__utente" id="utente" hidden>
     <span id="utente-nome"></span>
@@ -35,7 +35,8 @@
 <!-- pannello -->
 <div id="vista-pannello" class="pannello" hidden>
   <nav class="schede" aria-label="Sezioni del pannello">
-    <button type="button" data-scheda="richieste" aria-current="page">Richieste <span class="contatore" id="conta-nuove" hidden></span></button>
+    <button type="button" data-scheda="attesa" aria-current="page">Lista d'attesa <span class="contatore contatore--attesa" id="conta-attesa" hidden></span></button>
+    <button type="button" data-scheda="richieste">Richieste <span class="contatore" id="conta-nuove" hidden></span></button>
     <button type="button" data-scheda="prodotti">Prodotti</button>
     <button type="button" data-scheda="contenuti">Testi e contatti</button>
     <button type="button" data-scheda="account">Account</button>
@@ -46,8 +47,33 @@
   <main class="contenuto">
     <p class="avviso" id="avviso" role="status" hidden></p>
 
+    <!-- lista d'attesa -->
+    <section id="scheda-attesa" class="scheda">
+      <div class="intestazione">
+        <h1>Lista d'attesa</h1>
+        <div class="strumenti">
+          <button type="button" class="btn btn--secondario" id="aggiorna-attesa">Aggiorna</button>
+          <button type="button" class="btn" id="excel-attesa">Scarica per Excel</button>
+        </div>
+      </div>
+      <p class="aiuto">Chi preme «Avvisami» su un capo in arrivo finisce qui, con la taglia. Quando la merce arriva: metti il prezzo nel prodotto, poi premi «È arrivato: avvisa tutti». Il capo diventa ordinabile sul sito e ognuno riceve la sua email.</p>
+      <p class="avviso errore" id="email-spenta" hidden>L'invio delle email non è ancora attivo: puoi raccogliere le iscrizioni, ma per avvisare le persone servono le impostazioni email su Netlify (vedi il manuale).</p>
+      <div id="riepilogo-attesa" class="riepilogo"></div>
+      <div id="capi-attesa" class="capi-attesa"></div>
+      <details class="iscritti" id="iscritti">
+        <summary>Tutte le iscrizioni</summary>
+        <label class="compatto">Cerca<input id="cerca-attesa" type="search" placeholder="Email, nome, capo"></label>
+        <div id="elenco-attesa" class="elenco"></div>
+      </details>
+      <details class="pulizia" data-solo-proprietario hidden>
+        <summary>Togli chi è già stato avvisato</summary>
+        <p class="aiuto">Per la privacy conviene non tenere i dati più del necessario. Scarica prima il file per Excel, se ti serve.</p>
+        <button class="btn btn--pericolo" type="button" id="pulizia-attesa">Togli gli avvisati</button>
+      </details>
+    </section>
+
     <!-- richieste -->
-    <section id="scheda-richieste" class="scheda">
+    <section id="scheda-richieste" class="scheda" hidden>
       <div class="intestazione">
         <h1>Richieste dei clienti</h1>
         <div class="strumenti">
@@ -104,6 +130,7 @@
         <div class="griglia-3">
           <label class="spunta"><input type="checkbox" name="visible"> Visibile sul sito</label>
           <label class="spunta"><input type="checkbox" name="featured"> In evidenza</label>
+          <label class="spunta"><input type="checkbox" name="disponibile"> Disponibile <span class="aiuto">(senza spunta: «In arrivo» con «Avvisami»)</span></label>
           <label>Ordine nell'elenco<input name="order" type="number" min="0" max="9999" value="0"></label>
         </div>
         <fieldset class="foto">

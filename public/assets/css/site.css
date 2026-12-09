@@ -513,3 +513,24 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .card__punti i.attivo { width: 12px; }
   .galleria__griglia button:nth-child(1) { grid-column: span 2; grid-row: auto; }
 }
+
+/* ------------------------------------------------------------------ avvisami (capi in arrivo) */
+.avvisami { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.avvisami__titolo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--inchiostro); }
+.avvisami__punto { width: 7px; height: 7px; border-radius: 50%; background: #B4E2FA; box-shadow: 0 0 0 3px rgba(180, 226, 250, .28), 0 0 10px rgba(143, 185, 214, .9); }
+.avvisami__testo { margin: -4px 0 0; font-size: 14px; color: var(--testo-2); }
+.avvisami__gruppo { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.avvisami__gruppo legend { padding: 0; margin-bottom: 8px; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--testo-2); }
+.avvisami__gruppo[aria-invalid="true"] .scelta span { border-color: var(--errore); }
+.avvisami .campo input, .avvisami .campo select { min-height: 44px; padding: 10px 12px; }
+.avvisami .btn { justify-self: start; }
+.scelte { display: flex; flex-wrap: wrap; gap: 8px; }
+.scelta { position: relative; cursor: pointer; }
+.scelta input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.scelta span { display: grid; place-items: center; min-width: 48px; height: 44px; padding: 0 12px; border: 1px solid #cfc7b8; background: #fff; font-size: 14px; font-weight: 500; transition: background .2s, color .2s, border-color .2s; }
+.scelta:hover span { border-color: var(--inchiostro); }
+.scelta input:checked + span { background: var(--nero); border-color: var(--nero); color: var(--avorio); }
+.scelta input:focus-visible + span { box-shadow: 0 0 0 3px rgba(143, 185, 214, .55); }
+.avvisami .modulo__riga { align-items: end; }
+.scheda__vai { margin-left: 10px; padding: 0 0 2px; border: 0; border-bottom: 1px solid currentColor; background: none; font: inherit; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--testo-2); cursor: pointer; }
+.scheda__vai:hover { color: var(--inchiostro); }
