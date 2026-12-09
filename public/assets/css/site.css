@@ -123,14 +123,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__marchio::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(100deg, transparent 38%, rgba(214, 236, 250, .9) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 135% 0;
-  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=6") center / 100% 100% no-repeat;
-  mask: url("../img/logo/scritta-elegante-maschera.svg?v=6") center / 100% 100% no-repeat;
+  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=7") center / 100% 100% no-repeat;
+  mask: url("../img/logo/scritta-elegante-maschera.svg?v=7") center / 100% 100% no-repeat;
   animation: tn-luce 1.2s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .hero--elegante .kicker, .hero__testo, .hero__azioni { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) both; }
 .hero--elegante .kicker { animation-delay: .35s; }
 .hero__testo { animation-delay: .45s; }
 .hero__azioni { animation-delay: .55s; }
 .topbar, .scorri { animation: tn-appari 1s ease .4s both; }
+/* il piccolo G7 sotto la scritta è il cuore: bianco, poi insieme agli occhi del lupo si accende di ghiaccio
+   all'improvviso e batte due volte; resta azzurro con un alone leggero, come gli occhi */
+.hero__cuore { color: #83C3E3; transform-box: fill-box; transform-origin: center; animation: tn-cuore 1.6s cubic-bezier(.3, 0, .2, 1) 2.15s both; }
+.hero__cuore-alone { color: #83C3E3; opacity: .45; animation: tn-cuore-alone 1.6s ease-out 2.15s both; }
+@keyframes tn-cuore { 0%, 40% { color: #F4F0E8; transform: scale(1); } 45% { color: #BFE6FF; transform: scale(1.18); }
+  55% { color: #9DD3F0; transform: scale(1); } 64% { transform: scale(1.1); } 76% { transform: scale(1); } 100% { color: #83C3E3; transform: scale(1); } }
+@keyframes tn-cuore-alone { 0%, 40% { opacity: 0; } 45% { opacity: 1; } 55% { opacity: .7; } 64% { opacity: .9; } 100% { opacity: .45; } }
 /* il lupo si disegna a linee, poi si riempie */
 .lupo__tratti path { stroke-dasharray: 1; stroke-width: 0; animation: tn-traccia 1.6s cubic-bezier(.45, 0, .2, 1) .3s both, tn-riempi .9s ease 1.35s both; }
 .lupo__occhi { animation: tn-appari .7s ease 1.8s both; }
