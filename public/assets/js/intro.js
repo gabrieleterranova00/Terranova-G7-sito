@@ -90,25 +90,34 @@
   const gira = bezier(0.4, 0, 0.2, 1), accorcia = bezier(0.3, 0, 0.3, 1);
   const caduta = (t) => {
     const r = gira(seg(t, 2950, 3500));                       // il 7 ruota e l'angolo scende all'altezza della linea
-    const A = [lerp(CX1, AF, r), lerp(30, UL[1], r)];
+    const rp = gira(seg(t, 3050, 3650));                      // la punta della diagonale segue con un po' di ritardo:
+    const A = [lerp(CX1, AF, r), lerp(30, UL[1], r)];         // così anche la diagonale si curva, come un nastro
     const ang = lerp(A0, Math.PI, r), dir = [Math.cos(ang), Math.sin(ang)];
+    const angP = lerp(A0, Math.PI, rp), dirP = [Math.cos(angP), Math.sin(angP)];
+    const angC = (ang + angP) / 2;                            // direzione della corda
     const Ld = lerp(DL, AF - UL[0], gira(seg(t, 2900, 3850)));   // la diagonale si allunga
-    const B = [A[0] + dir[0] * Ld, A[1] + dir[1] * Ld];
+    const B = [A[0] + Math.cos(angC) * Ld, A[1] + Math.sin(angC) * Ld];
     const Lb = (CX1 - L1) * (1 - accorcia(seg(t, 2850, 3250)));      // la barra si accorcia verso l'angolo
     // la barra segue la rotazione solo in parte, e l'angolo si smussa in una curva che cresce mentre gira
     const ab = Math.PI + 0.5 * (ang - A0);
     const Rx = (UL[2] - AF) * gira(seg(t, 3250, 3950));          // poi la linea si allunga a destra
     const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
+    // la diagonale: una curva che parte nella direzione dell'angolo e arriva in quella della punta
+    const asta = (P) => {
+      const k = Math.hypot(B[0] - P[0], B[1] - P[1]) / 3;
+      return `C${f([P[0] + dir[0] * k, P[1] + dir[1] * k])} ${f([B[0] - dirP[0] * k, B[1] - dirP[1] * k])} ${f(B)}`;
+    };
     let pts, d;
     if (Lb > 0.5) {
       const T = [A[0] + Math.cos(ab) * Lb, A[1] + Math.sin(ab) * Lb];
       const rr = Math.min(Lb, Ld * 0.45, 70 * morbida(seg(t, 2900, 3350)));
       const P1 = [A[0] + Math.cos(ab) * rr, A[1] + Math.sin(ab) * rr], P2 = [A[0] + dir[0] * rr, A[1] + dir[1] * rr];
       pts = [T, A, B];
-      d = rr > 0.3 ? `M${f(T)} L${f(P1)} Q${f(A)} ${f(P2)} L${f(B)}` : `M${f(T)} L${f(A)} L${f(B)}`;
+      d = rr > 0.3 ? `M${f(T)} L${f(P1)} Q${f(A)} ${f(P2)} ${asta(P2)}` : `M${f(T)} L${f(A)} ${asta(A)}`;
     } else {
-      pts = Rx > 0.5 ? [[A[0] - dir[0] * Rx, A[1] - dir[1] * Rx], B] : [A, B];
-      d = `M${f(pts[0])} L${f(pts[1])}`;
+      const R = [A[0] - dir[0] * Rx, A[1] - dir[1] * Rx];
+      pts = [R, A, B];
+      d = `M${f(R)} L${f(A)} ${asta(A)}`;
     }
     return { pts, d };
   };
