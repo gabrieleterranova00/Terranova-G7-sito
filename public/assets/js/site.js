@@ -130,12 +130,19 @@
     const segno = sport ? "7" : /lupo/.test(nome) ? "lupo" : "g7";
     const tono = /grigi/.test(nome) ? "grigio" : /-oro|oro\b/.test(nome) ? "oro" : /argento/.test(nome) ? "argento"
       : /nero|nera/.test(nome) ? "nero" : sport ? "argento" : "argento";
-    const svg = document.createElementNS(SVGNS, "svg");
-    svg.setAttribute("class", "emblema__segno");
-    svg.setAttribute("aria-hidden", "true");
-    const use = document.createElementNS(SVGNS, "use");
-    use.setAttribute("href", `#em-${segno}`);
-    svg.append(use);
+    const svgUso = (cls, id) => {
+      const svg = document.createElementNS(SVGNS, "svg");
+      svg.setAttribute("class", cls);
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVGNS, "use");
+      use.setAttribute("href", `#${id}`);
+      svg.append(use);
+      return svg;
+    };
+    // linea sportiva: la doppia linea corre sopra la foto e all'angolo scende nel 7, come il braccio della F in FROST7
+    if (sport) return h("div", { class: `frost7 emblema--${tono}`, "aria-hidden": "true" },
+      h("span", { class: "frost7__linea" }), svgUso("frost7__sette frost7__sette--grande", "em-f7"), svgUso("frost7__sette frost7__sette--piccolo", "em-f7s"));
+    const svg = svgUso("emblema__segno", `em-${segno}`);
     return h("div", { class: `emblema emblema--${segno} emblema--${tono}`, "aria-hidden": "true" },
       h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
   }
