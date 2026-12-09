@@ -193,6 +193,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .emblema--lupo .emblema__segno { width: 21px; height: 25px; }
 .emblema--7 .emblema__segno { width: 18px; height: 20px; }
 .em-occhi { fill: #83C3E3; }
+/* linea sportiva: la doppia linea sopra la foto che all'angolo diventa il 7 */
+.frost7 { position: absolute; z-index: 2; top: -9px; left: 2%; right: -9px; display: flex; align-items: flex-start; color: var(--em); pointer-events: none;
+  filter: drop-shadow(0 0 .8px rgba(14, 15, 17, .55)); }
+.frost7__linea { flex: 1; height: 6px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%); mask-image: linear-gradient(to right, transparent, #000 22%); transform-origin: left center; }
+.frost7__sette { flex: none; overflow: visible; }
+.frost7__sette--grande { width: 42px; height: 96px; }
+.frost7__sette--piccolo { display: none; width: 28px; height: 58px; }
 .emblema--argento { --em: #80868f; }
 .emblema--oro { --em: #ad8a45; }
 .emblema--nero { --em: #1d1e21; }
@@ -396,7 +404,10 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   /* il segno del capo: le doppie linee si allungano dal centro e il segno affiora, rapido e pulito */
   .card.entra.vista .emblema__linea { animation: tn-em-linea .75s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .3s) backwards; }
   .card.entra.vista .emblema__segno { animation: tn-em-segno .6s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .15s) backwards; }
-  .card.entra:not(.vista) .emblema { opacity: 0; }
+  .card.entra:not(.vista) .emblema, .card.entra:not(.vista) .frost7 { opacity: 0; }
+  /* la linea corre da sinistra verso l'angolo, poi il 7 scende */
+  .card.entra.vista .frost7__linea { animation: tn-em-linea .7s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .25s) backwards; }
+  .card.entra.vista .frost7__sette { animation: tn-f7-sette .5s cubic-bezier(.45, 0, .2, 1) calc(var(--d, 0s) + .85s) backwards; }
   .card.entra .card__foto::after { content: ""; position: absolute; inset: -10% -60%; z-index: 1; pointer-events: none; opacity: 0;
     background: linear-gradient(115deg, transparent 44%, var(--riflesso) 45.5%, transparent 47%, transparent 48.5%, var(--riflesso) 49.2%, transparent 50.5%); }
   .card.entra.vista .card__foto::after { animation: tn-capo-linea 1.4s cubic-bezier(.45, 0, .25, 1) calc(var(--d, 0s) + .55s) both; }
@@ -434,6 +445,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .in-scena .sport__asse { animation: tn-asse 1.6s cubic-bezier(.16, 1, .3, 1) .2s backwards; }
 }
 @keyframes tn-em-linea { from { transform: scaleX(0); opacity: 0; } }
+@keyframes tn-f7-sette { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes tn-em-segno { from { opacity: 0; transform: scale(.55); filter: blur(2px); } }
 @keyframes tn-scintilla-doppia { 0% { opacity: .7; transform: translateY(-50%) scale(1); } 35% { opacity: 1; transform: translateY(-50%) scale(1.9); } 100% { opacity: .7; transform: translateY(-50%) scale(1); } }
 @keyframes tn-capo { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
@@ -485,6 +497,10 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .emblema--lupo .emblema__segno { width: 17px; height: 20px; }
   .emblema--7 .emblema__segno { width: 15px; height: 17px; }
   .card__punti { bottom: 8px; gap: 4px; }
+  .frost7 { top: -7px; right: -6px; }
+  .frost7__linea { height: 5px; }
+  .frost7__sette--grande { display: none; }
+  .frost7__sette--piccolo { display: block; }
   .card__punti i { width: 6px; }
   .card__punti i.attivo { width: 12px; }
   .galleria__griglia button:nth-child(1) { grid-column: span 2; grid-row: auto; }
