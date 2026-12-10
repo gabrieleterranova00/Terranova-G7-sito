@@ -126,9 +126,8 @@
   };
   // Nuova chiusura: la linea sopra il 7 (che è già doppia) si allunga verso sinistra e attraversa tutta la scritta,
   // l'asta del 7 rientra nell'angolo e poi la linea si allunga anche a destra. Intanto la linea scende,
-  // piano, fino a metà delle lettere: sullo schermo sono le lettere a salire, senza che la salita si noti.
+  // insieme, fino a metà delle lettere: sullo schermo sono le lettere a salire, nello stesso gesto.
   const sfuma = $("i-sfuma");
-  const lenta = bezier(0.42, 0, 0.3, 1), corre = bezier(0.3, 0, 0.15, 1);
   const distende = (t) => {
     // la linea segue le lettere mentre si posano: le sue estremità restano alla stessa distanza dalla S e dalla T
     const gl = morbida(seg(t, 3050, 4150));
@@ -139,11 +138,13 @@
     const Lend = sx(sN) - (sx(EF[0]) - UL[0]) * sN.h / fin;
     const Rend = tx(tN) + (UL[2] - tx(EF[EF.length - 1])) * tN.h / fin;
     // altezza: all'inizio poco sopra le maiuscole (dov'è il braccio del 7), alla fine a metà delle lettere
+    // un solo tempo: mentre la linea si allunga, le lettere salgono fino a lei
+    const insieme = gira(seg(t, 2850, 3600));
     const k0 = (114 - 30) / QUI[0].h, k1 = (EF[FE].yb - UL[1]) / EF[FE].h;
-    const y = fF.yb - fF.h * lerp(k0, k1, lenta(seg(t, 3250, 4150)));
-    const Lx = lerp(L1, Lend, gira(seg(t, 2850, 3550)));
+    const y = fF.yb - fF.h * lerp(k0, k1, insieme);
+    const Lx = lerp(L1, Lend, insieme);
     const ret = accorcia(seg(t, 2850, 3300));
-    const Ax = lerp(CX1, Rend, gira(seg(t, 3200, 3950)));
+    const Ax = lerp(CX1, Rend, gira(seg(t, 2950, 3650)));
     const Ls = DL * (1 - ret);
     const B = [Ax - DX / DL * Ls, y + DY / DL * Ls];
     const f = (v) => v.toFixed(2);
