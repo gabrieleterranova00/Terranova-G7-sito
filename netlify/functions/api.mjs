@@ -182,6 +182,54 @@ route("DELETE", "/api/admin/prodotti/([a-z0-9-]{1,80})", async (req, ctx, m) => 
   return json({ ok: true });
 });
 
+// Catalogo nel formato di importazione di Shopify (Prodotti → Importa). Sempre aggiornato: lo genera dal catalogo
+// attuale. Ogni capo ha una variante per colore e taglia; prezzo 0 e stato «bozza», così su Shopify non va online
+// niente finché non metti i prezzi e lo pubblichi tu. Le foto sono prese dal sito con il loro indirizzo completo.
+route("GET", "/api/admin/shopify", async (req) => {
+  await A.requireUser(req);
+  const base = siteUrl(req);
+  const CATEGORIE = { "t-shirt": "T-shirt", polo: "Polo", maglione: "Maglioni", felpa: "Felpe", accessori: "Accessori", altro: "Altro" };
+  const cols = ["Handle", "Title", "Body (HTML)", "Vendor", "Type", "Tags", "Published", "Option1 Name", "Option1 Value", "Option2 Name", "Option2 Value",
+    "Variant SKU", "Variant Grams", "Variant Inventory Tracker", "Variant Inventory Qty", "Variant Inventory Policy", "Variant Fulfillment Service",
+    "Variant Price", "Variant Requires Shipping", "Variant Taxable", "Variant Weight Unit", "Image Src", "Image Position", "Image Alt Text",
+    "SEO Title", "SEO Description", "Status"];
+  const codice = (v) => V.slug(v).toUpperCase().replace(/-/g, "").slice(0, 10);
+  const rows = [];
+  for (const p of await D.getProducts()) {
+    const colori = p.colors.length ? p.colors : [""], taglie = p.sizes.length ? p.sizes : [""];
+    const varianti = [];
+    for (const c of colori) for (const t of taglie) varianti.push({ c, t });
+    const n = Math.max(varianti.length, p.images.length);
+    const linea = p.line === "sportiva" ? "Linea sportiva" : "Linea elegante";
+    for (let i = 0; i < n; i++) {
+      const r = { Handle: p.id };
+      if (i === 0) Object.assign(r, {
+        Title: p.name, "Body (HTML)": p.description ? `<p>${esc(p.description)}</p>` : "", Vendor: "SEVENFROST",
+        Type: CATEGORIE[p.category] || "Altro", Tags: [linea, CATEGORIE[p.category]].filter(Boolean).join(", "), Published: "FALSE",
+        "Option1 Name": p.colors.length ? "Colore" : "Title", "Option2 Name": p.sizes.length ? "Taglia" : "",
+        "SEO Title": `${p.name} · SEVENFROST`, "SEO Description": (p.description || "").slice(0, 320), Status: "draft",
+      });
+      const v = varianti[i];
+      if (v) Object.assign(r, {
+        "Option1 Value": v.c || "Default Title", "Option2 Value": v.t,
+        "Variant SKU": ["SF", codice(p.id), v.c && codice(v.c), v.t && codice(v.t)].filter(Boolean).join("-"),
+        "Variant Grams": "0", "Variant Inventory Tracker": "shopify", "Variant Inventory Qty": "0", "Variant Inventory Policy": "deny",
+        "Variant Fulfillment Service": "manual", "Variant Price": p.price == null ? "0.00" : p.price.toFixed(2),
+        "Variant Requires Shipping": "TRUE", "Variant Taxable": "TRUE", "Variant Weight Unit": "g",
+      });
+      const im = p.images[i];
+      if (im) Object.assign(r, { "Image Src": base + im.src, "Image Position": String(i + 1), "Image Alt Text": im.alt || p.name });
+      rows.push(r);
+    }
+  }
+  const cell = (v) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n") + "\n";
+  return new Response(csv, { headers: {
+    "content-type": "text/csv; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff",
+    "content-disposition": `attachment; filename="sevenfrost-catalogo-shopify-${new Date().toISOString().slice(0, 10)}.csv"`,
+  } });
+});
+
 // ------------------------------------------------------------------ admin: customer requests
 route("GET", "/api/admin/richieste", async (req) => {
   await A.requireUser(req);
