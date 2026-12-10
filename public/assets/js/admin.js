@@ -388,6 +388,19 @@
     } catch (e) { notice(e.message, true); }
   }
   $("#filtro-linea").addEventListener("change", renderProducts);
+  $("#scarica-shopify").addEventListener("click", async (ev) => {
+    await busy(ev.currentTarget, async () => {
+      try {
+        const res = await fetch("/api/admin/shopify", { credentials: "same-origin" });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).errore || "Download non riuscito.");
+        const a = h("a", { href: URL.createObjectURL(await res.blob()), download: `sevenfrost-catalogo-shopify-${new Date().toISOString().slice(0, 10)}.csv` });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        notice("Catalogo scaricato: su Shopify vai in Prodotti → Importa e scegli questo file.");
+      } catch (err) { notice(err.message, true); }
+    });
+  });
 
   const fP = $("#form-prodotto");
   $("#taglie").replaceChildren(...SIZES.map((t) => h("label", { class: "spunta" }, h("input", { type: "checkbox", name: "sizes", value: t }), t)));

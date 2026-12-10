@@ -70,6 +70,12 @@ Se è stata attivata l'email di avviso, ogni nuova richiesta arriva anche per po
   - scrivi sempre una breve **descrizione** della foto (es. «T-shirt nera con il G7 argento»): serve a chi usa lettori di schermo e a Google.
 - Premi **Salva**. Il sito si aggiorna subito.
 
+### Catalogo per Shopify
+In **Prodotti** il pulsante **Scarica per Shopify** genera un file con tutti i capi nel formato che Shopify importa: una variante per ogni colore e taglia, descrizioni, codici articolo e foto (prese dal sito).
+- Su Shopify: **Prodotti → Importa**, scegli il file e conferma.
+- I capi arrivano **in bozza**, con **prezzo 0** e quantità 0: non va online niente finché non metti prezzi, quantità e pesi e non li pubblichi.
+- Scaricalo il giorno in cui apri Shopify, dopo aver collegato il dominio: così le foto e i testi sono quelli aggiornati.
+
 ## Testi e contatti
 - I testi delle due aperture del sito (elegante e sportiva), «Chi siamo» e «Come ordinare».
 - **Avviso in cima al sito**: una riga facoltativa, per esempio «Spedizioni in tutta Italia». Lascialo vuoto per non mostrarlo.

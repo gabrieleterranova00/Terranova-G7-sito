@@ -310,6 +310,23 @@ test("avvisami: iscrizione, conteggi, Excel, email a tutti e cancellazione", asy
   assert.equal((await call("DELETE", `/api/admin/avvisi/${rest[0].id}`, { cookie: owner })).status, 200);
 });
 
+test("catalogo per Shopify: un capo per riga di variante, in bozza e senza prezzi inventati", async () => {
+  assert.equal((await call("GET", "/api/admin/shopify")).status, 401);
+  const r = await call("GET", "/api/admin/shopify", { cookie: owner });
+  assert.equal(r.status, 200);
+  assert.ok(r.headers.get("content-disposition").includes("shopify"));
+  const csv = new TextDecoder().decode(r.data);
+  const righe = csv.trim().split("\n");
+  assert.ok(righe[0].startsWith("Handle,Title,Body (HTML),Vendor"));
+  const lupo = righe.filter((x) => x.startsWith("tshirt-lupo,"));
+  assert.equal(lupo.length, 20, "4 colori × 5 taglie");
+  assert.match(lupo[0], /,T-shirt Lupo,/);
+  assert.match(lupo[0], /,draft$/);
+  assert.match(lupo[0], /http:\/\/localhost:8888\/assets\/img\/prodotti\//);
+  assert.ok(lupo.every((x) => x.includes(",0.00,")), "prezzo 0: lo metti tu su Shopify");
+  assert.equal(new Set(lupo.map((x) => x.split(",").find((c) => c.startsWith("SF-")))).size, 20, "codici diversi per ogni variante");
+});
+
 test("backup senza password e ripristino", async () => {
   const b = await call("GET", "/api/admin/backup", { cookie: owner });
   assert.equal(b.status, 200);
