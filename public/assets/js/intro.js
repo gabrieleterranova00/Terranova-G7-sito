@@ -124,34 +124,6 @@
     }
     return { pts, d };
   };
-  // Nuova chiusura: la linea sopra il 7 (che è già doppia) si allunga verso sinistra e attraversa tutta la scritta,
-  // l'asta del 7 rientra nell'angolo e poi la linea si allunga anche a destra. Intanto la linea scende,
-  // insieme, fino a metà delle lettere: sullo schermo sono le lettere a salire, nello stesso gesto.
-  const sfuma = $("i-sfuma");
-  const distende = (t) => {
-    // la linea segue le lettere mentre si posano: le sue estremità restano alla stessa distanza dalla S e dalla T
-    const gl = morbida(seg(t, 3050, 4150));
-    const fF = mix(QUI[0], EF[FE], gl);
-    const sN = mix(MID[0], EF[0], gl), tN = mix(QUI[4], EF[EF.length - 1], gl);
-    const sx = (b) => b.cx - (bbS.width / 2) * b.h / EB[0].h, tx = (b) => b.cx + (bbT.width / 2) * b.h / EB[EB.length - 1].h;
-    const fin = EF[0].h;
-    const Lend = sx(sN) - (sx(EF[0]) - UL[0]) * sN.h / fin;
-    const Rend = tx(tN) + (UL[2] - tx(EF[EF.length - 1])) * tN.h / fin;
-    // altezza: all'inizio poco sopra le maiuscole (dov'è il braccio del 7), alla fine a metà delle lettere
-    // un solo tempo: mentre la linea si allunga, le lettere salgono fino a lei
-    const insieme = gira(seg(t, 2850, 3600));
-    const k0 = (114 - 30) / QUI[0].h, k1 = (EF[FE].yb - UL[1]) / EF[FE].h;
-    const y = fF.yb - fF.h * lerp(k0, k1, insieme);
-    const Lx = lerp(L1, Lend, insieme);
-    const ret = accorcia(seg(t, 2850, 3300));
-    const Ax = lerp(CX1, Rend, gira(seg(t, 2950, 3650)));
-    const Ls = DL * (1 - ret);
-    const B = [Ax - DX / DL * Ls, y + DY / DL * Ls];
-    const f = (v) => v.toFixed(2);
-    const d = Ls > 0.5 ? `M${f(Lx)} ${f(y)} H${f(Ax)} L${f(B[0])} ${f(B[1])}` : `M${f(Lx)} ${f(y)} H${f(Ax)}`;
-    sfuma.setAttribute("x1", f(Lend)); sfuma.setAttribute("x2", f(Math.max(Rend, Ax)));
-    return { pts: [[Lx, y], [Ax, y], B], d };
-  };
   const seven = (cx, L) => `M${L.toFixed(2)} 30 H${cx.toFixed(2)} L${(cx - DX).toFixed(2)} ${30 + DY}`;
 
   // ---------------------------------------------------------------- inquadrature
@@ -248,7 +220,7 @@
 
     // 2 · inquadratura: un solo movimento continuo dal G7 fino alla scritta della pagina
     // la linea che corre oltre la scritta non allarga l'inquadratura: conta solo fin dove arriva la T
-    const r7 = (t < 2850 ? cx : Math.min(Math.max(...distende(t).pts.map((p) => p[0])), EF[EF.length - 1].cx + 30)) + 8;
+    const r7 = (t < 2850 ? cx : Math.min(Math.max(...caduta(t).pts.map((p) => p[0])), EF[EF.length - 1].cx + 30)) + 8;
 
     // 3 · il 7 scivola e scopre la scritta sportiva; la G si ritira
     ["i7", "i7in", "i7k"].forEach((id) => $(id).setAttribute("d", d));
@@ -325,7 +297,7 @@
     else {
       $("i7").style.strokeDashoffset = 0; $("i7in").style.strokeDashoffset = 0;
       const pu = morbida(seg(t, 3150, 4050));
-      const dd = distende(t).d;
+      const dd = caduta(t).d;
       $("i7").setAttribute("d", dd); $("i7in").setAttribute("d", dd);
       // la linea interna non è più dipinta di nero: diventa un vuoto, così sotto si vede l'alone
       const vi = $("i-varco-in");
