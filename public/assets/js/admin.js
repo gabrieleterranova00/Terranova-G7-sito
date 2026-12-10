@@ -238,7 +238,7 @@
       h("div", { class: "numero" }, h("strong", { text: attesa.length }), h("span", { text: attesa.length === 1 ? "richiesta in attesa" : "richieste in attesa" })),
       h("div", { class: "numero" }, h("strong", { text: persone }), h("span", { text: persone === 1 ? "persona" : "persone diverse" })),
       h("div", { class: "numero" }, h("strong", { text: [...capi.values()].filter((l) => l.some((e) => !e.avvisatoIl)).length }), h("span", { text: "capi richiesti" })),
-      taglieTot.size ? h("div", { class: "numero numero--taglie" }, h("span", { text: "Taglie, in tutto" }), barre(taglieTot)) : null);
+      ...(taglieTot.size ? [h("div", { class: "numero numero--taglie" }, h("span", { text: "Taglie, in tutto" }), barre(taglieTot))] : []));
     const box = $("#capi-attesa");
     if (!capi.size) {
       box.replaceChildren(h("p", { class: "vuoto", text: "Ancora nessuno in lista. Quando qualcuno preme «Avvisami» su un capo, lo trovi qui con la taglia scelta." }));
