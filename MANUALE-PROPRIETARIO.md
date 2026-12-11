@@ -36,7 +36,7 @@ L'invio usa **Resend** (gratuito fino a 100 email al giorno e 3.000 al mese). Se
 3. Su Netlify → *Site configuration* → *Environment variables* aggiungi:
    - `RESEND_API_KEY`: la chiave;
    - `NOTIFY_EMAIL_FROM`: il mittente, es. `SEVENFROST <avvisi@sevenfrost.it>`;
-   - `NOTIFY_EMAIL_TO` (facoltativo): la tua email, dove arrivano le risposte dei clienti e l'avviso delle richieste dal modulo.
+   - `NOTIFY_EMAIL_TO` (facoltativo): la tua email. Ti arriva una notifica per ogni nuovo «Avvisami» (capo, taglia, chi e quanti sono in attesa) e per ogni richiesta dal modulo; è anche l'indirizzo a cui rispondono i clienti.
 4. Rifai la pubblicazione (*Deploys* → *Trigger deploy*). Nel pannello sparisce l'avviso rosso «invio non attivo».
 
 Finché l'invio non è attivo le iscrizioni si raccolgono lo stesso: non si perde nessuno.

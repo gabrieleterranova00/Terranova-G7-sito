@@ -287,6 +287,18 @@ test("avvisami: iscrizione, conteggi, Excel, email a tutti e cancellazione", asy
     assert.match(m.subject, /T-shirt Lupo/);
     assert.ok(m.html.includes("Pochi pezzi &lt;subito&gt;") && !m.html.includes("<subito>"));
     assert.ok(m.html.includes("https://sito.example/#capo-tshirt-lupo"));
+    process.env.NOTIFY_EMAIL_TO = "capo@example.com";
+    const n0 = sent.length;
+    assert.equal((await iscrivi({ email: "nuovo@example.com", nome: "Nina", taglia: "L" }, "10.9.0.6")).status, 201);
+    const notifica = sent[n0].body.find((b) => b.to[0] === "capo@example.com");
+    assert.ok(notifica, "il proprietario riceve la notifica");
+    assert.match(notifica.subject, /T-shirt Lupo · L \(1 in attesa\)/);
+    assert.equal(notifica.reply_to, "nuovo@example.com");
+    assert.ok(sent[n0].body.some((b) => b.to[0] === "nuovo@example.com"), "e l'iscritto la conferma");
+    assert.equal((await iscrivi({ email: "nuovo@example.com", taglia: "L" }, "10.9.0.6")).data.gia, true);
+    assert.equal(sent.length, n0 + 1, "un doppione non manda notifiche");
+    delete process.env.NOTIFY_EMAIL_TO;
+    for (const e of (await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.filter((x) => x.email === "nuovo@example.com")) await call("DELETE", `/api/admin/avvisi/${e.id}`, { cookie: owner });
     const link = m.text.match(/https:\/\/sito\.example(\/api\/avvisami\/annulla\/\S+)/)[1];
     assert.equal((await call("POST", "/api/admin/avvisi/invia", { cookie: owner, body: { prodottoId: "tshirt-lupo" } })).data.inviate, 0, "nessuno avvisato due volte");
     const cat = await call("GET", "/api/catalogo");

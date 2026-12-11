@@ -281,7 +281,15 @@ route("POST", "/api/avvisami", async (req, ctx) => {
   const body = await readJSON(req, 5_000);
   const e = V.waitlistEntry(body, await D.getProducts());
   const { rec, nuovo } = await D.addWaitlist(e);
-  if (nuovo) await sendEmails([confirmEmail(rec, siteUrl(req))]).catch((x) => console.error("[avvisami]", x.message));
+  if (nuovo) {
+    const base = siteUrl(req), mail = [confirmEmail(rec, base)];
+    // al proprietario: una notifica per ogni nuova iscrizione (indirizzi in NOTIFY_EMAIL_TO)
+    if (process.env.NOTIFY_EMAIL_TO) {
+      const attesa = (await D.listWaitlist()).filter((x) => !x.avvisatoIl);
+      mail.push(ownerEmail(rec, attesa.filter((x) => x.prodottoId === rec.prodottoId).length, attesa.length, base));
+    }
+    await sendEmails(mail).catch((x) => console.error("[avvisami]", x.message));
+  }
   return json({ ok: true, gia: !nuovo }, nuovo ? 201 : 200);
 });
 
@@ -528,7 +536,7 @@ async function notify(r) {
   const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL_TO, from = process.env.NOTIFY_EMAIL_FROM;
   if (!key || !to || !from) return;
   const lines = [
-    `Nuova richiesta (${r.tipo}) dal sito TERRANOVA`, "",
+    `Nuova richiesta (${r.tipo}) dal sito SEVENFROST`, "",
     `Nome: ${r.nome}`, `Email: ${r.email}`, r.telefono && `Telefono: ${r.telefono}`,
     r.prodotto && `Capo: ${r.prodotto}`, r.colore && `Colore: ${r.colore}`, r.taglia && `Taglia: ${r.taglia}`,
     r.tipo === "ordine" && `Quantità: ${r.quantita}`, "", r.messaggio, "", "Gestiscila dal pannello: /admin/",
@@ -536,7 +544,7 @@ async function notify(r) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from, to: to.split(",").map((x) => x.trim()), reply_to: r.email, subject: `TERRANOVA · nuova richiesta da ${r.nome}`, text: lines }),
+    body: JSON.stringify({ from, to: to.split(",").map((x) => x.trim()), reply_to: r.email, subject: `SEVENFROST · nuova richiesta da ${r.nome}`, text: lines }),
   });
   if (!res.ok) throw new Error(`email non inviata (${res.status})`);
 }
@@ -585,6 +593,19 @@ function confirmEmail(e, base) {
     subject: `Ti avviseremo: ${e.prodotto} · SEVENFROST`,
     html: emailHtml("Sei nella lista", [esc(ciao), `ti scriveremo appena <strong style="color:#f3f0e8">${esc(e.prodotto)}</strong>${det ? ` (${esc(det)})` : ""} sarà disponibile, con il prezzo e il link per richiederlo.`, "Nessun impegno: deciderai solo allora se prenderlo."], null, e, base),
     text: `${ciao}\nti scriveremo appena ${e.prodotto}${det ? ` (${det})` : ""} sarà disponibile, con il prezzo e il link per richiederlo.\nNessun impegno: deciderai solo allora se prenderlo.\n\nNon avvisarmi più: ${unsubscribe(e, base)}`,
+  };
+}
+
+function ownerEmail(e, perCapo, totale, base) {
+  const det = capo(e);
+  const chi = [e.nome, e.social, e.email].filter(Boolean).join(" · ");
+  const righe = [`${e.prodotto}${det ? ` (${det})` : ""}`, chi, "",
+    `In attesa per questo capo: ${perCapo}`, `In lista in tutto: ${totale}`, "", `Pannello: ${base}/admin/`];
+  return {
+    to: process.env.NOTIFY_EMAIL_TO.split(",").map((x) => x.trim()).filter(Boolean),
+    reply_to: e.email,
+    subject: `Nuovo «Avvisami»: ${e.prodotto}${e.taglia ? ` · ${e.taglia}` : ""} (${perCapo} in attesa)`,
+    text: righe.join("\n"),
   };
 }
 
