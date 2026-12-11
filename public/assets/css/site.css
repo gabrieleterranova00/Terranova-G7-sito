@@ -233,7 +233,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .firma__g7 { width: min(100%, 300px); justify-self: center; }
 /* microanimazione della firma: il G7 si disegna, il 7 scende al suo posto, poi un luccichio di ghiaccio sull'angolo.
    Parte una volta quando la sezione entra nello schermo (site.js aggiunge .visibile); lo stato di base è il disegno finito. */
-.piede__anteprima { flex-basis: 100%; margin: 0; font-size: 12px; letter-spacing: .04em; opacity: .55; }
 .firma__luce, .firma__stella { transform-box: fill-box; transform-origin: center; }
 .firma__stella { opacity: .0; }
 .firma__luce circle { opacity: .55; }

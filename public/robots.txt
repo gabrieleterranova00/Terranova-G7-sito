@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin/
 Disallow: /api/
-Sitemap: https://g7-sevenfrost-sito.netlify.app/sitemap.xml
+Sitemap: https://sevenfrost.it/sitemap.xml
