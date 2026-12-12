@@ -8,6 +8,8 @@ import path from "node:path";
 const dir = mkdtempSync(path.join(tmpdir(), "terranova-test-"));
 process.env.TN_LOCAL_STORE = dir;
 process.env.ADMIN_SETUP_TOKEN = "codice-di-prova-lungo-abbastanza-123";
+// Su Netlify i test girano con le variabili vere del sito: le togliamo, così nessun test manda email davvero.
+for (const k of ["RESEND_API_KEY", "NOTIFY_EMAIL_FROM", "NOTIFY_EMAIL_TO", "URL"]) delete process.env[k];
 const { default: api } = await import("../netlify/functions/api.mjs");
 
 const ORIGIN = "http://localhost:8888";
