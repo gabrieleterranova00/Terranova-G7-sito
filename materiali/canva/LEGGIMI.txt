@@ -1,1 +1,7 @@
 Materiali per le grafiche Canva (copertine TikTok). Non fanno parte del sito.
+
+COPERTINA FINALE (13 dic 2026)
+- copertina-tiktok-linea-elegante-4k.png: versione definitiva 2160x3840, scelta come riferimento
+  per il nuovo stile della schermata iniziale del sito (lupo ricamato in alto, luce dietro la scritta,
+  SEVENFROST con lupo al posto della O, G7 tra le doppie linee sotto).
+- Componenti: sfondo-copertina-4k.png, sevenfrost-lupo-g7-v2.png/.svg, testo-*-4k.png
