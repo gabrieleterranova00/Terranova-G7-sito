@@ -1,8 +1,8 @@
 // SEVENFROST · apertura
 // Il G7 elegante si disegna e prende luce; il 7 scivola a destra e apre la scritta sportiva FROST7
 // (la barra del 7 è il braccio alto della F); le lettere diventano quelle eleganti, SEVEN compare
-// davanti a FROST, mentre il 7 scende lungo la sua diagonale e si distende nella doppia linea che passa
-// dietro la scritta, a metà altezza delle lettere; tra SEVEN e FROST si disegna un piccolo G7.
+// davanti a FROST, mentre il 7 scende lungo la sua diagonale, passa dietro le lettere e si posa morbido
+// sotto la scritta come doppia linea; nel varco al centro si disegna il G7 e la O diventa il lupo.
 // La scritta finale si posa esattamente sulla scritta della pagina, poi il velo si ritira.
 // Una volta per sessione. Qualsiasi tocco, rotella o tasto porta subito alla fine.
 (() => {
@@ -28,6 +28,7 @@
   const svg = $("intro-svg"), scena = $("intro-scena");
   const meta = JSON.parse($("intro-dati").textContent);
   const { K, SB, EB, EM, UL } = meta;
+  const LUPO_O = meta.LUPO && document.getElementById("i-lupetto") ? meta.LUPO : null; // la O che diventa il lupo
   const FE = meta.FE || 0; // posizione della F nella scritta elegante: le lettere prima (SEVEN) compaiono da sole
   const meta2 = document.querySelector(".hero__scritta");
 
@@ -90,18 +91,18 @@
   const A0 = Math.atan2(DY, -DX), DL = Math.hypot(DX, DY), AF = CX1 - DX * (UL[1] - 30) / DY;
   const gira = bezier(0.4, 0, 0.2, 1), accorcia = bezier(0.3, 0, 0.3, 1);
   const caduta = (t) => {
-    const r = gira(seg(t, 2950, 3500));                       // il 7 ruota e l'angolo scende all'altezza della linea
-    const A = [lerp(CX1, AF, r), lerp(30, UL[1], r)];         // l'angolo scende al centro della scritta
+    const r = gira(seg(t, 2950, 3800));                       // il 7 ruota e l'angolo scende, dietro le lettere, fin sotto la scritta
+    const A = [lerp(CX1, AF, r), lerp(30, UL[1], r)];
     const ang = lerp(A0, Math.PI, r), dir = [Math.cos(ang), Math.sin(ang)];
-    // la punta non scende mai sotto: risale subito al centro delle lettere e da lì attraversa la scritta
-    const su = gira(seg(t, 2880, 3250));
+    // la punta scende piano fino all'altezza della linea, sotto la scritta
+    const su = gira(seg(t, 2880, 3600));
     const B = [lerp(CX1 - DX, UL[0], gira(seg(t, 2900, 3850))), lerp(30 + DY, UL[1], su)];
     const angP = lerp(A0, Math.PI, su), dirP = [Math.cos(angP), Math.sin(angP)];
     const Ld = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const Lb = (CX1 - L1) * (1 - accorcia(seg(t, 2850, 3250)));      // la barra si accorcia verso l'angolo
     // la barra segue la rotazione solo in parte, e l'angolo si smussa in una curva che cresce mentre gira
     const ab = Math.PI + 0.5 * (ang - A0);
-    const Rx = (UL[2] - AF) * gira(seg(t, 3250, 3950));          // poi la linea si allunga a destra
+    const Rx = (UL[2] - AF) * gira(seg(t, 3300, 4100));          // poi la linea si allunga a destra
     const f = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
     // la diagonale: una curva che parte nella direzione dell'angolo e arriva in quella della punta
     const asta = (P) => {
@@ -326,6 +327,16 @@
     const st = $("i-stella2");
     st.setAttribute("transform", `translate(${(G7.cx + 5.6).toFixed(2)} ${(G7.cy - 16.26).toFixed(2)}) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(9 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
     st.style.opacity = (0.9 * on * off).toFixed(3);
+
+    // la O, appena posata, si scioglie nel lupo: lo stesso lupo della pagina, nello stesso punto
+    if (LUPO_O) {
+      const po = morbida(seg(tr, POSA - 150, POSA + 450));
+      const eO = elegEl[LUPO_O.O];
+      eO.style.opacity = (parseFloat(eO.style.opacity || "1") * (1 - po)).toFixed(3);
+      const lp = $("i-lupetto"), sc0 = lerp(0.9, 1, po), w = 484 * LUPO_O.s, h = 574 * LUPO_O.s;
+      lp.setAttribute("transform", `translate(${(LUPO_O.x + w * (1 - sc0) / 2).toFixed(3)} ${(LUPO_O.y + h * (1 - sc0) / 2).toFixed(3)}) scale(${(LUPO_O.s * sc0).toFixed(6)})`);
+      lp.setAttribute("opacity", po.toFixed(3));
+    }
 
     // 6 · il lupo, sopra la scritta e nel punto esatto del lupo della pagina: si forma a linee, senza colore,
     // con una dissolvenza graduale; prima la testa, poi i dettagli uno dopo l'altro, dall'alto in basso

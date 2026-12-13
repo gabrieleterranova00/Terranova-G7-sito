@@ -94,13 +94,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ------------------------------------------------------------------ linea elegante · apertura */
 .hero--elegante { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; color: var(--avorio);
-  background: radial-gradient(120% 80% at 50% 28%, #15161a 0%, var(--nero) 62%); padding: calc(var(--barra) + 32px) var(--margine) 72px; overflow: hidden; }
-.hero--elegante::after { content: ""; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(transparent, rgba(5, 5, 5, .8)); pointer-events: none; }
+  background: radial-gradient(120% 70% at 50% 22%, #151c29 0%, #0b0e16 60%, #080a10 100%); padding: calc(var(--barra) + 32px) var(--margine) 72px; overflow: hidden; }
+.hero--elegante::after { content: ""; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(transparent, rgba(8, 10, 16, .85)); pointer-events: none; }
 .hero__contenuto { position: relative; z-index: 1; display: grid; justify-items: center; gap: 22px; }
-.hero__lupo { width: clamp(118px, min(22vw, 27svh), 260px); filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .55)); }
-.hero__scritta { width: clamp(250px, 44vw, 560px); color: var(--avorio); }
-.hero--elegante .kicker { color: var(--argento); }
-.hero__testo { margin: 0; max-width: 46ch; font-family: var(--serif); font-size: clamp(19px, 2.2vw, 23px); line-height: 1.45; color: rgba(244, 240, 232, .82); }
+/* il lupo ricamato: la foto del tessuto sfuma nel blu notte; sopra, allineato al millimetro, il disegno a linee */
+.hero__lupo-box { position: relative; width: clamp(118px, min(21vw, 25svh), 250px); aspect-ratio: 484 / 574; margin-bottom: clamp(6px, 2svh, 22px); }
+.hero__ricamo { position: absolute; z-index: -1; width: 293.33%; max-width: none; height: auto; left: -96.5%; top: -70.86%; pointer-events: none;
+  -webkit-mask: radial-gradient(closest-side at 50% 49%, #000 34%, rgba(0, 0, 0, .62) 52%, rgba(0, 0, 0, .22) 74%, transparent 100%);
+  mask: radial-gradient(closest-side at 50% 49%, #000 34%, rgba(0, 0, 0, .62) 52%, rgba(0, 0, 0, .22) 74%, transparent 100%); }
+.hero__lupo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero__lupo .lupo__occhi { display: none; }
+.hero__lupo .lupo__tratti { opacity: 0; fill-opacity: 0; }
+.hero__lupo .lupo__tratti path { stroke-width: 2.2px; }
+/* «Linea elegante» tra due doppie linee, sopra la scritta */
+.hero--elegante .kicker { color: var(--argento); display: flex; align-items: center; gap: 18px; padding-left: .28em; }
+.hero--elegante .kicker::before, .hero--elegante .kicker::after { content: ""; width: clamp(38px, 7vw, 84px); height: 7px; opacity: .75;
+  background: linear-gradient(90deg, transparent, currentColor) top / 100% 1px no-repeat, linear-gradient(90deg, transparent, currentColor) bottom / 100% 1px no-repeat; }
+.hero--elegante .kicker::after { background: linear-gradient(270deg, transparent, currentColor) top / 100% 1px no-repeat, linear-gradient(270deg, transparent, currentColor) bottom / 100% 1px no-repeat; }
+.hero__scritta { display: block; width: min(84vw, 640px); color: var(--avorio); }
+.hero__testo { margin: 4px 0 0; max-width: 46ch; font-family: var(--serif); font-size: clamp(19px, 2.2vw, 23px); line-height: 1.45; color: rgba(244, 240, 232, .82); }
 .hero__azioni { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 6px; }
 .scorri { position: absolute; z-index: 1; left: 50%; bottom: 26px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; color: rgba(244, 240, 232, .55);
   font-size: 10px; letter-spacing: .3em; text-transform: uppercase; text-decoration: none; }
@@ -112,7 +124,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    2. La pagina: mentre il velo si ritira compaiono testo, pulsanti e barra; il lupo si disegna a linee
       e i suoi occhi si accendono di ghiaccio. Si può già scorrere.
    Lo stato finale è quello di base: con «riduci movimento» o senza JavaScript tutto è già al suo posto. */
-.intro { position: fixed; inset: 0; z-index: 100; background: var(--nero); transition: opacity .7s cubic-bezier(.4, 0, .2, 1);
+.intro { position: fixed; inset: 0; z-index: 100; background: radial-gradient(120% 70% at 50% 22%, #151c29 0%, #0b0e16 60%, #080a10 100%); transition: opacity .7s cubic-bezier(.4, 0, .2, 1);
   animation: tn-sicura .6s ease 11s forwards; }
 .intro__svg { display: block; width: 100%; height: 100%; }
 .intro--via { opacity: 0; pointer-events: none; }
@@ -120,48 +132,58 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes tn-sicura { to { opacity: 0; visibility: hidden; } }
 
 .hero__marchio { position: relative; }
+/* una luce morbida dietro la scritta, come nella copertina */
+.hero__marchio::before { content: ""; position: absolute; left: -18%; right: -18%; top: -30%; bottom: -30%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(150, 172, 198, .17), rgba(150, 172, 198, .06) 55%, transparent 100%); }
 .hero__marchio::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(100deg, transparent 38%, rgba(214, 236, 250, .9) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 135% 0;
-  -webkit-mask: url("../img/logo/scritta-elegante-maschera.svg?v=14") center / 100% 100% no-repeat;
-  mask: url("../img/logo/scritta-elegante-maschera.svg?v=14") center / 100% 100% no-repeat;
+  -webkit-mask: url("../img/logo/scritta-elegante-maschera-2.svg?v=25") center / 100% 100% no-repeat;
+  mask: url("../img/logo/scritta-elegante-maschera-2.svg?v=25") center / 100% 100% no-repeat;
   animation: tn-luce 1.2s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .hero--elegante .kicker, .hero__testo, .hero__azioni { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) both; }
 .hero--elegante .kicker { animation-delay: .35s; }
 .hero__testo { animation-delay: .45s; }
 .hero__azioni { animation-delay: .55s; }
 .topbar, .scorri { animation: tn-appari 1s ease .4s both; }
-/* il piccolo G7 sotto la scritta fa da led: bianco, si accende gradualmente insieme agli occhi del lupo (stesso
-   ritardo e durata dell'alone tn-alone, picco al 40%) con un cuore di luce bianco-ghiaccio e un alone azzurro,
-   poi cala leggermente e resta azzurro e luminoso */
-.hero__cuore { color: #B4E2FA; animation: tn-cuore 1.8s linear 2.15s both; }
-.hero__cuore-alone { color: #6FB9E0; opacity: .5; animation: tn-cuore-alone 1.8s linear 2.15s both; }
-.hero__cuore-nucleo { color: #F2FBFF; opacity: .3; animation: tn-cuore-nucleo 1.8s linear 2.15s both; }
-@keyframes tn-cuore { 0% { color: #F4F0E8; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { color: #B4E2FA; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { color: #B4E2FA; } }
-@keyframes tn-cuore-alone { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: .5; } }
-@keyframes tn-cuore-nucleo { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: .75; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: .3; } }
-/* il lupo si disegna a linee, poi si riempie */
-.lupo__tratti path { stroke-dasharray: 1; stroke-width: 0; animation: tn-traccia 1.6s cubic-bezier(.45, 0, .2, 1) .3s both, tn-riempi .9s ease 1.35s both; }
-.lupo__occhi { animation: tn-appari .7s ease 1.8s both; }
-/* luce di ghiaccio negli occhi: si accende, brilla una volta, resta come un riflesso */
+/* il G7 sotto la scritta prende un filo di luce di ghiaccio insieme agli occhi del lupo, poi torna avorio */
+.hero__cuore { color: #F4F0E8; animation: tn-cuore 1.8s linear 2.15s both; }
+.hero__cuore-alone { color: #8FC4E4; opacity: .12; animation: tn-cuore-alone 1.8s linear 2.15s both; }
+.hero__cuore-nucleo { color: #F2FBFF; opacity: 0; animation: tn-cuore-nucleo 1.8s linear 2.15s both; }
+@keyframes tn-cuore { 0% { color: #F4F0E8; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { color: #D3ECFA; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { color: #F4F0E8; } }
+@keyframes tn-cuore-alone { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: .7; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: .12; } }
+@keyframes tn-cuore-nucleo { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .35, 1); } 40% { opacity: .5; animation-timing-function: cubic-bezier(.4, 0, .2, 1); } 100% { opacity: 0; } }
+/* il lupo si disegna a linee, poi le linee si sciolgono nel ricamo */
+.hero__lupo .lupo__tratti path { stroke-dasharray: 1; animation: tn-traccia 1.6s cubic-bezier(.45, 0, .2, 1) .3s both; }
+.hero__lupo .lupo__tratti { animation: tn-sciogli 1.1s cubic-bezier(.4, 0, .2, 1) 1.55s both; }
+.hero__ricamo { animation: tn-ricamo 1.5s cubic-bezier(.22, 1, .36, 1) 1.35s both; }
+/* luce di ghiaccio negli occhi: si accende, brilla una volta e si spegne sul ricamo */
 .lupo__alone, .lupo__stella { transform-box: fill-box; transform-origin: center; pointer-events: none; }
-.lupo__alone { opacity: .32; animation: tn-alone 1.8s cubic-bezier(.3, 0, .2, 1) 2.15s both; }
+.lupo__alone { opacity: 0; animation: tn-alone 1.8s cubic-bezier(.3, 0, .2, 1) 2.15s both; }
 .lupo__stella { opacity: 0; animation: tn-stella 1.5s cubic-bezier(.3, 0, .2, 1) 2.3s both; }
 .lupo__stella + .lupo__stella { animation-delay: 2.42s; }
-/* dopo l'apertura: il lupo si è già formato a linee sopra il velo (intro.js), quindi qui parte già disegnato e,
-   appena si può scorrere, si colora con la stessa animazione di sempre; occhi, aura e led del G7 restano in sincronia */
-.lupo-intro .lupo__tratti path { stroke-dasharray: none; animation: tn-riempi .9s ease .3s both; }
-.lupo-intro .lupo__occhi { animation-delay: .75s; }
+/* dopo l'apertura il lupo a linee è già disegnato sopra il velo (intro.js): qui le linee si sciolgono subito nel ricamo */
+.lupo-intro .hero__lupo .lupo__tratti path { stroke-dasharray: none; animation: none; }
+.lupo-intro .hero__lupo .lupo__tratti { animation-delay: .25s; }
+.lupo-intro .hero__ricamo { animation-delay: .1s; }
 .lupo-intro .lupo__alone { animation-delay: 1.1s; }
 .lupo-intro .lupo__stella { animation-delay: 1.25s; }
 .lupo-intro .lupo__stella + .lupo__stella { animation-delay: 1.37s; }
 .lupo-intro .hero__cuore, .lupo-intro .hero__cuore-alone, .lupo-intro .hero__cuore-nucleo { animation-delay: 1.1s; }
+/* senza apertura (seconda visita): la doppia linea si apre dal centro sotto la scritta e il G7 affiora nel varco */
+.hero__linea { transform-box: fill-box; }
+.hero__linea--s { transform-origin: right center; }
+.hero__linea--d { transform-origin: left center; }
+.senza-intro .hero__linea { animation: tn-allunga 1.4s cubic-bezier(.22, 1, .36, 1) .45s both; }
+.senza-intro .hero__cuore { animation: tn-appari 1s ease .95s both, tn-cuore 1.8s linear 2.15s both; }
 
 @keyframes tn-luce { 0% { opacity: 0; background-position: 135% 0; } 20%, 75% { opacity: .7; } 100% { opacity: 0; background-position: -35% 0; } }
 @keyframes tn-sali { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes tn-appari { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tn-traccia { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes tn-alone { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: .32; transform: scale(.8); } }
+@keyframes tn-alone { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: .9; transform: scale(1.1); } 100% { opacity: 0; transform: scale(.8); } }
+@keyframes tn-sciogli { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tn-ricamo { 0% { opacity: 0; filter: blur(10px); transform: scale(1.035); } 100% { opacity: 1; filter: none; transform: none; } }
 @keyframes tn-stella { 0% { opacity: 0; transform: scale(.2) rotate(-35deg); } 45% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(.55) rotate(20deg); } }
 @keyframes tn-riempi { from { fill-opacity: 0; stroke-width: 2.4px; } to { fill-opacity: 1; stroke-width: 0; } }
 @media (max-height: 700px) { .scorri { display: none; } .hero__contenuto { gap: 16px; } }
