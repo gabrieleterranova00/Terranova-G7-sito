@@ -125,7 +125,8 @@
   // il piccolo segno sopra ogni capo: dice a colpo d'occhio di che linea è, con il colore del capo
   // (il lupo per i capi con il lupo, il G7 per gli altri eleganti, il 7 a doppia linea per la linea sportiva)
   const SVGNS = "http://www.w3.org/2000/svg";
-  function emblema(p) {
+  // con velo = true lo stesso segno, più grande, passa sulla foto quando il capo compare (al posto di un riflesso)
+  function emblema(p, velo) {
     const nome = `${p.id} ${p.name} ${(p.images[0] && p.images[0].src) || ""}`.toLowerCase();
     const sport = p.line === "sportiva";
     const segno = sport ? "7" : /lupo/.test(nome) ? "lupo" : "g7";
@@ -141,10 +142,10 @@
       return svg;
     };
     // linea sportiva: la doppia linea corre sopra la foto e all'angolo scende nel 7, come il braccio della F in FROST7
-    if (sport) return h("div", { class: `frost7 emblema--${tono}`, "aria-hidden": "true" },
+    if (sport && !velo) return h("div", { class: `frost7 emblema--${tono}`, "aria-hidden": "true" },
       h("span", { class: "frost7__linea" }), svgUso("frost7__sette frost7__sette--grande", "em-f7"), svgUso("frost7__sette frost7__sette--piccolo", "em-f7s"));
     const svg = svgUso("emblema__segno", `em-${segno}`);
-    return h("div", { class: `emblema emblema--${segno} emblema--${tono}`, "aria-hidden": "true" },
+    return h("div", { class: `emblema emblema--${segno} emblema--${tono}${velo ? " card__velo" : ""}`, "aria-hidden": "true" },
       h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
   }
 
@@ -158,7 +159,7 @@
     const punti = p.images.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" }, p.images.map((_, i) => h("i", { class: i ? "" : "attivo" }))) : null;
     const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category },
       emblema(p),
-      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, punti),
+      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, emblema(p, true), punti),
       h("h3", { class: "card__nome", text: p.name }),
       h("p", { class: "card__riga" }, h("span", { text: cols }), h("span", { class: "card__prezzo", text: price(p) })),
       h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })));
