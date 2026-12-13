@@ -159,7 +159,7 @@
     const punti = p.images.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" }, p.images.map((_, i) => h("i", { class: i ? "" : "attivo" }))) : null;
     const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category },
       emblema(p),
-      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, emblema(p, true), punti),
+      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, h("span", { class: "card__sipario", "aria-hidden": "true" }), emblema(p, true), punti),
       h("h3", { class: "card__nome", text: p.name }),
       h("p", { class: "card__riga" }, h("span", { text: cols }), h("span", { class: "card__prezzo", text: price(p) })),
       h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })));

@@ -210,6 +210,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card__velo.emblema--lupo .emblema__segno { width: 52px; height: 62px; }
 .card__velo.emblema--7 .emblema__segno { width: 44px; height: 50px; }
 .collezione--sportiva .card__velo { filter: drop-shadow(0 0 5px rgba(0, 0, 0, .35)); }
+/* la scia di luce del colore del capo che la fascia si lascia dietro, sulla parte già scoperta */
+.card__velo::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 50%; height: 150px; pointer-events: none;
+  background: linear-gradient(to top, currentColor, transparent); opacity: .22;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent); }
+.collezione--sportiva .card__velo::before { opacity: .3; }
+/* il sipario: copre la parte di foto che la fascia non ha ancora attraversato, con il bordo sfumato come una
+   nebbia; si muove insieme alla fascia. Esiste solo durante l'entrata del capo */
+.card__sipario { display: none; position: absolute; z-index: 1; left: 100%; top: 100%; width: 300%; height: 300%; margin: -36px 0 0 -150%;
+  transform-origin: 50% 36px; rotate: -45deg; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--fondo-foto, #e7e3dc) 72px); }
+.collezione--sportiva .card__foto { --fondo-foto: #2a2b2f; }
 /* linea sportiva: la doppia linea sopra la foto che all'angolo diventa il 7 */
 .frost7 { position: absolute; z-index: 2; top: -9px; left: 2%; right: -9px; display: flex; align-items: flex-start; color: var(--em); pointer-events: none;
   filter: drop-shadow(0 0 .8px rgba(14, 15, 17, .55)); }
@@ -410,15 +421,16 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .doppia.tx.vista::after { animation: tn-scintilla-doppia 1.6s ease calc(var(--d, 0s) + 1s) both; }
   .subito, .subito *, .subito::after { transition: none !important; animation: none !important; }
 
-  /* capi: la foto si apre dal basso e si assesta, una doppia linea la attraversa, poi nome e prezzo */
+  /* capi, come una ripresa: la fascia con il segno attraversa la foto in diagonale e la scopre; la foto arriva
+     sfocata, più luminosa e vicina, poi va a fuoco e si posa; il nome si stringe, poi colori e prezzo */
   .card.entra:not(.vista) { opacity: 0; }
   .card.entra.vista { animation: tn-capo 1.1s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) backwards; }
-  /* la foto si scopre in diagonale, dall'angolo in alto a sinistra a quello in basso a destra,
-     dietro la fascia con le linee e il segno del capo che la attraversa (.card__velo, stessi tempi) */
-  .card.entra.vista .card__foto img:first-of-type { animation: tn-capo-taglio 1.6s cubic-bezier(.6, 0, .35, 1) calc(var(--d, 0s) + .1s) backwards,
-    tn-capo-zoom 2s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .1s) backwards; }
-  .card.entra.vista .card__nome, .card.entra.vista .card__riga { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .45s) backwards; }
-  .card.entra.vista .card__riga { animation-delay: calc(var(--d, 0s) + .55s); }
+  .card.entra .card__sipario { display: block; }
+  .card.entra.vista .card__sipario { animation: tn-sipario 1.9s cubic-bezier(.7, 0, .25, 1) calc(var(--d, 0s) + .1s) both; }
+  .card.entra.vista .card__foto img:first-of-type { animation: tn-capo-zoom 2.8s cubic-bezier(.22, 1, .36, 1) calc(var(--d, 0s) + .1s) backwards,
+    tn-capo-fuoco 2s cubic-bezier(.4, 0, .2, 1) calc(var(--d, 0s) + .35s) backwards; }
+  .card.entra.vista .card__nome { animation: tn-titolo 1.3s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + 1s) backwards; }
+  .card.entra.vista .card__riga { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + 1.25s) backwards; }
   /* il segno del capo: le doppie linee si allungano dal centro e il segno affiora, rapido e pulito */
   .card.entra.vista .emblema__linea { animation: tn-em-linea .75s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .3s) backwards; }
   .card.entra.vista .emblema__segno { animation: tn-em-segno .6s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .15s) backwards; }
@@ -428,9 +440,9 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .card.entra.vista .frost7__sette { animation: tn-f7-sette .5s cubic-bezier(.45, 0, .2, 1) calc(var(--d, 0s) + .85s) backwards; }
   /* la fascia del capo, grande e trasparente, attraversa la foto in diagonale e la scopre (al posto del vecchio
      riflesso di luce): le doppie linee si aprono dal centro, il segno affiora, a fine corsa tutto sfuma */
-  .card.entra.vista .card__velo { animation: tn-velo 1.6s cubic-bezier(.6, 0, .35, 1) calc(var(--d, 0s) + .1s) both; }
-  .card.entra.vista .card__velo .emblema__linea { animation: tn-em-linea .8s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .1s) backwards; }
-  .card.entra.vista .card__velo .emblema__segno { animation: tn-em-segno .7s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .1s) backwards; }
+  .card.entra.vista .card__velo { animation: tn-velo 1.9s cubic-bezier(.7, 0, .25, 1) calc(var(--d, 0s) + .1s) both; }
+  .card.entra.vista .card__velo .emblema__linea { animation: tn-em-linea .9s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .1s) backwards; }
+  .card.entra.vista .card__velo .emblema__segno { animation: tn-em-segno .8s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .2s) backwards; }
   .collezione--sportiva .card.entra.vista { animation-name: tn-capo-sport; animation-duration: 1.2s; }
 
   /* linea sportiva: le linee d'oro attraversano la banda, la scritta si scrive, il G7 dorato si disegna e brilla */
@@ -468,9 +480,11 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 @keyframes tn-scintilla-doppia { 0% { opacity: .7; transform: translateY(-50%) scale(1); } 35% { opacity: 1; transform: translateY(-50%) scale(1.9); } 100% { opacity: .7; transform: translateY(-50%) scale(1); } }
 @keyframes tn-capo { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
 @keyframes tn-capo-sport { from { opacity: 0; transform: perspective(900px) translateY(70px) rotateX(10deg) scale(.96); } to { opacity: 1; transform: none; } }
-@keyframes tn-capo-taglio { from { clip-path: polygon(0 0, 0 0, 0 0); } to { clip-path: polygon(0 0, 200% 0, 0 200%); } }
-@keyframes tn-capo-zoom { from { transform: scale(1.06); } to { transform: none; } }
-@keyframes tn-velo { 0% { opacity: 0; left: 0; top: 0; } 14%, 80% { opacity: .55; } 100% { opacity: 0; left: 100%; top: 100%; } }
+@keyframes tn-sipario { from { left: -12%; top: -12%; } to { left: 112%; top: 112%; } }
+@keyframes tn-capo-fuoco { from { filter: blur(7px) brightness(1.18) saturate(.75); } to { filter: none; } }
+@keyframes tn-titolo { from { opacity: 0; letter-spacing: .14em; filter: blur(3px); } to { opacity: 1; filter: none; } }
+@keyframes tn-capo-zoom { from { transform: scale(1.14); } to { transform: none; } }
+@keyframes tn-velo { 0% { opacity: 0; left: -12%; top: -12%; } 16%, 78% { opacity: .6; } 100% { opacity: 0; left: 112%; top: 112%; } }
 @keyframes tn-allunga { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes tn-scrivi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes tn-asse { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
