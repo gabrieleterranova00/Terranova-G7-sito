@@ -205,7 +205,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    compare, scoprendolo: invisibile a riposo. Inclinata a 45°, il simbolo resta dritto. */
 .card__velo { position: absolute; z-index: 2; left: 50%; top: 50%; width: 160%; height: 64px; margin: -32px 0 0 -80%; gap: 16px;
   opacity: 0; rotate: -45deg; pointer-events: none; filter: drop-shadow(0 0 5px rgba(255, 255, 255, .35)); }
-.card__velo .emblema__linea { flex: 1 1 0; height: 7px; border-width: 1.5px; opacity: .9; }
+.card__velo .emblema__linea { flex: 1 1 0; height: 26px; border: 0; overflow: visible; opacity: .9; fill: none; stroke: currentColor; stroke-width: 1.6px; stroke-linecap: round; }
 .card__velo .emblema__segno { width: 40px; height: 58px; rotate: 45deg; }
 .card__velo.emblema--lupo .emblema__segno { width: 52px; height: 62px; }
 .card__velo.emblema--7 .emblema__segno { width: 44px; height: 50px; }
@@ -428,11 +428,11 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .card.entra:not(.vista) { opacity: 0; }
   .card.entra.vista { animation: tn-capo 1.1s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) backwards; }
   .card.entra .card__sipario { display: block; }
-  .card.entra.vista .card__sipario { animation: tn-sipario 2.6s cubic-bezier(.62, 0, .3, 1) calc(var(--d, 0s) + .1s) both; }
-  .card.entra.vista .card__foto img:first-of-type { animation: tn-capo-zoom 3.6s cubic-bezier(.22, 1, .36, 1) calc(var(--d, 0s) + .1s) backwards,
-    tn-capo-fuoco 2.6s cubic-bezier(.4, 0, .2, 1) calc(var(--d, 0s) + .5s) backwards; }
-  .card.entra.vista .card__nome { animation: tn-titolo 1.6s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + 1.45s) backwards; }
-  .card.entra.vista .card__riga { animation: tn-sali 1.1s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + 1.8s) backwards; }
+  .card.entra.vista .card__sipario { animation: tn-sipario 1.5s cubic-bezier(.55, 0, .3, 1) calc(var(--d, 0s) + .1s) both; }
+  .card.entra.vista .card__foto img:first-of-type { animation: tn-capo-zoom 2.2s cubic-bezier(.22, 1, .36, 1) calc(var(--d, 0s) + .1s) backwards,
+    tn-capo-fuoco 1.4s cubic-bezier(.4, 0, .2, 1) calc(var(--d, 0s) + .3s) backwards; }
+  .card.entra.vista .card__nome { animation: tn-titolo 1.1s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .7s) backwards; }
+  .card.entra.vista .card__riga { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .9s) backwards; }
   /* il segno del capo: le doppie linee si allungano dal centro e il segno affiora, rapido e pulito */
   .card.entra.vista .emblema__linea { animation: tn-em-linea .75s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .3s) backwards; }
   .card.entra.vista .emblema__segno { animation: tn-em-segno .6s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .15s) backwards; }
@@ -442,9 +442,9 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .card.entra.vista .frost7__sette { animation: tn-f7-sette .5s cubic-bezier(.45, 0, .2, 1) calc(var(--d, 0s) + .85s) backwards; }
   /* la fascia del capo, grande e trasparente, attraversa la foto in diagonale e la scopre (al posto del vecchio
      riflesso di luce): le doppie linee si aprono dal centro, il segno affiora, a fine corsa tutto sfuma */
-  .card.entra.vista .card__velo { animation: tn-velo 2.6s cubic-bezier(.62, 0, .3, 1) calc(var(--d, 0s) + .1s) both; }
-  .card.entra.vista .card__velo .emblema__linea { animation: tn-em-linea 1.2s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .15s) backwards; }
-  .card.entra.vista .card__velo .emblema__segno { animation: tn-em-segno 1.1s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .3s) backwards; }
+  .card.entra.vista .card__velo { animation: tn-velo 1.5s cubic-bezier(.55, 0, .3, 1) calc(var(--d, 0s) + .1s) both; }
+  .card.entra.vista .card__velo .emblema__linea { animation: tn-em-linea .8s cubic-bezier(.65, 0, .25, 1) calc(var(--d, 0s) + .1s) backwards; }
+  .card.entra.vista .card__velo .emblema__segno { animation: tn-em-segno .7s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .15s) backwards; }
   .collezione--sportiva .card.entra.vista { animation-name: tn-capo-sport; animation-duration: 1.2s; }
 
   /* linea sportiva: le linee d'oro attraversano la banda, la scritta si scrive, il G7 dorato si disegna e brilla */
@@ -486,7 +486,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 @keyframes tn-capo-fuoco { from { filter: blur(7px) brightness(1.18) saturate(.75); } to { filter: none; } }
 @keyframes tn-titolo { from { opacity: 0; letter-spacing: .14em; filter: blur(3px); } to { opacity: 1; filter: none; } }
 @keyframes tn-capo-zoom { from { transform: scale(1.14); } to { transform: none; } }
-@keyframes tn-velo { 0% { opacity: 0; left: -12%; top: -12%; } 18%, 76% { opacity: .5; } 100% { opacity: 0; left: 112%; top: 112%; } }
+@keyframes tn-velo { 0% { opacity: 0; left: -12%; top: -12%; rotate: -50deg; } 18%, 76% { opacity: .5; } 100% { opacity: 0; left: 112%; top: 112%; rotate: -42deg; } }
 @keyframes tn-allunga { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes tn-scrivi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes tn-asse { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }

@@ -63,12 +63,14 @@
   // La polvere: mentre la fascia attraversa la foto, una ventata alza dietro di lei granelli e veli di polvere
   // del colore del capo, che si disperdono e svaniscono. Un <canvas> per capo, solo durante l'entrata.
   const movimento = matchMedia("(prefers-reduced-motion: no-preference)");
-  const FASCIA = 2600, CODA = 2000; // durata della fascia (come tn-velo nel CSS) e della polvere dopo
+  const FASCIA = 1500, CODA = 1100; // durata della fascia (come tn-velo nel CSS) e della polvere dopo
   const polvere = (c, ritardo) => {
     if (!movimento.matches) return;
     const box = c.querySelector(".card__foto"), velo = c.querySelector(".card__velo");
     if (!box || !velo) return;
     setTimeout(() => {
+      // i nastri della fascia cominciano a ondeggiare
+      velo.querySelectorAll("animate").forEach((a) => { try { a.beginElement(); } catch (e) { /* resta dritto */ } });
       const W = box.clientWidth, H = box.clientHeight;
       if (!W || !H || !c.isConnected) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -90,10 +92,10 @@
       sg.fillStyle = rg; sg.fillRect(0, 0, 64, 64);
       const k = W / 340, D = Math.SQRT1_2, parti = [];
       const nasce = (x, y, velo) => {
-        const v = (velo ? 45 + Math.random() * 70 : 70 + Math.random() * 120) * k;
+        const v = (velo ? 70 + Math.random() * 100 : 110 + Math.random() * 170) * k;
         const a = Math.PI / 4 + (Math.random() - .5) * .9 - .25; // il vento soffia verso il basso a destra e solleva un po'
         parti.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (velo ? 8 : 18) * k, eta: 0,
-          vita: velo ? 1.8 + Math.random() * 1.4 : 1.2 + Math.random() * 1.6, velo,
+          vita: velo ? 1.1 + Math.random() * .8 : .8 + Math.random() * .9, velo,
           r: velo ? (22 + Math.random() * 34) * k : (.5 + Math.random() * 1.6) * Math.max(k, .8),
           al: velo ? .13 + Math.random() * .12 : .45 + Math.random() * .5, s: Math.random() * 6.28 });
       };
@@ -106,7 +108,7 @@
         if (t < FASCIA) {
           const cs = getComputedStyle(velo), px = parseFloat(cs.left), py = parseFloat(cs.top);
           // granelli e veli nascono lungo la fascia, solo dove la fascia è sulla foto
-          const quanti = Math.round(dt * 420 * Math.min(1.4, k)), veli = Math.random() < dt * 30 ? 1 : 0;
+          const quanti = Math.round(dt * 560 * Math.min(1.4, k)), veli = Math.random() < dt * 40 ? 1 : 0;
           for (let i = 0; i < quanti + veli; i++) {
             const s = (Math.random() - .5) * 1.6 * Math.max(W, H), dietro = Math.random() * 26 * k;
             const x = px + s * D - dietro * D, y = py - s * D - dietro * D;
@@ -121,7 +123,7 @@
           // turbolenza: piccoli vortici che fanno ondeggiare la polvere, poi l'aria la frena
           p.vx += Math.sin(p.y * .045 / k + t * .0023 + p.s) * 38 * k * dt;
           p.vy += Math.cos(p.x * .04 / k + t * .0019 + p.s) * 30 * k * dt - 6 * k * dt;
-          const attrito = Math.pow(.42, dt);
+          const attrito = Math.pow(.3, dt);
           p.vx *= attrito; p.vy *= attrito;
           p.x += p.vx * dt; p.y += p.vy * dt;
           const f = p.eta / p.vita, a = p.al * Math.min(1, f * 6) * (1 - f) * (1 - f);

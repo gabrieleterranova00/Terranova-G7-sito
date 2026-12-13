@@ -145,8 +145,36 @@
     if (sport && !velo) return h("div", { class: `frost7 emblema--${tono}`, "aria-hidden": "true" },
       h("span", { class: "frost7__linea" }), svgUso("frost7__sette frost7__sette--grande", "em-f7"), svgUso("frost7__sette frost7__sette--piccolo", "em-f7s"));
     const svg = svgUso("emblema__segno", `em-${segno}`);
+    const linea = (lato) => velo ? nastro(lato) : h("span", { class: `emblema__linea emblema__linea--${lato}` });
     return h("div", { class: `emblema emblema--${segno} emblema--${tono}${velo ? " card__velo" : ""}`, "aria-hidden": "true" },
-      h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
+      linea("sx"), svg, linea("dx"));
+  }
+
+  // Sulla foto le doppie linee non sono rigide: sono due nastri che ondeggiano come mossi dal vento mentre la
+  // fascia passa, più liberi verso l'esterno e fermi dove toccano il segno, e si distendono quasi dritti.
+  // L'onda parte (beginElement) quando il capo entra, da scorri.js.
+  const ONDE = [[-16, 14, 6, -10, 6], [12, -14, -4, 10, -6], [-8, 8, 3, -6, 3], [4, -4, -1.5, 3, -1.5], [-1, 1, .5, -.8, .3]];
+  function nastro(lato) {
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", `emblema__linea emblema__linea--${lato} card__nastro`);
+    svg.setAttribute("viewBox", "0 0 200 26");
+    svg.setAttribute("preserveAspectRatio", "none");
+    const x = (v) => (lato === "sx" ? v : 200 - v);
+    [[-3.2, 1], [3.2, .78]].forEach(([o, k]) => {
+      const y = (v) => (13 + o + v * k).toFixed(2);
+      const d = ([a, b, c, e, f]) => `M${x(0)} ${y(a)} C${x(40)} ${y(b)} ${x(70)} ${y(c)} ${x(100)} ${y(c)} S${x(165)} ${y(e)} ${x(200)} ${y(f * .2)}`;
+      const path = document.createElementNS(SVGNS, "path");
+      path.setAttribute("d", d(ONDE[ONDE.length - 1]));
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+      const an = document.createElementNS(SVGNS, "animate");
+      const passi = ONDE.length - 1;
+      Object.entries({ attributeName: "d", dur: "1.5s", begin: "indefinite", fill: "freeze", calcMode: "spline",
+        values: ONDE.map(d).join(";"), keyTimes: ONDE.map((_, i) => (i / passi).toFixed(3)).join(";"),
+        keySplines: Array(passi).fill(".45 0 .55 1").join(";") }).forEach(([n, v]) => an.setAttribute(n, v));
+      path.append(an);
+      svg.append(path);
+    });
+    return svg;
   }
 
   const foto = (im, prima) => h("img", { src: im.thumb, srcset: `${im.thumb} 600w, ${im.src} 1200w`, sizes: "(max-width: 600px) 92vw, 380px",
