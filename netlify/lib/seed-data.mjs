@@ -715,7 +715,7 @@ export default {
  "settings": {
   "heroElegante": {
    "titolo": "Linea Elegante",
-   "testo": "Il lupo e la firma G7, ricamati piccoli su t-shirt, polo e maglioni. Dietro, FROST con il lupo al posto della O."
+   "testo": "Pochi segni, fatti bene. Il lupo e il G7, ricamati in piccolo."
   },
   "heroSportiva": {
    "titolo": "Linea Sportiva",

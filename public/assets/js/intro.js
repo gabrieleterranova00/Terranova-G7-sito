@@ -2,7 +2,7 @@
 // Il G7 elegante si disegna e prende luce; il 7 scivola a destra e apre la scritta sportiva FROST7
 // (la barra del 7 è il braccio alto della F); le lettere diventano quelle eleganti, SEVEN compare
 // davanti a FROST, mentre il 7 scende lungo la sua diagonale, passa dietro le lettere e si posa morbido
-// sotto la scritta come doppia linea; nel varco al centro si disegna il G7 e la O diventa il lupo.
+// sotto la scritta come doppia linea; nel varco al centro si disegna il G7.
 // La scritta finale si posa esattamente sulla scritta della pagina, poi il velo si ritira.
 // Una volta per sessione. Qualsiasi tocco, rotella o tasto porta subito alla fine.
 (() => {
@@ -28,7 +28,6 @@
   const svg = $("intro-svg"), scena = $("intro-scena");
   const meta = JSON.parse($("intro-dati").textContent);
   const { K, SB, EB, EM, UL } = meta;
-  const LUPO_O = meta.LUPO && document.getElementById("i-lupetto") ? meta.LUPO : null; // la O che diventa il lupo
   const FE = meta.FE || 0; // posizione della F nella scritta elegante: le lettere prima (SEVEN) compaiono da sole
   const meta2 = document.querySelector(".hero__scritta");
 
@@ -271,16 +270,16 @@
     const Lc = sNow.cx - lerp(GB.w / 2 * sc, (bbS.width / 2) * sNow.h / EB[0].h, pS) - 4;
     const fF = mix(QUI[0], EF[FE], gl);
     const c0 = c(0);
-    $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - seg(c0, 0, 0.6)).toFixed(3);
+    $("i-stem").style.opacity = $("i-braccio").style.opacity = (1 - morbida(seg(c0, 0.05, 0.4))).toFixed(3);
     place(elegEl[FE], EB[FE], fF);
-    elegEl[FE].style.opacity = seg(c0, 0.25, 1).toFixed(3);
+    elegEl[FE].style.opacity = esce(seg(c0, 0.28, 0.66)).toFixed(3);
     SB.forEach((b, i) => {
       const r = esce(clamp((edge - b.x1) / (b.w + 60)));
       const ci = c(i + 1);
       place(sportEl[i], b, { cx: b.cx, yb: b.yb + (1 - r) * 6, h: b.h });
-      sportEl[i].style.opacity = (t < T0 ? r : 1 - seg(ci, 0, 0.6)).toFixed(3);
+      sportEl[i].style.opacity = (t < T0 ? r : 1 - morbida(seg(ci, 0.05, 0.4))).toFixed(3);
       place(elegEl[FE + i + 1], EB[FE + i + 1], mix(QUI[i + 1], EF[FE + i + 1], gl));
-      elegEl[FE + i + 1].style.opacity = seg(ci, 0.25, 1).toFixed(3);
+      elegEl[FE + i + 1].style.opacity = esce(seg(ci, 0.28, 0.66)).toFixed(3);
     });
     // una luce di ghiaccio dove SEVEN e FROST si uniscono
     const nN = mix(MID[FE - 1], EF[FE - 1], gl), br = $("i-brina"), lb = Math.sin(Math.PI * gl);
@@ -320,23 +319,13 @@
     if (t >= 2850) { $("i7").setAttribute("mask", "url(#i-varco)"); $("i7in").style.opacity = 0; }
     else { $("i7").removeAttribute("mask"); $("i7in").style.opacity = 1; }
     $("i-mini").style.opacity = tr > POSA - 350 ? 1 : 0;
-    dash($("i-miniG"), tratto(seg(tr, POSA - 350, POSA + 350)));
-    $("i-mini7").style.opacity = morbida(seg(tr, POSA - 100, POSA + 350)).toFixed(3);
+    dash($("i-miniG"), tratto(seg(tr, POSA - 350, POSA + 350)));   // la G in un solo tratto: l'arco e poi la barra
+    $("i-mini7").style.opacity = morbida(seg(tr, POSA - 330, POSA + 250)).toFixed(3);
     // e sull'angolo del piccolo 7 si accende il luccichio, come sul G7 all'inizio
     const s2 = seg(tr, POSA + 200, FINE), on = esce(seg(s2, 0, 0.35)), off = 1 - morbida(seg(s2, 0.5, 1));
     const st = $("i-stella2");
     st.setAttribute("transform", `translate(${(G7.cx + 5.6).toFixed(2)} ${(G7.cy - 16.26).toFixed(2)}) rotate(${lerp(-8, 8, s2).toFixed(1)}) scale(${(9 * on * (1 + 0.25 * Math.sin(Math.PI * s2))).toFixed(2)})`);
     st.style.opacity = (0.9 * on * off).toFixed(3);
-
-    // la O, appena posata, si scioglie nel lupo: lo stesso lupo della pagina, nello stesso punto
-    if (LUPO_O) {
-      const po = morbida(seg(tr, POSA - 150, POSA + 450));
-      const eO = elegEl[LUPO_O.O];
-      eO.style.opacity = (parseFloat(eO.style.opacity || "1") * (1 - po)).toFixed(3);
-      const lp = $("i-lupetto"), sc0 = lerp(0.9, 1, po), w = 484 * LUPO_O.s, h = 574 * LUPO_O.s;
-      lp.setAttribute("transform", `translate(${(LUPO_O.x + w * (1 - sc0) / 2).toFixed(3)} ${(LUPO_O.y + h * (1 - sc0) / 2).toFixed(3)}) scale(${(LUPO_O.s * sc0).toFixed(6)})`);
-      lp.setAttribute("opacity", po.toFixed(3));
-    }
 
     // 6 · il lupo, sopra la scritta e nel punto esatto del lupo della pagina: si forma a linee, senza colore,
     // con una dissolvenza graduale; prima la testa, poi i dettagli uno dopo l'altro, dall'alto in basso
