@@ -106,6 +106,9 @@ export function settings(input) {
   let instagram = text(c.instagram, "Instagram", { max: 120 });
   if (instagram && !/^(@?[a-zA-Z0-9._]{1,30}|https:\/\/(www\.)?instagram\.com\/[a-zA-Z0-9._]{1,30}\/?)$/.test(instagram))
     throw new HttpError(400, "Indicare il nome utente Instagram (es. @terranova) o il link al profilo.");
+  let tiktok = text(c.tiktok, "TikTok", { max: 120 });
+  if (tiktok && !/^(@?[a-zA-Z0-9._]{2,24}|https:\/\/(www\.)?tiktok\.com\/@[a-zA-Z0-9._]{2,24}\/?)$/.test(tiktok))
+    throw new HttpError(400, "Indicare il nome utente TikTok (es. @sevenfrost) o il link al profilo.");
   const whatsapp = text(c.whatsapp, "WhatsApp", { max: 20 });
   if (whatsapp && !/^\+?[0-9]{6,15}$/.test(whatsapp.replace(/\s/g, "")))
     throw new HttpError(400, "Il numero WhatsApp deve contenere solo cifre, con il prefisso internazionale (es. 393331234567).");
@@ -119,12 +122,40 @@ export function settings(input) {
       telefono: phone(c.telefono),
       whatsapp: whatsapp.replace(/\s/g, ""),
       instagram,
+      tiktok,
       indirizzo: text(c.indirizzo, "indirizzo", { max: 200 }),
     },
     orari: text(input.orari, "orari", { max: 300 }),
     avviso: text(input.avviso, "avviso", { max: 160 }),
     titolare: text(input.titolare, "titolare", { max: 300 }),
+    guidaTaglie: guidaTaglie(input.guidaTaglie),
   };
+}
+
+// Guida alle taglie: per ogni tipo di capo, larghezza e lunghezza in centimetri per taglia.
+// Le caselle vuote non compaiono; un tipo di capo senza misure non mostra la guida.
+export const GUIDA_CAPI = ["t-shirt", "polo", "maglione"];
+export const GUIDA_TAGLIE = ["S", "M", "L", "XL", "XXL"];
+const MISURE = { larghezza: "larghezza", lunghezza: "lunghezza" };
+function guidaTaglie(input) {
+  const g = input && typeof input === "object" ? input : {};
+  const out = { nota: text(g.nota, "guida alle taglie · nota", { max: 300 }) };
+  for (const capo of GUIDA_CAPI) {
+    const c = g[capo] && typeof g[capo] === "object" ? g[capo] : {};
+    out[capo] = {};
+    for (const t of GUIDA_TAGLIE) {
+      const r = c[t] && typeof c[t] === "object" ? c[t] : {};
+      const riga = {};
+      for (const [k, nome] of Object.entries(MISURE)) {
+        const v = text(r[k], `guida ${capo} ${t} · ${nome}`, { max: 6 }).replace(",", ".");
+        if (v && !(/^[0-9]{1,3}(\.[0-9])?$/.test(v) && Number(v) >= 20 && Number(v) <= 200))
+          throw new HttpError(400, `Guida alle taglie, ${capo} ${t}: scrivi la ${nome} in centimetri (es. 52 o 52,5).`);
+        riga[k] = v;
+      }
+      out[capo][t] = riga;
+    }
+  }
+  return out;
 }
 
 export function customerRequest(input, products) {

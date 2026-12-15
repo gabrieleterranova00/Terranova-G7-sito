@@ -50,3 +50,24 @@ test("il catalogo TERRANOVA salvato passa a SEVENFROST, senza toccare ciò che �
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("versione 3: la Polo G7 Oro apre con la foto blu notte e il testo sotto il marchio si accorcia, se non modificati", async () => {
+  const dir3 = mkdtempSync(path.join(tmpdir(), "sevenfrost-migra3-"));
+  try {
+    const { aggiornaProdotti, aggiornaTesti } = await import("../netlify/lib/migrazioni.mjs");
+    const v2 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v2.json", import.meta.url), "utf8"));
+    const polo = aggiornaProdotti(structuredClone(v2.products), seed.products, 2).find((p) => p.id === "polo-g7-oro");
+    assert.match(polo.images[0].src, /polo-blu-notte-g7-oro/);
+    assert.equal(aggiornaTesti(structuredClone(v2.settings), seed.settings, 2).heroElegante.testo, seed.settings.heroElegante.testo);
+    // ciò che il proprietario ha cambiato resta com'è
+    const mio = structuredClone(v2);
+    mio.products.find((p) => p.id === "polo-g7-oro").name = "Polo Oro del proprietario";
+    mio.settings.heroElegante.testo = "Il mio testo";
+    assert.equal(aggiornaProdotti(mio.products, seed.products, 2).find((p) => p.id === "polo-g7-oro").name, "Polo Oro del proprietario");
+    assert.equal(aggiornaTesti(mio.settings, seed.settings, 2).heroElegante.testo, "Il mio testo");
+    // già alla versione 3: niente cambia
+    assert.equal(aggiornaTesti(structuredClone(v2.settings), seed.settings, 3).heroElegante.testo, v2.settings.heroElegante.testo);
+  } finally {
+    rmSync(dir3, { recursive: true, force: true });
+  }
+});

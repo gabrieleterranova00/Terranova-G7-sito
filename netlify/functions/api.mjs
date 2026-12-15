@@ -18,7 +18,7 @@ const CONTENT_BY_EXT = { jpg: "image/jpeg", png: "image/png", webp: "image/webp"
 
 const publicSettings = (s) => ({
   heroElegante: s.heroElegante, heroSportiva: s.heroSportiva, chiSiamo: s.chiSiamo, ordini: s.ordini,
-  contatti: s.contatti, orari: s.orari, avviso: s.avviso, titolare: s.titolare || "",
+  contatti: s.contatti, orari: s.orari, avviso: s.avviso, titolare: s.titolare || "", guidaTaglie: s.guidaTaglie || null,
 });
 
 // ------------------------------------------------------------------ routes

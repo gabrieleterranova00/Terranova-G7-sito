@@ -21,7 +21,7 @@ export async function getProducts() {
     await s.setJSON("products", p);
     await s.setJSON("versione-catalogo", VERSIONE);
   } else if (((await s.getJSON("versione-catalogo")) || 1) < VERSIONE) {
-    p = aggiornaProdotti(p, seed.products);
+    p = aggiornaProdotti(p, seed.products, (await s.getJSON("versione-catalogo")) || 1);
     p.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "it"));
     if (puoSalvareAggiornamento()) {
       await s.setJSON("products", p);
@@ -44,7 +44,7 @@ export async function getSettings() {
     await s.setJSON("settings", v);
     await s.setJSON("versione-testi", VERSIONE);
   } else if (((await s.getJSON("versione-testi")) || 1) < VERSIONE) {
-    v = aggiornaTesti(v, seed.settings);
+    v = aggiornaTesti(v, seed.settings, (await s.getJSON("versione-testi")) || 1);
     if (puoSalvareAggiornamento()) {
       await s.setJSON("settings", v);
       await s.setJSON("versione-testi", VERSIONE);

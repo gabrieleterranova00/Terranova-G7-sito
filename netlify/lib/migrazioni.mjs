@@ -1,11 +1,11 @@
-// Aggiornamento del catalogo già salvato al rebranding SEVENFROST (versione 2).
+// Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale).
 // Il database tiene il catalogo scritto alla prima visita: senza questo passo il sito pubblicato
 // continuerebbe a mostrare i testi TERRANOVA anche dopo il rebranding.
 // Si sostituisce solo ciò che è ancora identico al catalogo iniziale TERRANOVA (riconosciuto dalla sua
 // impronta): un prodotto o un testo modificato dal pannello resta com'è. Si fa una volta sola.
 import crypto from "node:crypto";
 
-export const VERSIONE = 2;
+export const VERSIONE = 3;
 const impronta = (v) => crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 20);
 const PRODOTTI_V1 = {
   "tshirt-g7-argento": "85e7c8d672e031ab787d",
@@ -29,19 +29,31 @@ const TESTI_V1 = {
   "chiSiamo": "6fde66f1206be6f43a6a"
 };
 const NUOVI_V2 = ["tshirt-lupo"];
+// versione 3: la Polo G7 Oro apre con la foto blu notte (la bianca sul fondo chiaro sembrava una casella vuota)
+// e il testo sotto il marchio diventa più breve
+const PRODOTTI_V2 = { "polo-g7-oro": "a48c2798f80e145b39d6" };
+const TESTI_V2 = { "heroElegante.testo": "0f3625a067c1dc2658ae" };
 
 const leggi = (o, k) => k.split(".").reduce((x, y) => (x ? x[y] : undefined), o);
 const scrivi = (o, k, v) => { const p = k.split("."); const u = p.pop(); p.reduce((x, y) => (x[y] ||= {}), o)[u] = v; };
 
-export function aggiornaProdotti(salvati, seed) {
+// `da` è la versione già salvata: si applicano solo i passi successivi
+export function aggiornaProdotti(salvati, seed, da = 1) {
   const nuovo = new Map(seed.map((p) => [p.id, p]));
-  const fuori = salvati.map((p) => (PRODOTTI_V1[p.id] && PRODOTTI_V1[p.id] === impronta(p) && nuovo.has(p.id) ? structuredClone(nuovo.get(p.id)) : p));
-  for (const id of NUOVI_V2) if (!fuori.some((p) => p.id === id) && nuovo.has(id)) fuori.push(structuredClone(nuovo.get(id)));
+  const passo = (lista, impronte) => lista.map((p) => (impronte[p.id] && impronte[p.id] === impronta(p) && nuovo.has(p.id) ? structuredClone(nuovo.get(p.id)) : p));
+  let fuori = salvati;
+  if (da < 2) {
+    fuori = passo(fuori, PRODOTTI_V1);
+    for (const id of NUOVI_V2) if (!fuori.some((p) => p.id === id) && nuovo.has(id)) fuori.push(structuredClone(nuovo.get(id)));
+  }
+  if (da < 3) fuori = passo(fuori, PRODOTTI_V2);
   return fuori;
 }
 
-export function aggiornaTesti(salvati, seed) {
+export function aggiornaTesti(salvati, seed, da = 1) {
   const fuori = structuredClone(salvati);
-  for (const [k, h] of Object.entries(TESTI_V1)) if (impronta(leggi(fuori, k)) === h) scrivi(fuori, k, leggi(seed, k));
+  const passo = (impronte) => { for (const [k, h] of Object.entries(impronte)) if (impronta(leggi(fuori, k)) === h) scrivi(fuori, k, leggi(seed, k)); };
+  if (da < 2) passo(TESTI_V1);
+  if (da < 3) passo(TESTI_V2);
   return fuori;
 }

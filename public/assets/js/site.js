@@ -115,10 +115,27 @@
       const handle = c.instagram.replace(/^https:\/\/(www\.)?instagram\.com\//, "").replace(/[@/]/g, "");
       items.push(["Instagram", h("a", { href: `https://www.instagram.com/${handle}/`, rel: "noopener", target: "_blank", text: `@${handle}` })]);
     }
+    const tiktok = c.tiktok ? c.tiktok.replace(/^https:\/\/(www\.)?tiktok\.com\//, "").replace(/[@/]/g, "") : "";
+    if (tiktok) items.push(["TikTok", h("a", { href: `https://www.tiktok.com/@${tiktok}`, rel: "noopener", target: "_blank", text: `@${tiktok}` })]);
     if (c.indirizzo) items.push(["Indirizzo", h("a", { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.indirizzo)}`, rel: "noopener", target: "_blank", text: `${c.indirizzo} · indicazioni` })]);
     if (settings.orari) items.push(["Orari", h("span", { class: "orari", text: settings.orari })]);
     list.replaceChildren(...items.map(([label, node]) => h("li", {}, h("span", { text: label }), node)));
     list.hidden = items.length === 0;
+
+    const soc = $("#social");
+    if (soc) {
+      const ig = c.instagram ? c.instagram.replace(/^https:\/\/(www\.)?instagram\.com\//, "").replace(/[@/]/g, "") : "";
+      const voci = [ig && ["instagram", `https://www.instagram.com/${ig}/`, `Instagram: @${ig}`], tiktok && ["tiktok", `https://www.tiktok.com/@${tiktok}`, `TikTok: @${tiktok}`]].filter(Boolean);
+      soc.replaceChildren(...voci.map(([icona, href, label]) => {
+        const svg = document.createElementNS(SVGNS, "svg");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS(SVGNS, "use");
+        use.setAttribute("href", `#ic-${icona}`);
+        svg.append(use);
+        return h("li", {}, h("a", { href, rel: "noopener", target: "_blank", "aria-label": label }, svg));
+      }));
+      soc.hidden = voci.length === 0;
+    }
   }
 
   // ---------------------------------------------------------------- catalogo
@@ -161,7 +178,8 @@
       emblema(p),
       h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, emblema(p, true), punti),
       h("h3", { class: "card__nome", text: p.name }),
-      h("p", { class: "card__riga" }, h("span", { text: cols }), h("span", { class: "card__prezzo", text: price(p) })),
+      h("p", { class: "card__riga" }, h("span", { text: cols }), p.disponibile ? h("span", { class: "card__prezzo", text: price(p) })
+        : h("span", { class: "card__prezzo card__prezzo--arrivo" }, h("span", { class: "card__arrivo", text: "In arrivo" }), h("span", { class: "card__avvisa", text: "Avvisami" }))),
       h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })));
     if (p.images.length > 1) giostra.aggiungi(c, p.images);
     return c;
@@ -236,7 +254,7 @@
   function renderGallery() {
     const g = $("#galleria-griglia");
     if (!g) return;
-    const pics = products.map((p) => p.images[1] || p.images[0]).filter(Boolean).slice(0, 8);
+    const pics = products.map((p) => p.images[1] || p.images[0]).filter(Boolean).slice(0, 9); // 1 grande + 8 piccole: file sempre piene
     g.replaceChildren(...pics.map((im) => h("button", { type: "button", "data-grande": im.src, "data-alt": im.alt || "" },
       h("img", { src: im.thumb, width: 600, height: 600, loading: "lazy", decoding: "async", alt: im.alt || "" }))));
     $("#galleria").hidden = pics.length === 0;
@@ -282,8 +300,24 @@
       $("#scheda-prezzo").replaceChildren(h("span", { text: "In arrivo" }), " ",
         h("button", { type: "button", class: "scheda__vai", text: "Avvisami ↓", onclick: () => avv.scrollIntoView({ behavior: "smooth", block: "start" }) }));
     }
+    prepareGuida(p);
     prepareAvvisami(p);
     dlg.showModal();
+  }
+
+  // ---------------------------------------------------------------- guida alle taglie
+  // Le misure si scrivono nel pannello (Testi e contatti); la guida compare solo per i capi che ne hanno.
+  function prepareGuida(p) {
+    const box = $("#scheda-guida");
+    if (!box) return;
+    const g = settings.guidaTaglie || {}, tab = g[p.category] || {};
+    const righe = (p.sizes.length ? p.sizes : Object.keys(tab)).filter((t) => tab[t] && (tab[t].larghezza || tab[t].lunghezza));
+    const cm = (v) => (v ? `${String(v).replace(".", ",")} cm` : "—");
+    $("#scheda-guida-righe").replaceChildren(...righe.map((t) => h("tr", {}, h("th", { scope: "row", text: t }), h("td", { text: cm(tab[t].larghezza) }), h("td", { text: cm(tab[t].lunghezza) }))));
+    $("#scheda-guida-nota").textContent = g.nota || "";
+    $("#scheda-guida-nota").hidden = !g.nota;
+    box.open = false;
+    box.hidden = righe.length === 0;
   }
 
   // ---------------------------------------------------------------- avvisami

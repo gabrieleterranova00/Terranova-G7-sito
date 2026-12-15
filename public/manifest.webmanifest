@@ -3,8 +3,8 @@
   "short_name": "SEVENFROST",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#0A0D14",
+  "theme_color": "#0A0D14",
   "icons": [
     { "src": "/icona-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }

@@ -49,7 +49,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ------------------------------------------------------------------ barra in alto */
 .topbar { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--barra); color: var(--avorio);
-  background: rgba(5, 5, 5, .82); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px);
+  background: rgba(10, 13, 20, .84); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px);
   border-bottom: 1px solid rgba(255, 255, 255, .06); }
 .topbar__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: flex; align-items: center; text-decoration: none; height: 100%; }
@@ -140,8 +140,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__marchio::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: linear-gradient(100deg, transparent 38%, rgba(214, 236, 250, .9) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 135% 0;
-  -webkit-mask: url("../img/logo/scritta-elegante-maschera-2.svg?v=26") center / 100% 100% no-repeat;
-  mask: url("../img/logo/scritta-elegante-maschera-2.svg?v=26") center / 100% 100% no-repeat;
+  -webkit-mask: url("../img/logo/scritta-elegante-maschera-2.svg?v=27") center / 100% 100% no-repeat;
+  mask: url("../img/logo/scritta-elegante-maschera-2.svg?v=27") center / 100% 100% no-repeat;
   animation: tn-luce 1.2s cubic-bezier(.45, 0, .25, 1) .15s both; }
 .hero--elegante .kicker, .hero__testo, .hero__azioni { animation: tn-sali .9s cubic-bezier(.16, 1, .3, 1) both; }
 .hero--elegante .kicker { animation-delay: .35s; }
@@ -320,7 +320,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .galleria { padding: clamp(72px, 10vw, 120px) 0; background: var(--carta); }
 .galleria__griglia { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .galleria__griglia button { padding: 0; border: 0; background: #e7e3dc; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
-.galleria__griglia button:nth-child(1), .galleria__griglia button:nth-child(6) { grid-column: span 2; grid-row: span 2; }
+/* una foto grande e otto piccole: tre file piene su quattro colonne, nessuna casella vuota */
+.galleria__griglia button:nth-child(1) { grid-column: span 2; grid-row: span 2; }
 .galleria__griglia img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .galleria__griglia button:hover img { transform: scale(1.04); }
 .chi-siamo { padding: clamp(72px, 10vw, 120px) 0; background: var(--avorio); }
@@ -392,7 +393,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 /* ------------------------------------------------------------------ piede */
 .piede { background: var(--nero); color: rgba(244, 240, 232, .6); padding: 56px 0 40px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 13px; }
 .piede__griglia { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
-.piede__scritta { width: 242px; color: var(--avorio); }
+.piede__scritta { color: var(--avorio); }
 .piede nav ul { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; flex-wrap: wrap; }
 .piede a { color: rgba(244, 240, 232, .75); text-decoration: none; }
 .piede a:hover { color: var(--avorio); }
@@ -409,7 +410,6 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
   .scheda { grid-template-columns: 1fr; overflow-y: auto; }
   .scheda__testo { overflow: visible; }
   .galleria__griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .galleria__griglia button:nth-child(6) { grid-column: auto; grid-row: auto; }
 }
 @media (max-width: 760px) {
   :root { --barra: 60px; }
@@ -574,3 +574,35 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 .avvisami .modulo__riga { align-items: end; }
 .scheda__vai { margin-left: 10px; padding: 0 0 2px; border: 0; border-bottom: 1px solid currentColor; background: none; font: inherit; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--testo-2); cursor: pointer; }
 .scheda__vai:hover { color: var(--inchiostro); }
+
+/* ------------------------------------------------------------------ in arrivo: l'invito ad avvisare già nella griglia */
+.card__prezzo--arrivo { display: inline-flex; align-items: center; gap: 10px; }
+.card__arrivo { color: var(--testo-2); font-weight: 400; }
+.card__avvisa { position: relative; display: inline-flex; align-items: center; gap: 6px; padding-bottom: 1px; border-bottom: 1px solid currentColor;
+  font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--inchiostro); transition: color .25s ease; }
+.card__avvisa::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #8FC4E4; box-shadow: 0 0 6px rgba(143, 196, 228, .9); }
+.card:hover .card__avvisa { color: #2F6E98; }
+.collezione--sportiva .card__arrivo { color: rgba(242, 240, 235, .6); }
+.collezione--sportiva .card__avvisa { color: #f2f0eb; }
+.collezione--sportiva .card:hover .card__avvisa { color: #B4E2FA; }
+
+/* ------------------------------------------------------------------ guida alle taglie (nella scheda del capo) */
+.guida { border-top: 1px solid #e2dccf; border-bottom: 1px solid #e2dccf; padding: 2px 0; }
+.guida summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
+  font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.guida summary::-webkit-details-marker { display: none; }
+.guida summary::after { content: "+"; font-size: 18px; font-weight: 300; letter-spacing: 0; transition: transform .25s ease; }
+.guida[open] summary::after { transform: rotate(45deg); }
+.guida__tabella { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guida__tabella th, .guida__tabella td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #efeae0; }
+.guida__tabella thead th { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--testo-2); }
+.guida__tabella tbody th { font-weight: 600; }
+.guida__come, .guida__nota { margin: 10px 0 8px; font-size: 13px; color: var(--testo-2); }
+.guida__nota { color: var(--inchiostro); }
+
+/* ------------------------------------------------------------------ social in fondo alla pagina */
+.piede__social { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
+.piede__social a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(244, 240, 232, .18); border-radius: 50%; transition: border-color .25s ease, color .25s ease; }
+.piede__social a:hover { border-color: rgba(180, 226, 250, .7); color: #D3ECFA; }
+.piede__social svg { width: 18px; height: 18px; }
+.piede__scritta { width: 200px; }

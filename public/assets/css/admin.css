@@ -155,3 +155,11 @@ legend { font-size: 13px; font-weight: 500; color: var(--testo-2); padding: 0 6p
   .capo-attesa__testa { grid-template-columns: 52px 1fr auto; }
   .capo-attesa__testa img, .capo-attesa__vuota { width: 52px; height: 52px; }
 }
+
+/* guida alle taglie: tre tabelle affiancate, una per tipo di capo */
+.griglia-taglie { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.tabella-taglie { border-collapse: collapse; width: 100%; }
+.tabella-taglie caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.tabella-taglie th, .tabella-taglie td { padding: 3px 4px; text-align: left; font-size: 13px; }
+.tabella-taglie thead th { font-weight: 500; color: var(--testo-2); }
+.tabella-taglie input { width: 100%; min-width: 0; padding: 6px 8px; }

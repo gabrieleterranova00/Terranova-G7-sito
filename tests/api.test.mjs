@@ -191,6 +191,28 @@ test("contenuti e contatti", async () => {
   assert.equal(pub.data.settings.orari, "Lun–Ven 9–18");
 });
 
+test("TikTok e guida alle taglie", async () => {
+  const cur = (await call("GET", "/api/admin/contenuti", { cookie: owner })).data.settings;
+  const tt = await call("PUT", "/api/admin/contenuti", { cookie: owner, body: { ...cur, contatti: { ...cur.contatti, tiktok: "https://evil.example/@x" } } });
+  assert.equal(tt.status, 400);
+  const misura = await call("PUT", "/api/admin/contenuti", { cookie: owner, body: { ...cur, guidaTaglie: { "t-shirt": { M: { larghezza: "tanto" } } } } });
+  assert.equal(misura.status, 400);
+  const ok = await call("PUT", "/api/admin/contenuti", { cookie: owner, body: { ...cur,
+    contatti: { ...cur.contatti, tiktok: "@sevenfrost" },
+    guidaTaglie: { nota: "Vestibilità regolare", "t-shirt": { M: { larghezza: "52,5", lunghezza: "71" }, XXL: { larghezza: "<b>" } }, cappello: { M: { larghezza: "50" } } } } });
+  assert.equal(ok.status, 400, "un valore non numerico in una taglia viene rifiutato");
+  const ok2 = await call("PUT", "/api/admin/contenuti", { cookie: owner, body: { ...cur,
+    contatti: { ...cur.contatti, tiktok: "@sevenfrost" },
+    guidaTaglie: { nota: "Vestibilità regolare", "t-shirt": { M: { larghezza: "52,5", lunghezza: "71" } }, cappello: { M: { larghezza: "50" } } } } });
+  assert.equal(ok2.status, 200, JSON.stringify(ok2.data));
+  const pub = (await call("GET", "/api/catalogo")).data.settings;
+  assert.equal(pub.contatti.tiktok, "@sevenfrost");
+  assert.deepEqual(pub.guidaTaglie["t-shirt"].M, { larghezza: "52.5", lunghezza: "71" });
+  assert.deepEqual(pub.guidaTaglie["t-shirt"].S, { larghezza: "", lunghezza: "" });
+  assert.equal(pub.guidaTaglie.nota, "Vestibilità regolare");
+  assert.equal(pub.guidaTaglie.cappello, undefined, "solo i tipi di capo previsti");
+});
+
 test("foto: solo immagini vere, servite con il tipo giusto, protette se in uso", async () => {
   const fake = new TextEncoder().encode("<svg onload=alert(1)></svg>....");
   assert.equal((await call("POST", "/api/admin/media", { cookie: owner, raw: fake, type: "image/png" })).status, 415);
