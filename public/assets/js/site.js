@@ -13,6 +13,7 @@
       if (v === undefined || v === null || v === false) continue;
       if (k === "class") el.className = v;
       else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
       else el.setAttribute(k, v === true ? "" : v);
     }
     for (const c of children.flat()) if (c) el.append(c);
@@ -166,7 +167,7 @@
       h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
   }
 
-  const foto = (im, prima) => h("img", { src: im.thumb, srcset: `${im.thumb} 600w, ${im.src} 1200w`, sizes: "(max-width: 600px) 92vw, 380px",
+  const foto = (im, prima) => h("img", { sizes: "(max-width: 600px) 46vw, 380px", srcset: `${im.thumb} 600w, ${im.src} 1200w`, src: im.thumb,
     width: 600, height: 600, loading: prima ? "lazy" : "eager", decoding: "async", alt: prima ? im.alt || "" : "" });
 
   function card(p) {
