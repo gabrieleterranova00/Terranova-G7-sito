@@ -1,8 +1,8 @@
 /* SEVENFROST · pannello amministrativo */
-@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-400.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-500.woff") format("woff"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-700.woff") format("woff"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Crimson Text"; src: url("../fonts/crimson-text-semibold.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Crimson Text"; src: url("../fonts/crimson-text-semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root { --nero: #050505; --avorio: #f4f0e8; --carta: #fbf9f5; --linea: #d9d1c2; --testo: #1a1a1a; --testo-2: #5b554b; --errore: #a3312a; --ok: #2f6b4a; --oro: #cba85e; --ghiaccio: #8fb9d6; }
 * { box-sizing: border-box; }
