@@ -1,11 +1,12 @@
-// Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale).
+// Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale),
+// versione 4 (foto nuove delle polo).
 // Il database tiene il catalogo scritto alla prima visita: senza questo passo il sito pubblicato
 // continuerebbe a mostrare i testi TERRANOVA anche dopo il rebranding.
 // Si sostituisce solo ciò che è ancora identico al catalogo iniziale TERRANOVA (riconosciuto dalla sua
 // impronta): un prodotto o un testo modificato dal pannello resta com'è. Si fa una volta sola.
 import crypto from "node:crypto";
 
-export const VERSIONE = 3;
+export const VERSIONE = 4;
 const impronta = (v) => crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 20);
 const PRODOTTI_V1 = {
   "tshirt-g7-argento": "85e7c8d672e031ab787d",
@@ -33,6 +34,8 @@ const NUOVI_V2 = ["tshirt-lupo"];
 // e il testo sotto il marchio diventa più breve
 const PRODOTTI_V2 = { "polo-g7-oro": "a48c2798f80e145b39d6" };
 const TESTI_V2 = { "heroElegante.testo": "0f3625a067c1dc2658ae" };
+// versione 4: le due polo aprono con le foto nuove (blu notte con G7 argento, nera con G7 oro)
+const PRODOTTI_V3 = { "polo-g7-argento": "29e5eb90704767029e1f", "polo-g7-oro": "1e3d53952452a29a0320" };
 
 const leggi = (o, k) => k.split(".").reduce((x, y) => (x ? x[y] : undefined), o);
 const scrivi = (o, k, v) => { const p = k.split("."); const u = p.pop(); p.reduce((x, y) => (x[y] ||= {}), o)[u] = v; };
@@ -47,6 +50,7 @@ export function aggiornaProdotti(salvati, seed, da = 1) {
     for (const id of NUOVI_V2) if (!fuori.some((p) => p.id === id) && nuovo.has(id)) fuori.push(structuredClone(nuovo.get(id)));
   }
   if (da < 3) fuori = passo(fuori, PRODOTTI_V2);
+  if (da < 4) fuori = passo(fuori, PRODOTTI_V3);
   return fuori;
 }
 

@@ -51,13 +51,13 @@ test("il catalogo TERRANOVA salvato passa a SEVENFROST, senza toccare ciò che �
   }
 });
 
-test("versione 3: la Polo G7 Oro apre con la foto blu notte e il testo sotto il marchio si accorcia, se non modificati", async () => {
+test("versione 3: la Polo G7 Oro passa al catalogo nuovo e il testo sotto il marchio si accorcia, se non modificati", async () => {
   const dir3 = mkdtempSync(path.join(tmpdir(), "sevenfrost-migra3-"));
   try {
     const { aggiornaProdotti, aggiornaTesti } = await import("../netlify/lib/migrazioni.mjs");
     const v2 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v2.json", import.meta.url), "utf8"));
     const polo = aggiornaProdotti(structuredClone(v2.products), seed.products, 2).find((p) => p.id === "polo-g7-oro");
-    assert.match(polo.images[0].src, /polo-blu-notte-g7-oro/);
+    assert.deepEqual(polo, seed.products.find((p) => p.id === "polo-g7-oro"));
     assert.equal(aggiornaTesti(structuredClone(v2.settings), seed.settings, 2).heroElegante.testo, seed.settings.heroElegante.testo);
     // ciò che il proprietario ha cambiato resta com'è
     const mio = structuredClone(v2);
@@ -70,4 +70,26 @@ test("versione 3: la Polo G7 Oro apre con la foto blu notte e il testo sotto il 
   } finally {
     rmSync(dir3, { recursive: true, force: true });
   }
+});
+
+test("versione 4: le polo aprono con le foto nuove, se non modificate", async () => {
+  const { aggiornaProdotti } = await import("../netlify/lib/migrazioni.mjs");
+  const v3 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v3.json", import.meta.url), "utf8"));
+  const dopo = aggiornaProdotti(structuredClone(v3.products), seed.products, 3);
+  assert.match(dopo.find((p) => p.id === "polo-g7-argento").images[0].src, /polo-blu-notte-g7-argento-1200/);
+  assert.match(dopo.find((p) => p.id === "polo-g7-oro").images[0].src, /polo-nera-g7-oro-1200/);
+  // stesse foto, solo in un altro ordine
+  for (const id of ["polo-g7-argento", "polo-g7-oro"]) {
+    const src = (l) => l.find((p) => p.id === id).images.map((i) => i.src).sort();
+    assert.deepEqual(src(dopo), src(v3.products));
+  }
+  // gli altri capi non cambiano
+  assert.deepEqual(dopo.filter((p) => !p.id.startsWith("polo-")), v3.products.filter((p) => !p.id.startsWith("polo-")));
+  // una polo cambiata dal proprietario resta com'è
+  const mio = structuredClone(v3.products);
+  mio.find((p) => p.id === "polo-g7-oro").images.reverse();
+  const tenuta = aggiornaProdotti(structuredClone(mio), seed.products, 3).find((p) => p.id === "polo-g7-oro");
+  assert.deepEqual(tenuta, mio.find((p) => p.id === "polo-g7-oro"));
+  // già alla versione 4: niente cambia
+  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 4), v3.products);
 });

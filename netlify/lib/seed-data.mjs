@@ -291,6 +291,11 @@ export default {
    ],
    "images": [
     {
+     "src": "/assets/img/prodotti/polo-blu-notte-g7-argento-1200.webp",
+     "thumb": "/assets/img/prodotti/polo-blu-notte-g7-argento-600.webp",
+     "alt": "Polo blu notte con il G7 argento"
+    },
+    {
      "src": "/assets/img/prodotti/polo-nera-g7-argento-1200.webp",
      "thumb": "/assets/img/prodotti/polo-nera-g7-argento-600.webp",
      "alt": "Polo nera con il G7 argento"
@@ -299,11 +304,6 @@ export default {
      "src": "/assets/img/prodotti/polo-nera-g7-argento-dettaglio-1200.webp",
      "thumb": "/assets/img/prodotti/polo-nera-g7-argento-dettaglio-600.webp",
      "alt": "Dettaglio del G7 argento sulla polo"
-    },
-    {
-     "src": "/assets/img/prodotti/polo-blu-notte-g7-argento-1200.webp",
-     "thumb": "/assets/img/prodotti/polo-blu-notte-g7-argento-600.webp",
-     "alt": "Polo blu notte con il G7 argento"
     },
     {
      "src": "/assets/img/prodotti/polo-bianca-g7-argento-1200.webp",
@@ -342,14 +342,14 @@ export default {
    ],
    "images": [
     {
-     "src": "/assets/img/prodotti/polo-blu-notte-g7-oro-1200.webp",
-     "thumb": "/assets/img/prodotti/polo-blu-notte-g7-oro-600.webp",
-     "alt": "Polo blu notte con il G7 oro"
-    },
-    {
      "src": "/assets/img/prodotti/polo-nera-g7-oro-1200.webp",
      "thumb": "/assets/img/prodotti/polo-nera-g7-oro-600.webp",
      "alt": "Polo nera con il G7 oro"
+    },
+    {
+     "src": "/assets/img/prodotti/polo-sabbia-g7-oro-1200.webp",
+     "thumb": "/assets/img/prodotti/polo-sabbia-g7-oro-600.webp",
+     "alt": "Polo sabbia con il G7 oro"
     },
     {
      "src": "/assets/img/prodotti/polo-bianca-g7-oro-1200.webp",
@@ -357,14 +357,14 @@ export default {
      "alt": "Polo bianca con il G7 oro"
     },
     {
+     "src": "/assets/img/prodotti/polo-blu-notte-g7-oro-1200.webp",
+     "thumb": "/assets/img/prodotti/polo-blu-notte-g7-oro-600.webp",
+     "alt": "Polo blu notte con il G7 oro"
+    },
+    {
      "src": "/assets/img/prodotti/polo-bianca-g7-oro-dettaglio-1200.webp",
      "thumb": "/assets/img/prodotti/polo-bianca-g7-oro-dettaglio-600.webp",
      "alt": "Dettaglio del G7 oro sulla polo"
-    },
-    {
-     "src": "/assets/img/prodotti/polo-sabbia-g7-oro-1200.webp",
-     "thumb": "/assets/img/prodotti/polo-sabbia-g7-oro-600.webp",
-     "alt": "Polo sabbia con il G7 oro"
     }
    ],
    "visible": true,
