@@ -396,19 +396,9 @@
           "alt": "Maglione blu notte con il lupo ricamato bianco ghiaccio"
         },
         {
-          "src": "/assets/img/prodotti/maglione-blu-notte-lupo-dettaglio-1200.webp",
-          "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-dettaglio-600.webp",
-          "alt": "Dettaglio del lupo ricamato a punto pieno"
-        },
-        {
           "src": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-1200.webp",
           "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-600.webp",
           "alt": "Retro del maglione blu notte: FROST con il lupo al posto della O, sotto il collo"
-        },
-        {
-          "src": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-dettaglio-1200.webp",
-          "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-dettaglio-600.webp",
-          "alt": "Dettaglio della scritta FROST ricamata sul retro"
         },
         {
           "src": "/assets/img/prodotti/maglione-nero-lupo-1200.webp",
@@ -439,6 +429,16 @@
           "src": "/assets/img/prodotti/maglione-sabbia-lupo-retro-1200.webp",
           "thumb": "/assets/img/prodotti/maglione-sabbia-lupo-retro-600.webp",
           "alt": "Retro del maglione sabbia: FROST con il lupo al posto della O, in tabacco"
+        },
+        {
+          "src": "/assets/img/prodotti/maglione-blu-notte-lupo-dettaglio-1200.webp",
+          "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-dettaglio-600.webp",
+          "alt": "Dettaglio del lupo ricamato a punto pieno"
+        },
+        {
+          "src": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-dettaglio-1200.webp",
+          "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-retro-dettaglio-600.webp",
+          "alt": "Dettaglio della scritta FROST ricamata sul retro"
         }
       ],
       "visible": true,
