@@ -379,9 +379,9 @@ export default {
    "description": "Girocollo in maglia con costine a collo, polsi e fondo. Il lupo piccolo ricamato a punto pieno sul petto; dietro, sotto il collo, la scritta FROST con il lupo al posto della O. Il colore del filo cambia con il maglione.",
    "price": null,
    "colors": [
-    "Blu notte · lupo azzurro ghiaccio",
+    "Blu notte · lupo bianco ghiaccio",
     "Nero · lupo grigio argento",
-    "Bianco · lupo blu notte",
+    "Crema · lupo blu notte",
     "Sabbia · lupo tabacco"
    ],
    "sizes": [
@@ -395,7 +395,7 @@ export default {
     {
      "src": "/assets/img/prodotti/maglione-blu-notte-lupo-1200.webp",
      "thumb": "/assets/img/prodotti/maglione-blu-notte-lupo-600.webp",
-     "alt": "Maglione blu notte con il lupo ricamato azzurro ghiaccio"
+     "alt": "Maglione blu notte con il lupo ricamato bianco ghiaccio"
     },
     {
      "src": "/assets/img/prodotti/maglione-blu-notte-lupo-dettaglio-1200.webp",
@@ -420,7 +420,7 @@ export default {
     {
      "src": "/assets/img/prodotti/maglione-bianco-lupo-1200.webp",
      "thumb": "/assets/img/prodotti/maglione-bianco-lupo-600.webp",
-     "alt": "Maglione bianco con il lupo ricamato blu notte"
+     "alt": "Maglione crema con il lupo ricamato blu notte"
     },
     {
      "src": "/assets/img/prodotti/maglione-sabbia-lupo-1200.webp",

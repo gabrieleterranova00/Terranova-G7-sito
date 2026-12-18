@@ -83,13 +83,31 @@ test("versione 4: le polo aprono con le foto nuove, se non modificate", async ()
     const src = (l) => l.find((p) => p.id === id).images.map((i) => i.src).sort();
     assert.deepEqual(src(dopo), src(v3.products));
   }
-  // gli altri capi non cambiano
-  assert.deepEqual(dopo.filter((p) => !p.id.startsWith("polo-")), v3.products.filter((p) => !p.id.startsWith("polo-")));
+  // gli altri capi non cambiano (il Maglione Lupo cambia alla versione 5)
+  const altri = (l) => l.filter((p) => !p.id.startsWith("polo-") && p.id !== "maglione-lupo");
+  assert.deepEqual(altri(dopo), altri(v3.products));
   // una polo cambiata dal proprietario resta com'è
   const mio = structuredClone(v3.products);
   mio.find((p) => p.id === "polo-g7-oro").images.reverse();
   const tenuta = aggiornaProdotti(structuredClone(mio), seed.products, 3).find((p) => p.id === "polo-g7-oro");
   assert.deepEqual(tenuta, mio.find((p) => p.id === "polo-g7-oro"));
-  // già alla versione 4: niente cambia
-  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 4), v3.products);
+  // già all'ultima versione: niente cambia
+  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 5), v3.products);
+});
+
+test("versione 5: i colori del Maglione Lupo seguono le foto nuove, se non modificati", async () => {
+  const { aggiornaProdotti } = await import("../netlify/lib/migrazioni.mjs");
+  const v4 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v3.json", import.meta.url), "utf8")).products;
+  const dopo = aggiornaProdotti(structuredClone(v4), seed.products, 4);
+  const mag = dopo.find((p) => p.id === "maglione-lupo");
+  assert.deepEqual(mag, seed.products.find((p) => p.id === "maglione-lupo"));
+  assert.ok(mag.colors.includes("Blu notte · lupo bianco ghiaccio") && mag.colors.includes("Crema · lupo blu notte"));
+  // gli altri capi non cambiano
+  assert.deepEqual(dopo.filter((p) => p.id !== "maglione-lupo"), v4.filter((p) => p.id !== "maglione-lupo"));
+  // un maglione cambiato dal proprietario resta com'è
+  const mio = structuredClone(v4);
+  mio.find((p) => p.id === "maglione-lupo").colors.push("Grigio · lupo nero");
+  assert.deepEqual(aggiornaProdotti(structuredClone(mio), seed.products, 4).find((p) => p.id === "maglione-lupo"), mio.find((p) => p.id === "maglione-lupo"));
+  // già alla versione 5: niente cambia
+  assert.deepEqual(aggiornaProdotti(structuredClone(v4), seed.products, 5), v4);
 });
