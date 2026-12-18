@@ -1,5 +1,5 @@
 // Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale),
-// versione 4 (foto nuove delle polo), versione 5 (colori del Maglione Lupo come nelle foto nuove).
+// versione 4 (foto nuove delle polo), versione 5 (Maglione Lupo: colori come nelle foto nuove e retro di ogni colore).
 // Il database tiene il catalogo scritto alla prima visita: senza questo passo il sito pubblicato
 // continuerebbe a mostrare i testi TERRANOVA anche dopo il rebranding.
 // Si sostituisce solo ciò che è ancora identico al catalogo iniziale TERRANOVA (riconosciuto dalla sua
@@ -36,7 +36,7 @@ const PRODOTTI_V2 = { "polo-g7-oro": "a48c2798f80e145b39d6" };
 const TESTI_V2 = { "heroElegante.testo": "0f3625a067c1dc2658ae" };
 // versione 4: le due polo aprono con le foto nuove (blu notte con G7 argento, nera con G7 oro)
 const PRODOTTI_V3 = { "polo-g7-argento": "29e5eb90704767029e1f", "polo-g7-oro": "1e3d53952452a29a0320" };
-// versione 5: nelle foto vere il lupo sul blu notte è bianco ghiaccio e il maglione chiaro è crema
+// versione 5: nelle foto vere il lupo sul blu notte è bianco ghiaccio, il maglione chiaro è crema, e ogni colore ha il suo retro
 const PRODOTTI_V4 = { "maglione-lupo": "85c1798054d41125e2c1" };
 
 const leggi = (o, k) => k.split(".").reduce((x, y) => (x ? x[y] : undefined), o);

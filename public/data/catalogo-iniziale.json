@@ -416,14 +416,29 @@
           "alt": "Maglione nero con il lupo ricamato grigio argento"
         },
         {
+          "src": "/assets/img/prodotti/maglione-nero-lupo-retro-1200.webp",
+          "thumb": "/assets/img/prodotti/maglione-nero-lupo-retro-600.webp",
+          "alt": "Retro del maglione nero: FROST con il lupo al posto della O, in grigio argento"
+        },
+        {
           "src": "/assets/img/prodotti/maglione-bianco-lupo-1200.webp",
           "thumb": "/assets/img/prodotti/maglione-bianco-lupo-600.webp",
           "alt": "Maglione crema con il lupo ricamato blu notte"
         },
         {
+          "src": "/assets/img/prodotti/maglione-bianco-lupo-retro-1200.webp",
+          "thumb": "/assets/img/prodotti/maglione-bianco-lupo-retro-600.webp",
+          "alt": "Retro del maglione crema: FROST con il lupo al posto della O, in blu notte"
+        },
+        {
           "src": "/assets/img/prodotti/maglione-sabbia-lupo-1200.webp",
           "thumb": "/assets/img/prodotti/maglione-sabbia-lupo-600.webp",
           "alt": "Maglione sabbia con il lupo ricamato marrone tabacco"
+        },
+        {
+          "src": "/assets/img/prodotti/maglione-sabbia-lupo-retro-1200.webp",
+          "thumb": "/assets/img/prodotti/maglione-sabbia-lupo-retro-600.webp",
+          "alt": "Retro del maglione sabbia: FROST con il lupo al posto della O, in tabacco"
         }
       ],
       "visible": true,
