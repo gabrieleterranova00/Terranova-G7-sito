@@ -2,6 +2,8 @@
 
 Il pannello si apre all'indirizzo **`https://<tuo-sito>/admin/`**. Funziona anche dallo smartphone.
 
+Prima di vendere, leggi anche **`DA-FARE-PARTITA-IVA.md`**: cosa fare prima e dopo l'apertura della partita IVA, e cosa cambiare sul sito.
+
 ## Primo accesso
 1. Su Netlify deve essere impostato il **codice di attivazione** (`ADMIN_SETUP_TOKEN`). Lo sceglie e lo custodisce il proprietario.
 2. Apri `https://<tuo-sito>/admin/attivazione.html`.

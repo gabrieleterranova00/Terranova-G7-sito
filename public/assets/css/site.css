@@ -352,13 +352,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .modulo__riga--3 { grid-template-columns: 2fr 1fr 1fr; }
 .campo { display: grid; gap: 6px; }
 .campo label, .campo legend { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--testo-2); }
-.campo input, .campo select, .campo textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #cfc7b8; border-radius: 0; background: #fff; font-size: 16px; }
+.campo input, .campo select, .campo textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #948b7c; border-radius: 0; background: #fff; font-size: 16px; }
 .campo textarea { min-height: 120px; resize: vertical; }
 .campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--inchiostro); box-shadow: 0 0 0 3px rgba(143, 185, 214, .45); }
 .campo [aria-invalid="true"] { border-color: var(--errore); }
 .tipo { border: 0; margin: 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; }
 .tipo legend { margin-bottom: 8px; }
-.tipo label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #cfc7b8; cursor: pointer; font-size: 14px; letter-spacing: .02em; text-transform: none; color: var(--inchiostro); }
+.tipo label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #948b7c; cursor: pointer; font-size: 14px; letter-spacing: .02em; text-transform: none; color: var(--inchiostro); }
 .tipo input { accent-color: var(--inchiostro); width: 18px; height: 18px; }
 .tipo label:has(input:checked) { border-color: var(--inchiostro); background: #fff; }
 .consenso { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--testo-2); }
@@ -567,7 +567,7 @@ dialog::backdrop { background: rgba(5, 5, 5, .72); backdrop-filter: blur(3px); }
 .scelte { display: flex; flex-wrap: wrap; gap: 8px; }
 .scelta { position: relative; cursor: pointer; }
 .scelta input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.scelta span { display: grid; place-items: center; min-width: 48px; height: 44px; padding: 0 12px; border: 1px solid #cfc7b8; background: #fff; font-size: 14px; font-weight: 500; transition: background .2s, color .2s, border-color .2s; }
+.scelta span { display: grid; place-items: center; min-width: 48px; height: 44px; padding: 0 12px; border: 1px solid #948b7c; background: #fff; font-size: 14px; font-weight: 500; transition: background .2s, color .2s, border-color .2s; }
 .scelta:hover span { border-color: var(--inchiostro); }
 .scelta input:checked + span { background: var(--nero); border-color: var(--nero); color: var(--avorio); }
 .scelta input:focus-visible + span { box-shadow: 0 0 0 3px rgba(143, 185, 214, .55); }
