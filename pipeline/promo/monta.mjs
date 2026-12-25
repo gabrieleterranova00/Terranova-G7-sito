@@ -12,8 +12,8 @@ await fs.rm(dir, { recursive: true, force: true });
 await fs.mkdir(A, { recursive: true });
 const copia = (da, a = path.basename(da)) => fs.copyFile(da, path.join(A, a));
 for (const s of ["ghiaccio", "lupo"]) {
-  // un leggero filtro toglie la grana del render; keyframe fitti per la ricerca fotogramma per fotogramma
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-i", path.join(W, s, "%04d.png"), "-vf", "hqdn3d=3:2:4:3,scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-g", "1", path.join(A, `${s}.mp4`)]);
+  // fotogrammi già puliti da pulisci3d.py; keyframe fitti per la ricerca fotogramma per fotogramma
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-i", path.join(W, s, "%04d.png"), "-vf", "scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-g", "1", path.join(A, `${s}.mp4`)]);
 }
 for (const s of ["oro", "polo", "maglione", "lupotee"]) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(ROOT, "pipeline/promo/materiale", `${s}.mp4`), "-vf", "scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,format=yuv420p", "-c:v", "libx264", "-crf", "17", "-g", "1", path.join(A, `v-${s}.mp4`)]);
 for (const f of await fs.readdir(path.join(W, "capi"))) await copia(path.join(W, "capi", f));
