@@ -1,13 +1,12 @@
 // Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale),
-// versione 4 (foto nuove delle polo), versione 5 (Maglione Lupo: colori come nelle foto nuove e retro di ogni colore),
-// versione 6 (nuova T-shirt G7 Oro Linea).
+// versione 4 (foto nuove delle polo), versione 5 (Maglione Lupo: colori come nelle foto nuove e retro di ogni colore).
 // Il database tiene il catalogo scritto alla prima visita: senza questo passo il sito pubblicato
 // continuerebbe a mostrare i testi TERRANOVA anche dopo il rebranding.
 // Si sostituisce solo ciò che è ancora identico al catalogo iniziale TERRANOVA (riconosciuto dalla sua
 // impronta): un prodotto o un testo modificato dal pannello resta com'è. Si fa una volta sola.
 import crypto from "node:crypto";
 
-export const VERSIONE = 6;
+export const VERSIONE = 5;
 const impronta = (v) => crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 20);
 const PRODOTTI_V1 = {
   "tshirt-g7-argento": "85e7c8d672e031ab787d",
@@ -39,8 +38,6 @@ const TESTI_V2 = { "heroElegante.testo": "0f3625a067c1dc2658ae" };
 const PRODOTTI_V3 = { "polo-g7-argento": "29e5eb90704767029e1f", "polo-g7-oro": "1e3d53952452a29a0320" };
 // versione 5: nelle foto vere il lupo sul blu notte è bianco ghiaccio, il maglione chiaro è crema, e ogni colore ha il suo retro
 const PRODOTTI_V4 = { "maglione-lupo": "85c1798054d41125e2c1" };
-// versione 6: si aggiunge la maglia nera con il G7 oro grande e la doppia linea
-const NUOVI_V6 = ["tshirt-g7-oro-linea"];
 
 const leggi = (o, k) => k.split(".").reduce((x, y) => (x ? x[y] : undefined), o);
 const scrivi = (o, k, v) => { const p = k.split("."); const u = p.pop(); p.reduce((x, y) => (x[y] ||= {}), o)[u] = v; };
@@ -49,16 +46,14 @@ const scrivi = (o, k, v) => { const p = k.split("."); const u = p.pop(); p.reduc
 export function aggiornaProdotti(salvati, seed, da = 1) {
   const nuovo = new Map(seed.map((p) => [p.id, p]));
   const passo = (lista, impronte) => lista.map((p) => (impronte[p.id] && impronte[p.id] === impronta(p) && nuovo.has(p.id) ? structuredClone(nuovo.get(p.id)) : p));
-  const aggiungi = (ids) => { for (const id of ids) if (!fuori.some((p) => p.id === id) && nuovo.has(id)) fuori.push(structuredClone(nuovo.get(id))); };
   let fuori = salvati;
   if (da < 2) {
     fuori = passo(fuori, PRODOTTI_V1);
-    aggiungi(NUOVI_V2);
+    for (const id of NUOVI_V2) if (!fuori.some((p) => p.id === id) && nuovo.has(id)) fuori.push(structuredClone(nuovo.get(id)));
   }
   if (da < 3) fuori = passo(fuori, PRODOTTI_V2);
   if (da < 4) fuori = passo(fuori, PRODOTTI_V3);
   if (da < 5) fuori = passo(fuori, PRODOTTI_V4);
-  if (da < 6) aggiungi(NUOVI_V6);
   return fuori;
 }
 

@@ -25,14 +25,14 @@ test("il catalogo TERRANOVA salvato passa a SEVENFROST, senza toccare ciò che �
 
     // in anteprima si vede il catalogo nuovo, ma il database del sito ufficiale non cambia
     impostaContesto("deploy-preview");
-    assert.equal((await getProducts()).length, 16);
+    assert.equal((await getProducts()).length, 15);
     assert.equal((await getSettings()).chiSiamo, seed.settings.chiSiamo);
     assert.equal((await s.getJSON("products")).length, 14);
     assert.equal((await s.getJSON("settings")).chiSiamo, vecchio.settings.chiSiamo);
     impostaContesto("production");
 
     const p = await getProducts();
-    assert.equal(p.length, 16);
+    assert.equal(p.length, 15);
     assert.equal(p[0].id, "tshirt-lupo");
     assert.equal(p.find((x) => x.id === "polo-g7-oro").description, "Scritta dal proprietario");
     assert.deepEqual(p.find((x) => x.id === "sport-la-fascia"), seed.products.find((x) => x.id === "sport-la-fascia"));
@@ -45,7 +45,7 @@ test("il catalogo TERRANOVA salvato passa a SEVENFROST, senza toccare ciò che �
 
     // una sola volta: un prodotto tolto dopo l'aggiornamento non torna
     await s.setJSON("products", p.filter((x) => x.id !== "tshirt-lupo"));
-    assert.equal((await getProducts()).length, 15);
+    assert.equal((await getProducts()).length, 14);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -84,7 +84,7 @@ test("versione 4: le polo aprono con le foto nuove, se non modificate", async ()
     assert.deepEqual(src(dopo), src(v3.products));
   }
   // gli altri capi non cambiano (il Maglione Lupo cambia alla versione 5)
-  const altri = (l) => l.filter((p) => !p.id.startsWith("polo-") && p.id !== "maglione-lupo" && p.id !== "tshirt-g7-oro-linea");
+  const altri = (l) => l.filter((p) => !p.id.startsWith("polo-") && p.id !== "maglione-lupo");
   assert.deepEqual(altri(dopo), altri(v3.products));
   // una polo cambiata dal proprietario resta com'è
   const mio = structuredClone(v3.products);
@@ -92,7 +92,7 @@ test("versione 4: le polo aprono con le foto nuove, se non modificate", async ()
   const tenuta = aggiornaProdotti(structuredClone(mio), seed.products, 3).find((p) => p.id === "polo-g7-oro");
   assert.deepEqual(tenuta, mio.find((p) => p.id === "polo-g7-oro"));
   // già all'ultima versione: niente cambia
-  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 6), v3.products);
+  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 5), v3.products);
 });
 
 test("versione 5: i colori del Maglione Lupo seguono le foto nuove, se non modificati", async () => {
@@ -103,24 +103,11 @@ test("versione 5: i colori del Maglione Lupo seguono le foto nuove, se non modif
   assert.deepEqual(mag, seed.products.find((p) => p.id === "maglione-lupo"));
   assert.ok(mag.colors.includes("Blu notte · lupo bianco ghiaccio") && mag.colors.includes("Crema · lupo blu notte"));
   // gli altri capi non cambiano
-  assert.deepEqual(dopo.filter((p) => p.id !== "maglione-lupo" && p.id !== "tshirt-g7-oro-linea"), v4.filter((p) => p.id !== "maglione-lupo"));
+  assert.deepEqual(dopo.filter((p) => p.id !== "maglione-lupo"), v4.filter((p) => p.id !== "maglione-lupo"));
   // un maglione cambiato dal proprietario resta com'è
   const mio = structuredClone(v4);
   mio.find((p) => p.id === "maglione-lupo").colors.push("Grigio · lupo nero");
   assert.deepEqual(aggiornaProdotti(structuredClone(mio), seed.products, 4).find((p) => p.id === "maglione-lupo"), mio.find((p) => p.id === "maglione-lupo"));
-  // già all'ultima versione: niente cambia
-  assert.deepEqual(aggiornaProdotti(structuredClone(v4), seed.products, 6), v4);
-});
-
-test("versione 6: arriva la T-shirt G7 Oro Linea, una volta sola e senza toccare gli altri capi", async () => {
-  const { aggiornaProdotti } = await import("../netlify/lib/migrazioni.mjs");
-  const id = "tshirt-g7-oro-linea";
-  const v5 = structuredClone(seed.products.filter((p) => p.id !== id));
-  v5[0].price = 49; // modifica del proprietario
-  const dopo = aggiornaProdotti(structuredClone(v5), seed.products, 5);
-  assert.deepEqual(dopo.filter((p) => p.id !== id), v5);
-  assert.deepEqual(dopo.find((p) => p.id === id), seed.products.find((p) => p.id === id));
-  // se il proprietario l'ha già creata, resta la sua
-  const mia = [...v5, { id, name: "La mia" }];
-  assert.deepEqual(aggiornaProdotti(structuredClone(mia), seed.products, 5), mia);
+  // già alla versione 5: niente cambia
+  assert.deepEqual(aggiornaProdotti(structuredClone(v4), seed.products, 5), v4);
 });

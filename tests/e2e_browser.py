@@ -47,7 +47,7 @@ async def main():
         await page.wait_for_function("document.querySelectorAll('#griglia-elegante .card').length >= 8")
         n_el = await page.locator("#griglia-elegante .card").count()
         n_sp = await page.locator("#griglia-sportiva .card").count()
-        ok("catalogo dal database: 10 capi eleganti e 6 sportivi", n_el == 10 and n_sp == 6, f"{n_el} {n_sp}")
+        ok("catalogo dal database: 8 capi eleganti e 6 sportivi", n_el == 8 and n_sp == 6, f"{n_el} {n_sp}")
         await page.click('.filtri button[data-filtro="polo"]')
         ok("filtro polo", await page.locator("#griglia-elegante .card").count() == 2)
         await page.click('.filtri button[data-filtro="tutti"]')
