@@ -1,5 +1,5 @@
 # Voce italiana (Kokoro, licenza Apache 2.0): gira in locale, senza account né crediti.
-# Uso: python voce.py <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> <uscita> [voce] [linea|storia]
+# Uso: python voce.py <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> <uscita> [voce] [linea|storia|immersivo]
 import sys, os, json, re
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
@@ -47,7 +47,27 @@ STORIA = {
     "11-storia": ("È la mia storia.", 0.92),
     "12-fine": ("{SF}.", 0.9),
 }
-frasi = {"linea": LINEA, "storia": STORIA}.get(sys.argv[4] if len(sys.argv) > 4 else "", PROMO)
+IMMERSIVO = {
+    "01-scuola": ("Ho diciotto anni, e vado ancora a scuola.", 1.05),
+    "02-nome": ("Non vi dico il mio nome.", 1.0),
+    "03-perche": ("Vi dico perché ho creato questo {BR}.", 1.05),
+    "04-volevo": ("Volevo qualcosa che mi rappresentasse davvero.", 1.05),
+    "05-caso": ("Non un logo a caso, su una maglia.", 1.05),
+    "06-g": ("La G è l'iniziale del mio nome.", 1.05),
+    "07-sette": ("Il sette, il mio numero preferito.", 1.05),
+    "08-insieme": ("Insieme, sono il segno che mi rappresenta di più.", 1.05),
+    "09-linee": ("Per questo è in tutte e due le linee: elegante, e sportiva.", 1.05),
+    "10-lupo": ("Il lupo, invece, è solo della linea elegante.", 1.05),
+    "11-animale": ("Tante linee eleganti hanno il loro animale. Io ho scelto lui.", 1.05),
+    "12-viva": ("Le dà un'identità viva, e la distingue da quella sportiva.", 1.05),
+    "13-frost": ("Lì il lupo non c'è. C'è la scritta {FR}.", 1.05),
+    "14-ghiaccio": ("È lo stesso ghiaccio, che continua da una linea all'altra.", 1.05),
+    "15-io": ("Il G sette sono io.", 1.0),
+    "16-eleganza": ("Il lupo è l'eleganza.", 1.0),
+    "17-unisce": ("{FR} è il ghiaccio, che le unisce.", 1.0),
+    "18-fine": ("Questo è {SF}.", 0.95),
+}
+frasi = {"linea": LINEA, "storia": STORIA, "immersivo": IMMERSIVO}.get(sys.argv[4] if len(sys.argv) > 4 else "", PROMO)
 SUONI = {"SF": SF, "TS": TS, "UTS": "ˈuna tiʃˈɛrt", "FR": "frˈɔst", "BR": "brˈɛnd"}
 dur = {}
 for n, (t, v) in frasi.items():
