@@ -4,7 +4,6 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { QUEUE, DATA, config, manifest, manifestFile, readJSON, writeJSON, sha } from "./lib.mjs";
 import { generaBatch } from "./scripts/generate.mjs";
-import { render } from "./render/render.mjs";
 import { importa } from "./research/index.mjs";
 import { punteggi, varianti } from "./analytics_loop/analyze.mjs";
 
@@ -34,6 +33,8 @@ ${righe.join("\n")}`);
 const comandi = {
   async batch(args) {
     const cfg = await config();
+    const motore = args.includes("--semplice") ? "render" : "hyperframes";
+    const { render } = await import(`./render/${motore}.mjs`);
     const vecchio = await manifest();
     if (vecchio.video.some((v) => ["approved", "scheduled"].includes(v.stato))) {
       if (!args.includes("--force")) throw new Error("La coda ha video approvati o programmati. Pubblicali, oppure usa --force: la coda viene archiviata.");

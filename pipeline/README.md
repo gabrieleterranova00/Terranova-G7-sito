@@ -9,4 +9,5 @@ Niente viene pubblicato o inviato da solo. Comandi, dalla cartella del repo:
 5. Copia i numeri in `data/metrics.csv` (colonne in `metrics.example.csv`), poi `analyze`. Il `batch` successivo usa le varianti dei migliori.
 
 Manca: collegamento Instagram e YouTube, voce (TTS), musica. `data/trends.example.csv` è solo un modello: i trend non sono ancora usati nella scelta.
-Il render richiede Node, Playwright con Chromium e FFmpeg.
+Render: prima `npm install` dentro `pipeline/`, poi serve FFmpeg. Il motore è HyperFrames con GSAP; `batch --semplice` usa il vecchio render (Playwright).
+Installati ma non ancora usati: Remotion, Motion Canvas, Blender (`apt-get install blender`, da rifare in ogni nuova sessione).

@@ -1,3 +1,5 @@
 queue/week_current/videos/
 queue/week_current/outbox/
 .env
+node_modules/
+queue/week_current/compositions/
