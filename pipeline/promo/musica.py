@@ -1,7 +1,8 @@
+# Uso: python musica.py <uscita.wav> <cartella con le voci>
 # Base musicale originale (120 bpm) ed effetti, sintetizzati qui: nessun brano di terzi.
 import sys, wave
 import numpy as np
-SR, DUR, BEAT = 44100, 34.0, 0.5
+SR, DUR, BEAT = 44100, 38.5, 0.5
 rng = np.random.default_rng(7)
 mix = np.zeros((int(SR * DUR), 2))
 def t(d): return np.arange(int(SR * d)) / SR
@@ -39,29 +40,45 @@ def impatto():
 
 accordi = [[57, 60, 64, 71], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 69]]
 bassi = [33, 29, 36, 31]
-for i in range(17):
+for i in range(19):
     a = i % 4
-    add(pad(accordi[a], 2.4), i * 2.0, 0.11 if i * 2 < 8 else 0.08)
+    add(pad(accordi[a], 2.4), i * 2.0, 0.11 if i * 2 < 14 else 0.08)
 for k in range(int(DUR / BEAT)):
     s = k * BEAT; a = int(s // 2) % 4
-    if 8.5 <= s < 29.5 and not 8.5 <= s < 10:
+    if 14 <= s < 33.5:
         add(kick(), s, 0.55)
         add(hat(), s + BEAT / 2, 0.09, 0.3); add(hat(), s + BEAT * 0.75, 0.05, -0.3)
         if k % 2: add(clap(), s, 0.16)
         add(bass(bassi[a] + 12), s + BEAT / 2, 0.16, 0)
-    elif 2.0 <= s < 10 and k % 2 == 0:
+    elif 2.0 <= s < 14 and k % 2 == 0:
         add(kick(), s, 0.28)
 arp = [76, 72, 79, 71]
-for j, s in enumerate(np.arange(0.5, 33.0, 1.0)):
-    add(campana(arp[j % 4] + (0 if s < 29 else 5)), s, 0.035, 0.5 if j % 2 else -0.5)
-for s in (4.0, 7.5, 10.0, 13.0, 16.5, 20.0, 25.0, 29.5):
+for j, s in enumerate(np.arange(0.5, 37.5, 1.0)):
+    add(campana(arp[j % 4] + (0 if s < 33 else 5)), s, 0.035, 0.5 if j % 2 else -0.5)
+for s in (4.0, 14.0, 17.0, 20.5, 24.0, 29.0, 33.5):
     add(whoosh(), s - 0.8, 0.30); add(impatto(), s, 0.42)
-for s in (8.5, 11.5, 15.0, 18.5, 21.5, 23.0, 24.0):
-    add(whoosh(0.3), s - 0.3, 0.18)
-for s in (25.9, 27.0, 28.3, 32.3):
-    add(campana(88), s, 0.12)
+for s in (7.5, 12.5, 15.5, 19.0, 22.5, 25.5, 27.0, 28.0):
+    add(whoosh(0.3), s - 0.3, 0.16)
+for s in (9.0, 9.9, 11.6, 29.9, 31.0, 32.3, 36.2):  # segni della schermata iniziale, tocchi sul telefono, pulsante
+    add(campana(88), s, 0.09)
 mix[: SR // 3] *= np.linspace(0, 1, SR // 3)[:, None]
 mix[-SR:] *= np.linspace(1, 0, SR)[:, None]
-mix = np.tanh(mix * 1.2); mix *= 0.89 / np.abs(mix).max()
+mix = np.tanh(mix * 1.2); mix *= 0.80 / np.abs(mix).max()
+# la voce sta davanti: la musica si abbassa mentre parla
+VOCI = {"1-freddo": 0.5, "2-lupo": 5.1, "3-marchio": 10.6, "4-g7": 13.7, "5-polo": 17.1, "6-maglione": 20.7, "7-tshirt": 24.1, "8-sport": 27.1, "9-telefono": 29.5, "10-fine": 34.5}
+parla, giu = np.zeros_like(mix), np.zeros(len(mix))
+for n, at in VOCI.items():
+    with wave.open(f"{sys.argv[2]}/{n}.wav") as w:
+        v = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768; r = w.getframerate()
+    v = np.interp(np.arange(int(len(v) * SR / r)) * r / SR, np.arange(len(v)), v)
+    v = v * (0.125 / np.sqrt(np.mean(v ** 2))); v = np.tanh(v * 1.1)
+    i = int(at * SR)
+    eco = np.zeros(len(v) + SR); eco[:len(v)] = v
+    for d, g in ((0.031, 0.10), (0.047, 0.08), (0.083, 0.06), (0.127, 0.04)):  # un filo di ambiente
+        j = int(d * SR); eco[j:j + len(v)] += v * g
+    parla[i:i + len(eco)] += eco[: len(parla) - i, None]; giu[max(0, i - 4000): i + len(v)] = 1
+liscio = np.ones(int(SR * 0.12)) / int(SR * 0.12)
+giu = np.fft.irfft(np.fft.rfft(giu, 2 * len(giu)) * np.fft.rfft(liscio, 2 * len(giu)))[: len(giu)]
+mix = mix * (1 - 0.68 * giu)[:, None] + parla * 1.25; mix *= 0.89 / np.abs(mix).max()
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())
