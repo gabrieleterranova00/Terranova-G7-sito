@@ -2,7 +2,7 @@
 # Base musicale originale (120 bpm) ed effetti, sintetizzati qui: nessun brano di terzi.
 import sys, wave
 import numpy as np
-SR, DUR, BEAT = 44100, 38.5, 0.5
+SR, DUR, BEAT = 44100, 29.0, 0.5
 rng = np.random.default_rng(7)
 mix = np.zeros((int(SR * DUR), 2))
 def t(d): return np.arange(int(SR * d)) / SR
@@ -40,32 +40,32 @@ def impatto():
 
 accordi = [[57, 60, 64, 71], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 69]]
 bassi = [33, 29, 36, 31]
-for i in range(19):
+for i in range(14):
     a = i % 4
-    add(pad(accordi[a], 2.4), i * 2.0, 0.11 if i * 2 < 14 else 0.08)
+    add(pad(accordi[a], 2.4), i * 2.0, 0.11 if i * 2 < 4 else 0.08)
 for k in range(int(DUR / BEAT)):
     s = k * BEAT; a = int(s // 2) % 4
-    if 14 <= s < 33.5:
+    if 4.5 <= s < 24:
         add(kick(), s, 0.55)
         add(hat(), s + BEAT / 2, 0.09, 0.3); add(hat(), s + BEAT * 0.75, 0.05, -0.3)
         if k % 2: add(clap(), s, 0.16)
         add(bass(bassi[a] + 12), s + BEAT / 2, 0.16, 0)
-    elif 2.0 <= s < 14 and k % 2 == 0:
+    elif 1.0 <= s < 4.5 and k % 2 == 0:
         add(kick(), s, 0.28)
 arp = [76, 72, 79, 71]
-for j, s in enumerate(np.arange(0.5, 37.5, 1.0)):
-    add(campana(arp[j % 4] + (0 if s < 33 else 5)), s, 0.035, 0.5 if j % 2 else -0.5)
-for s in (4.0, 14.0, 17.0, 20.5, 24.0, 29.0, 33.5):
+for j, s in enumerate(np.arange(0.5, 28.0, 1.0)):
+    add(campana(arp[j % 4] + (0 if s < 24 else 5)), s, 0.035, 0.5 if j % 2 else -0.5)
+for s in (2.5, 4.5, 8.5, 11.0, 19.5, 24.0):
     add(whoosh(), s - 0.8, 0.30); add(impatto(), s, 0.42)
-for s in (7.5, 12.5, 15.5, 19.0, 22.5, 25.5, 27.0, 28.0):
+for s in (6.5, 9.25, 9.75, 10.5, 12.5, 14.5, 16.5, 18.0):
     add(whoosh(0.3), s - 0.3, 0.16)
-for s in (9.0, 9.9, 11.6, 29.9, 31.0, 32.3, 36.2):  # segni della schermata iniziale, tocchi sul telefono, pulsante
+for s in (20.4, 21.5, 22.8, 26.7):  # tocchi sul telefono, scritta finale
     add(campana(88), s, 0.09)
 mix[: SR // 3] *= np.linspace(0, 1, SR // 3)[:, None]
 mix[-SR:] *= np.linspace(1, 0, SR)[:, None]
 mix = np.tanh(mix * 1.2); mix *= 0.80 / np.abs(mix).max()
 # la voce sta davanti: la musica si abbassa mentre parla
-VOCI = {"1-freddo": 0.5, "2-lupo": 5.1, "3-marchio": 10.6, "4-g7": 13.7, "5-polo": 17.1, "6-maglione": 20.7, "7-tshirt": 24.1, "8-sport": 27.1, "9-telefono": 29.5, "10-fine": 34.5}
+VOCI = {"1-freddo": 0.4, "2-lupo": 3.0, "4-g7": 4.75, "3-marchio": 6.95, "5-polo": 8.65, "6-maglione": 12.65, "7-tshirt": 14.65, "8-sport": 16.8, "9-telefono": 20.0, "10-fine": 25.0}
 parla, giu = np.zeros_like(mix), np.zeros(len(mix))
 for n, at in VOCI.items():
     with wave.open(f"{sys.argv[2]}/{n}.wav") as w:

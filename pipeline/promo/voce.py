@@ -15,7 +15,7 @@ frasi = {  # nome: (testo, velocità); {SF} e {TS} sono pronunce scritte a mano
     "4-g7": ("Il G sette, in oro.", 0.95),
     "5-polo": ("Polo G sette, in quattro colori.", 1.0),
     "6-maglione": ("Per l'inverno, il lupo.", 0.95),
-    "7-tshirt": ("{TS}, con il lupo.", 1.0),
+    "7-tshirt": ("{TS}, con il G sette.", 1.0),
     "8-sport": ("E la linea sportiva.", 1.0),
     "9-telefono": ("Scegli il tuo: ti avvisiamo noi, quando arriva.", 1.0),
     "10-fine": ("{SF}. Pochi segni, fatti bene.", 0.92),
