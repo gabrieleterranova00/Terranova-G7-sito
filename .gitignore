@@ -1,2 +1,3 @@
 .dati-locali/
 node_modules/
+__pycache__/
