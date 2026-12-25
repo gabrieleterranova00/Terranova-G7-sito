@@ -1,5 +1,5 @@
 # Voce italiana (Kokoro, licenza Apache 2.0): gira in locale, senza account né crediti.
-# Uso: python voce.py <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> <uscita> [voce]
+# Uso: python voce.py <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> <uscita> [voce] [linea]
 import sys, os, json
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
@@ -8,7 +8,7 @@ os.makedirs(out, exist_ok=True)
 k = Kokoro(f"{mod}/kokoro-v1.0.onnx", f"{mod}/voices-v1.0.bin")
 SF = "sˈɛven frˈɔst"
 TS = "la tiʃˈɛrt"
-frasi = {  # nome: (testo, velocità); {SF} e {TS} sono pronunce scritte a mano
+PROMO = {  # nome: (testo, velocità); {SF} e {TS} sono pronunce scritte a mano
     "1-freddo": ("Il freddo ha un segno.", 0.92),
     "2-lupo": ("Il lupo.", 0.88),
     "3-marchio": ("{SF}.", 0.88),
@@ -20,12 +20,26 @@ frasi = {  # nome: (testo, velocità); {SF} e {TS} sono pronunce scritte a mano
     "9-telefono": ("Scegli il tuo: ti avvisiamo noi, quando arriva.", 1.0),
     "10-fine": ("{SF}. Pochi segni, fatti bene.", 0.92),
 }
+LINEA = {
+    "1-perche": ("Perché il nostro logo è così piccolo?", 1.0),
+    "2-polo": ("Una polo.", 1.0),
+    "3-tshirt": ("{UTS}.", 1.0),
+    "4-maglione": ("Un girocollo.", 1.0),
+    "5-segno": ("Un segno solo: il G sette.", 1.0),
+    "6-lupo": ("O il lupo.", 0.95),
+    "7-pochi": ("Pochi segni, fatti bene.", 0.95),
+    "8-gridare": ("Non serve gridare.", 0.9),
+    "9-sport": ("Tranne quando fai sport.", 1.0),
+    "10-scegli": ("Scegli il tuo: ti avvisiamo noi, quando arriva.", 1.0),
+    "11-fine": ("{SF}.", 0.9),
+}
+frasi = LINEA if len(sys.argv) > 4 and sys.argv[4] == "linea" else PROMO
 dur = {}
 for n, (t, v) in frasi.items():
     if t.startswith("{"):
         nome, resto = t[1:].split("}", 1)
         segno, resto = resto[0], resto[1:].strip()
-        f = {"SF": SF, "TS": TS}[nome] + segno + " " + (k.tokenizer.phonemize(resto, "it") if resto else "")
+        f = {"SF": SF, "TS": TS, "UTS": "ˈuna tiʃˈɛrt"}[nome] + segno + " " + (k.tokenizer.phonemize(resto, "it") if resto else "")
     else:
         f = k.tokenizer.phonemize(t, "it")
     a, sr = k.create(f, voice=voce, speed=v, lang="it", is_phonemes=True)
