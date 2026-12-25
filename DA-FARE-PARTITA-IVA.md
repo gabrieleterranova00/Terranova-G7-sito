@@ -43,6 +43,8 @@ Indicazioni generali raccolte a dicembre 2026. Non sono una consulenza: ogni pun
 - [ ] **Sconti:** il prezzo barrato deve essere il più basso degli ultimi 30 giorni.
 - [ ] **Recensioni:** solo vere. Il sito deve dire se e come le verifichi.
 
+- [ ] **Conservazione dei dati.** Oggi il sito cancella le richieste dopo 12 mesi. Prima di vendere, escludi quelle che diventano vendite e che vanno tenute per legge.
+
 ## 3. Marchio e contenuti
 
 - [ ] **Marchio SEVENFROST.** Prima controlla che non sia già registrato. Poi registralo: all'UIBM per l'Italia, all'EUIPO per l'Unione Europea.

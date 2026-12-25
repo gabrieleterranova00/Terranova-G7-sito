@@ -29,7 +29,7 @@ Quando arriva la merce:
 3. **Email di prova a me** ti manda l'email com'è, per controllarla.
 4. **È arrivato: avvisa tutti** manda un'email a ciascuno (nessuno vede gli indirizzi degli altri), con foto, prezzo e il pulsante che apre direttamente la scheda del capo. Il capo diventa «Disponibile» sul sito. Chi è già stato avvisato non riceve l'email due volte.
 
-Ogni email ha il link «Non avvisarmi più». Dopo gli avvisi, usa **Togli chi è già stato avvisato** (in fondo, solo proprietario) per non tenere dati inutili.
+Ogni email ha il link «Non avvisarmi più». Dopo l'invio, chi è stato avvisato viene cancellato dalla lista in automatico: se ti servono i nomi, scarica prima il file per Excel.
 
 ### Attivare l'invio delle email
 L'invio usa **Resend** (gratuito fino a 100 email al giorno e 3.000 al mese). Serve un **dominio tuo** (es. `sevenfrost.it`): Resend non manda email ad altri da indirizzi Gmail o da `netlify.app`.
@@ -50,6 +50,7 @@ Sono i messaggi arrivati dal modulo del sito. Le nuove hanno il bordo dorato e s
 - **Stato**: *Nuova → In lavorazione → Completata* (o *Annullata*). Si salva appena lo cambi.
 - **Note**: appunti interni che il cliente non vede. Premi «Salva note».
 - **Elimina**: cancella la richiesta per sempre.
+- Dopo 12 mesi ogni richiesta viene cancellata in automatico.
 - **Elimina le richieste vecchie** (solo proprietario, in fondo alla pagina): cancella tutte le richieste ricevute prima di una data. Usala con regolarità: per la privacy i dati vanno tenuti solo per il tempo necessario.
 
 Se è stata attivata l'email di avviso, ogni nuova richiesta arriva anche per posta.

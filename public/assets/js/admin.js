@@ -338,14 +338,6 @@
       } catch (err) { notice(err.message, true); }
     });
   });
-  $("#pulizia-attesa").addEventListener("click", async () => {
-    if (!confirm("Togliere dalla lista tutte le persone già avvisate?")) return;
-    try {
-      const r = await api("/api/admin/avvisi/pulizia", { method: "POST", body: {} });
-      notice(`Tolte ${r.eliminate} iscrizioni già avvisate.`);
-      loaders.attesa();
-    } catch (err) { notice(err.message, true); }
-  });
 
   // ================================================================ prodotti
   let products = [];

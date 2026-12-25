@@ -323,24 +323,26 @@ test("avvisami: iscrizione, conteggi, Excel, email a tutti e cancellazione", asy
     assert.equal(sent.length, n0 + 1, "un doppione non manda notifiche");
     delete process.env.NOTIFY_EMAIL_TO;
     for (const e of (await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.filter((x) => x.email === "nuovo@example.com")) await call("DELETE", `/api/admin/avvisi/${e.id}`, { cookie: owner });
-    const link = m.text.match(/https:\/\/sito\.example(\/api\/avvisami\/annulla\/\S+)/)[1];
     assert.equal((await call("POST", "/api/admin/avvisi/invia", { cookie: owner, body: { prodottoId: "tshirt-lupo" } })).data.inviate, 0, "nessuno avvisato due volte");
+    const lista = async () => (await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi;
+    assert.deepEqual((await lista()).map((x) => x.prodottoId), ["sport-spalle"], "dopo l'avviso i dati sono cancellati");
     const cat = await call("GET", "/api/catalogo");
     assert.equal(cat.data.products.find((p) => p.id === "tshirt-lupo").disponibile, true);
 
+    const n1 = sent.length;
+    assert.equal((await iscrivi({ email: "via@example.com", taglia: "S" }, "10.9.0.7")).status, 201);
+    const link = sent[n1].body[0].text.match(/https:\/\/sito\.example(\/api\/avvisami\/annulla\/\S+)/)[1];
     const pag = await call("GET", link, { origin: null });
     assert.equal(pag.status, 200);
-    assert.equal((await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.length, 3, "aprire il link non cancella");
+    assert.equal((await lista()).length, 2, "aprire il link non cancella");
     assert.equal((await call("POST", link.replace(/[a-f0-9]{32}$/, "0".repeat(32)), { origin: null })).status, 200);
-    assert.equal((await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.length, 3, "codice sbagliato: niente");
+    assert.equal((await lista()).length, 2, "codice sbagliato: niente");
     await call("POST", link, { origin: null });
-    assert.equal((await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi.length, 2);
+    assert.equal((await lista()).length, 1);
   } finally {
     globalThis.fetch = realFetch;
     for (const k of ["RESEND_API_KEY", "NOTIFY_EMAIL_FROM", "URL"]) delete process.env[k];
   }
-  const pul = await call("POST", "/api/admin/avvisi/pulizia", { cookie: owner, body: {} });
-  assert.equal(pul.data.eliminate, 1);
   const rest = (await call("GET", "/api/admin/avvisi", { cookie: owner })).data.avvisi;
   assert.deepEqual(rest.map((x) => x.prodottoId), ["sport-spalle"]);
   assert.equal((await call("DELETE", `/api/admin/avvisi/${rest[0].id}`, { cookie: owner })).status, 200);
@@ -394,4 +396,24 @@ test("cambio password e uscita chiudono le sessioni", async () => {
   assert.equal(rec.status, 200);
   assert.equal(rec.data.azione, "password-reimpostata");
   assert.equal((await call("POST", "/api/auth/accesso", { ip: "10.7.0.2", body: { email: OWNER.email, password: "Recuperata-2026" } })).status, 200);
+});
+
+test("pulizia automatica: cancella solo i dati scaduti", async () => {
+  const { pulisci } = await import("../netlify/lib/pulizia.mjs");
+  const { store } = await import("../netlify/lib/store.mjs");
+  const s = await store("terranova");
+  const now = new Date("2030-06-15T10:00:00Z");
+  await s.setJSON("req/vecchia", { createdAt: "2029-06-01T00:00:00Z" });
+  await s.setJSON("req/recente", { createdAt: "2029-07-01T00:00:00Z" });
+  await s.setJSON("avv/avvisato", { avvisatoIl: "2030-01-01T00:00:00Z" });
+  await s.setJSON("avv/in-attesa", { avvisatoIl: null });
+  await s.setJSON("rl/prova/scaduto", { reset: now.getTime() - 1 });
+  await s.setJSON("rl/prova/attivo", { reset: now.getTime() + 1000 });
+  await pulisci(now);
+  assert.equal(await s.getJSON("req/vecchia"), null);
+  assert.ok(await s.getJSON("req/recente"));
+  assert.equal(await s.getJSON("avv/avvisato"), null);
+  assert.ok(await s.getJSON("avv/in-attesa"));
+  assert.equal(await s.getJSON("rl/prova/scaduto"), null);
+  assert.ok(await s.getJSON("rl/prova/attivo"));
 });

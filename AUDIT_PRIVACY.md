@@ -30,18 +30,21 @@ La Content-Security-Policy in `netlify.toml` consente solo risorse del sito stes
 ## Dati identificativi
 - Piè di pagina: «© SEVENFROST · di Gabriele Terranova». Partita IVA non presente: non esiste ancora. Vedi `DA-FARE-PARTITA-IVA.md`.
 
-## Problemi trovati
+## Problemi trovati e stato
 
-| # | Problema | Priorità |
+| # | Problema | Stato |
 |---|---|---|
-| 1 | Informativa online con «[Da completare…]» su titolare e conservazione | Alta |
-| 2 | L'informativa dice che dopo l'avviso i dati vengono cancellati, ma la cancellazione è manuale (pulsante «Pulizia») | Alta |
-| 3 | L'indirizzo IP è usato per limitare i tentativi (salvato come impronta) e l'informativa non lo dice | Media |
-| 4 | Quelle impronte non vengono mai cancellate | Media |
-| 5 | Se `TN_HASH_SALT` non è impostata su Netlify, il sale è un valore scritto nel codice e l'IP è ricostruibile | Media |
-| 6 | Le richieste del modulo non hanno cancellazione automatica | Media |
+| 1 | Informativa con «[Da completare…]» | Conservazione compilata (12 mesi). Titolare: da inserire nel pannello |
+| 2 | Cancellazione dopo l'avviso solo manuale | Corretto: automatica all'invio |
+| 3 | Uso dell'IP non dichiarato | Corretto nell'informativa |
+| 4 | Impronte IP e sessioni scadute mai cancellate | Corretto: pulizia giornaliera (`netlify/functions/pulizia.mjs`) |
+| 5 | `TN_HASH_SALT` forse non impostata | Da verificare su Netlify |
+| 6 | Richieste senza scadenza | Corretto: cancellate dopo 12 mesi |
+
+Le correzioni valgono dalla prossima pubblicazione.
 
 ## Test da completare prima del deploy
+- Dopo il deploy: in Netlify, Functions, controllare che `pulizia` risulti programmata.
 - Invio reale dei due moduli, email ricevute e link «Non avvisarmi più».
 - Pannello dopo l'accesso: Network senza domini terzi.
 - Resend: tracciamento di aperture e clic disattivato.

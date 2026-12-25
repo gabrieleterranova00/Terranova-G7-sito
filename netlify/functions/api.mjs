@@ -342,15 +342,6 @@ route("DELETE", "/api/admin/avvisi/([0-9]{14,20}-[a-f0-9]{8})", async (req, ctx,
   return json({ ok: true });
 });
 
-// Toglie dalla lista chi è già stato avvisato (per non tenere dati più del necessario).
-route("POST", "/api/admin/avvisi/pulizia", async (req) => {
-  checkOrigin(req);
-  await A.requireUser(req, ["proprietario"]);
-  let n = 0;
-  for (const e of await D.listWaitlist()) if (e.avvisatoIl) { await D.deleteWaitlist(e.id); n++; }
-  return json({ ok: true, eliminate: n });
-});
-
 // Email di prova: arriva solo a chi è nel pannello, per vedere com'è prima di mandarla a tutti.
 route("POST", "/api/admin/avvisi/prova", async (req) => {
   checkOrigin(req);
@@ -391,8 +382,8 @@ route("POST", "/api/admin/avvisi/invia", async (req) => {
       errore = x.message;
       break;
     }
-    const ora = new Date().toISOString();
-    for (const e of gruppo) { e.avvisatoIl = ora; await D.saveWaitlist(e); }
+    // l'avviso è partito: i dati non servono più e vengono cancellati (come dice l'informativa)
+    for (const e of gruppo) await D.deleteWaitlist(e.id);
     inviate += gruppo.length;
   }
   return json({ ok: !errore, inviate, mancanti: attesa.length - inviate, errore }, errore && !inviate ? 502 : 200);
