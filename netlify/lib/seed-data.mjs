@@ -181,6 +181,34 @@ export default {
    "order": 2
   },
   {
+   "id": "tshirt-g7-oro-linea",
+   "line": "elegante",
+   "category": "t-shirt",
+   "name": "T-shirt G7 Oro Linea",
+   "description": "Il G7 grande in oro al centro del petto, con la doppia linea che corre da un lato all'altro e sfuma vicino al simbolo.",
+   "price": null,
+   "colors": [
+    "Nero"
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "images": [
+    {
+     "src": "/assets/img/prodotti/maglietta-nera-g7-oro-linea-1200.webp",
+     "thumb": "/assets/img/prodotti/maglietta-nera-g7-oro-linea-600.webp",
+     "alt": "T-shirt nera con il G7 oro grande al centro e la doppia linea oro sul petto"
+    }
+   ],
+   "visible": true,
+   "featured": false,
+   "order": 2
+  },
+  {
    "id": "tshirt-g7-doppia-linea",
    "line": "elegante",
    "category": "t-shirt",
