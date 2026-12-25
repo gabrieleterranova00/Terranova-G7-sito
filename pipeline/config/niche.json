@@ -1,0 +1,30 @@
+{
+  "brand": "SEVENFROST",
+  "nicchia": "abbigliamento: linea elegante (lupo e G7) e linea sportiva FROST7",
+  "lingua": "it",
+  "tono": "sobrio, elegante, frasi brevi",
+  "obiettivo": "iscrizioni ad Avvisami su sevenfrost.it",
+  "video": { "width": 1080, "height": 1920, "fps": 30 },
+  "piattaforme": ["tiktok", "instagram", "youtube"],
+  "orarioPubblicazione": "18:40",
+  "fusoOrario": "Europe/Rome",
+  "brandKit": {
+    "sfondo": "#0A0D14", "testo": "#F3F0E8", "accento": "#8FB9D6",
+    "fontTitoli": "public/assets/fonts/crimson-text-semibold.woff2",
+    "fontTesto": "public/assets/fonts/dm-sans-500.woff2",
+    "logo": "public/assets/img/logo/scritta-elegante-lupo.svg"
+  },
+  "cta": { "titolo": "Avvisami quando arriva", "indirizzo": "sevenfrost.it" },
+  "hashtag": ["#sevenfrost", "#frost7", "#moda"],
+  "etichettaAI": "Anteprima realizzata con l'AI",
+  "approvazione": {
+    "obbligatoria": true,
+    "regole": [
+      "Nessun prezzo, misura, materiale o tempo di consegna",
+      "Nessuna recensione o promessa di disponibilità",
+      "Indicare che le immagini sono anteprime AI",
+      "Ogni video chiude con Avvisami e sevenfrost.it"
+    ],
+    "paroleVietate": ["€", "euro", "sconto", "cotone", "lana", "made in italy", "madeinitaly", "gratis", "ultimi pezzi", "disponibile ora"]
+  }
+}
