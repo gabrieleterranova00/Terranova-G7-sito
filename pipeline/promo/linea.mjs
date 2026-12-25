@@ -1,4 +1,4 @@
-// Video «linea» 25,5 s: un'unica grande scena su fondo chiaro; la telecamera segue la doppia linea del marchio da un capo al lupo, al telefono, alla scritta.
+// Video «linea» 27 s: un'unica grande scena su fondo chiaro; la telecamera segue la doppia linea del marchio da un capo al lupo, al telefono, alla scritta.
 // Uso: node pipeline/promo/linea.mjs <cartella>  (con dentro maglie/ di maglie.py, loghi/ di loghi.py, home.png capo.png avvisami.png musica.wav fonts/)
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -78,14 +78,21 @@ svg{overflow:visible}
 #scritta{left:-470px;top:12700px;width:940px;height:204px}
 #claim{font:86px/1 "C";width:1080px;left:-540px;top:13010px;text-align:center;white-space:nowrap}
 #bottone{left:-290px;top:13160px;width:580px;text-align:center;padding:38px 0;background:#0f1c33;color:#fff;font:42px "D";letter-spacing:.2em;text-indent:.2em}
+#punto{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#3d9bd8;opacity:0}
+/* luce che corre sul filo mentre il colore sale */
+#onda{left:-366.8px;top:4613px;width:731px;height:872.4px;overflow:hidden;-webkit-mask:url(assets/lupo-filo.png) 0 0/100% 100%;mask:url(assets/lupo-filo.png) 0 0/100% 100%}
+#onda i{position:absolute;left:0;top:0;width:100%;height:90px;margin-top:-6px;background:linear-gradient(180deg,#fff,rgba(214,238,252,.55) 12%,rgba(160,210,240,0))}
+/* il punto finale della frase si allarga e diventa la scena dopo */
+.buco{position:absolute;width:4400px;height:4400px;margin:-2200px 0 0 -2200px;border-radius:50%;opacity:0}
+#parole{position:absolute;inset:0;transform-origin:540px 941px}
 #nero{position:absolute;inset:0;background:#05080f;opacity:0}
-#nero div{position:absolute;top:870px;left:0;width:1080px;text-align:center;color:#fff;font:800 118px/1.2 "M";letter-spacing:-.01em;opacity:0}
+#parole>div{position:absolute;top:870px;left:0;width:1080px;text-align:center;color:#fff;font:800 118px/1.2 "M";letter-spacing:-.01em;opacity:0}
 #ai{position:absolute;bottom:250px;left:64px;font:600 26px "M";color:#fff;background:rgba(15,28,51,.62);padding:8px 16px;border-radius:8px}
 </style></head><body>
-<div id="root" data-composition-id="video" data-start="0" data-duration="25.5" data-width="1080" data-height="1920" data-fps="60">
-<audio id="mus" src="assets/musica.wav" data-start="0" data-duration="25.5" data-track-index="3"></audio>
+<div id="root" data-composition-id="video" data-start="0" data-duration="27" data-width="1080" data-height="1920" data-fps="60">
+<audio id="mus" src="assets/musica.wav" data-start="0" data-duration="27" data-track-index="3"></audio>
 <svg width="0" height="0" style="position:absolute"><filter id="sfoca" x="0" y="0" width="1" height="1"><feGaussianBlur id="gauss" stdDeviation="0 0" edgeMode="duplicate"/></filter></svg>
-<div id="film" class="clip" data-start="0" data-duration="25.5" data-track-index="1" style="position:absolute;inset:0">
+<div id="film" class="clip" data-start="0" data-duration="27" data-track-index="1" style="position:absolute;inset:0">
 <div id="vista"><div id="mondo">
 <div class="titolo" id="t1" style="left:-470px;top:-250px"><div>PERCHÉ</div><div>IL NOSTRO</div><div>LOGO È COSÌ</div></div><div id="micro" style="left:-462px;top:200px">piccolo?</div>
 ${carta("polo", 1980, "sx", "POLO", "Linea elegante", "linear-gradient(120deg,#1a3158,#0c1830)", "#fff")}
@@ -96,7 +103,9 @@ ${carta("maglione", 3180, "sx", "MAGLIONE", "Linea elegante", "linear-gradient(1
 <div id="stoffa"></div>
 <svg id="linee" width="10" height="10" style="left:0;top:0"></svg>
 ${LUPO}
-<div class="lente" id="z1"></div><div class="lente" id="z2"></div>
+<div class="lente" id="z1"></div><div class="lente" id="z2"></div><div id="punto"></div>
+<div id="onda"><i></i></div>
+<div class="buco" id="buco1"></div>
 <div class="serif" id="t2" style="top:5555px"><div>POCHI SEGNI,</div><div>FATTI BENE.</div></div>
 <div class="titolo" id="t3" style="left:-470px;top:7430px"><div>TRANNE</div><div>QUANDO FAI</div><div class="ghiaccio" style="font-size:208px;line-height:.98;font-style:italic">SPORT.</div></div>
 <img id="sport" src="assets/spalle.png" alt="">
@@ -105,13 +114,13 @@ ${LUPO}
 ${SCRITTA}
 <div id="claim">Avvisami quando arriva.</div><div id="bottone">SEVENFROST.IT</div>
 </div></div>
-<div id="nero"><div>Non</div><div>serve</div><div>gridare.</div></div>
+<div id="nero"><section id="parole"><div>Non</div><div>serve</div><div>gridare.</div><p class="buco" id="buco2"></p></section></div>
 <div id="ai">Anteprima realizzata con l'AI</div>
 </div></div>
 <script src="assets/gsap.min.js"></script><script src="assets/SplitText.min.js"></script>
 <script>
 gsap.registerPlugin(SplitText);gsap.config({force3D:false});
-const $=(s)=>document.querySelector(s),tl=gsap.timeline({paused:true}),mondo=$("#mondo"),NS="http://www.w3.org/2000/svg";
+const $=(s)=>document.querySelector(s),tl=gsap.timeline({paused:true}),mondo=$("#mondo"),FINE=27,NS="http://www.w3.org/2000/svg";
 // punto di un'immagine in coordinate del mondo (prima di qualunque animazione)
 const punto=(s,fx,fy)=>{const e=$(s),m=mondo.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-m.left+r.width*fx,y:r.top-m.top+r.height*fy};};
 const G=punto("#m-tshirt .petto",.5,.5),L=punto("#m-maglione .petto",.5,.5);
@@ -127,60 +136,117 @@ const svgEl=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const c in a)e.
 const via=(id,d,sottile="#0f1c33")=>{const g=svgEl("g",{id},$("#linee")),q=svgEl("path",{d},g),n=q.getTotalLength(),N=Math.ceil(n/12),A=[],B=[];
   for(let i=0;i<=N;i++){const t=n*i/N,p=q.getPointAtLength(t),a=q.getPointAtLength(Math.max(0,t-2)),b=q.getPointAtLength(Math.min(n,t+2)),h=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/h,ny=(b.x-a.x)/h;A.push([p.x-nx*7,p.y-ny*7]);B.push([p.x+nx*13,p.y+ny*13]);}
   q.remove();const P=(v)=>"M"+v.map((c)=>c.map((x)=>x.toFixed(2)).join(" ")).join("L");
-  svgEl("path",{d:P(A),class:"via",pathLength:1000,stroke:"#3d9bd8","stroke-width":20},g);svgEl("path",{d:P(B),class:"via",pathLength:1000,stroke:sottile,"stroke-width":7},g);return "#"+id+" .via";};
+  svgEl("path",{d:P(A),class:"via",pathLength:1000,stroke:"#3d9bd8","stroke-width":20},g);svgEl("path",{d:P(B),class:"via",pathLength:1000,stroke:sottile,"stroke-width":7},g);const corsa=(v)=>{let l=0;const c=[0];for(let i=1;i<v.length;i++)c.push(l+=Math.hypot(v[i][0]-v[i-1][0],v[i][1]-v[i-1][1]));return c.map((x)=>x/l);},C=[corsa(A),corsa(B)],e=[...g.children];
+  // p = quanta strada è fatta: le due linee finiscono sempre alla stessa altezza
+  return{A,_p:-1,get p(){return this._p;},set p(v){this._p=v;const i=Math.max(0,v)*N,k=Math.min(N-1,Math.floor(i));e.forEach((x,j)=>{x.style.strokeDashoffset=v<=0?1002:1000*(1-(C[j][k]+(C[j][k+1]-C[j][k])*(i-k)));});}};};
 // lunghezza finta 1000 e non 1: GSAP arrotonda i px e con 1 il tratto comparirebbe di colpo
-const disegna=(sel,t,d,ease)=>tl.fromTo(sel,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease},t);
+const disegna=(l,t,d,ease)=>l.A?tl.fromTo(l,{p:0},{p:1,duration:d,ease},t):tl.fromTo(l,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease},t);
 const YL=12700+(166-26)*940/858,X=(x)=>-470+(x+4)*940/858;
 const l1=via("l1","M"+(L.x+30)+" "+L.y+"C"+(L.x+330)+" "+(L.y-60)+" 470 "+(L.y+120)+" 380 "+(L.y+520)+"C300 "+(L.y+900)+" -420 "+(L.y+760)+" -440 "+(L.y+1240)+"C-452 "+(L.y+1500)+" -376 4690 -296 4778","url(#cambio)");
 const l2=via("l2","M"+S.x+" "+S.y+"C"+(S.x-60)+" "+(S.y+210)+" 460 "+(S.y+420)+" 440 "+(S.y+760)+"C410 "+(S.y+1230)+" -470 9270 -430 9560C-400 9780 460 9560 470 9900C476 10120 330 10300 150 10400");
-const l3=via("l3","M120 11180C140 11560 470 11500 460 11800C448 12180 -900 11980 -900 12420C-900 12760 -780 "+YL+" -560 "+YL+"L"+X(368)+" "+YL);
-const l4=via("l4","M"+X(482)+" "+YL+"L560 "+YL);
+const l3=via("l3","M120 11180C140 11560 470 11500 460 11800C448 12180 -760 11980 -760 12420C-760 12740 -690 "+YL+" -560 "+YL+"L"+X(368)+" "+YL);
+const l4=via("l4","M"+X(482)+" "+YL+"L720 "+YL);
 const anello=(id,p,rx,ry)=>svgEl("path",{id,class:"anello",pathLength:1000,d:"M"+(p.x-rx*.5)+" "+(p.y-ry*.95)+"C"+(p.x+rx*1.1)+" "+(p.y-ry*1.35)+" "+(p.x+rx*1.35)+" "+(p.y+ry*.9)+" "+p.x+" "+(p.y+ry)+"C"+(p.x-rx*1.4)+" "+(p.y+ry*1.05)+" "+(p.x-rx*1.3)+" "+(p.y-ry*.9)+" "+(p.x+rx*.2)+" "+(p.y-ry*1.1)},$("#linee"));
-anello("a1",G,34,36);anello("a2",L,30,32);
+anello("a1",G,34,36);
+// il punto di una frase: centro e raggio, misurati sul carattere (prima che la telecamera si muova)
+const puntoFrase=(e,base)=>{const c=document.createElement("canvas").getContext("2d"),st=getComputedStyle(e);c.font=st.fontWeight+" "+st.fontSize+" "+st.fontFamily;const m=c.measureText("."),r=e.getBoundingClientRect(),b=base.getBoundingClientRect(),h=m.fontBoundingBoxAscent+m.fontBoundingBoxDescent;
+  return{x:r.left-b.left+(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,y:r.top-b.top+(r.height-h)/2+m.fontBoundingBoxAscent-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,r:(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/2};};
+const frase=[1,2].map((i)=>new SplitText("#t2>div:nth-child("+i+")",{type:"chars"}).chars),grida=new SplitText("#parole>div:nth-child(3)",{type:"chars"}).chars;
+const F1=puntoFrase(frase[1].at(-1),mondo),F2=puntoFrase(grida.at(-1),$("#parole"));
+[["#buco1",F1],["#buco2",F2]].forEach(([e,p])=>Object.assign($(e).style,{left:p.x+"px",top:p.y+"px"}));
 
-// telecamera: [inizio, durata, x, y, zoom, curva]
-const CAM=[[0,0,0,0,1,"none"],[2.0,.7,-396,216,7.2,"power3.inOut"],[2.78,.62,0,2560,1,"power3.inOut"],[6.15,.75,G.x,G.y,3.7,"power3.inOut"],[8.0,.7,L.x,L.y,3.7,"power3.inOut"],[9.7,.62,60,4000,1,"power2.in"],[10.32,.75,0,5190,1,"power3.out"],[14,0,0,8060,1,"none"],[17.15,.6,0,9350,1,"power2.in"],[17.75,.7,0,10470,1,"power3.out"],[21,.6,-60,11800,1,"power2.in"],[21.6,.8,0,12960,1,"power3.out"]].map((c)=>[...c.slice(0,5),gsap.parseEase(c[5])]);
-const cam=(t)=>{let x=0,y=0,z=1;for(const [i,d,a,b,c,e] of CAM){if(t<i)break;const p=d?e(Math.min(1,(t-i)/d)):1;x+=(a-x)*p;y+=(b-y)*p;z*=Math.pow(c/z,p);}
-  return{x:x+9*Math.sin(t*.9)/z,y:y+12*Math.cos(t*.8)/z,z:z*(1+.012*Math.sin(t*.7))};};
-const mostra=(t)=>{const c=cam(t),a=cam(t-1/120),b=cam(t+1/120);mondo.style.transform="translate("+(540-c.x*c.z).toFixed(3)+"px,"+(960-c.y*c.z).toFixed(3)+"px) scale("+c.z.toFixed(5)+")";
-  const salto=Math.hypot(b.x-a.x,b.y-a.y)>900,z=Math.abs(b.z/a.z-1)*130,sx=salto?0:Math.min(34,Math.abs(b.x-a.x)*c.z*.42+z),sy=salto?0:Math.min(34,Math.abs(b.y-a.y)*c.z*.42+z),v=$("#vista");
-  if(sx+sy>1.2){$("#gauss").setAttribute("stdDeviation",sx.toFixed(2)+" "+sy.toFixed(2));v.style.filter="url(#sfoca)";}else v.style.filter="none";};
+// TELECAMERA: insegue un bersaglio come una molla senza rimbalzo, quindi parte morbida, corre e arriva con una coda lunga; non è mai ferma del tutto.
+const E=(n)=>gsap.parseEase(n),clamp=(v)=>Math.max(0,Math.min(1,v)),mix=(a,b,p)=>a+(b-a)*p;
+const PUNTA={l1:[9.75,1.3,l1],l2:[18.4,1.4,l2],l3:[22.35,1.6,l3]},eLinea=E("sine.inOut");
+const LIV=[11.6,1.15],eLiv=E("power2.inOut"),VOLO=[8,.86],eVolo=E("power2.inOut"),ANTICIPO=.1;
+// il puntino: prende la rincorsa e scende ad arco dal G7 al lupo
+const volo=(t)=>{const p=eVolo(clamp((t-VOLO[0])/VOLO[1])),q=1-p,P=[G,{x:G.x+120,y:G.y-70},{x:L.x+330,y:L.y-150},L];const f=(k)=>q*q*q*P[0][k]+3*q*q*p*P[1][k]+3*q*p*p*P[2][k]+p*p*p*P[3][k];return{x:f("x"),y:f("y")};};
+const fermo=(t0,d,x,y,z0,z1,rx=0,ry=0)=>(t)=>{const p=clamp((t-t0)/d);return[x,y,Math.log(mix(z0,z1,p)),rx,ry];};
+const scia=(k,z,rx,ry=0,fx=.75)=>(t)=>{const [t0,d,l]=PUNTA[k],i=eLinea(clamp((t+ANTICIPO-t0)/d))*(l.A.length-1),a=l.A[Math.floor(i)],b=l.A[Math.min(l.A.length-1,Math.floor(i)+1)],q=i%1;return[mix(a[0],b[0],q)*fx,mix(a[1],b[1],q),Math.log(z),rx,ry];};
+// [da quando, prontezza, bersaglio(t), eventuale stacco: stato di partenza]
+const MOSSE=[
+ [0,7,fermo(0,2,0,0,.97,1.03)],
+ [1.95,10,fermo(1.95,.9,-396,216,7.2,8.2)],
+ [2.72,9,fermo(2.72,1.2,0,2050,1.14,1.18,9)],
+ [3.85,8,fermo(3.85,1,0,2430,1.12,1.15,5)],
+ [4.8,7,fermo(4.8,1.3,0,2560,1,1.05)],
+ [6.02,9,fermo(6.02,2,G.x,G.y,3.6,4)],
+ [7.96,17,(t)=>{const v=volo(t+ANTICIPO);return[v.x,v.y,Math.log(2.7),0,0];}],
+ [8.74,10,fermo(8.74,1,L.x,L.y,3.6,3.9)],
+ [9.75,11,scia("l1",1.12,12)],
+ [10.85,8,fermo(10.85,.8,0,5000,1.28,1.34)],
+ [11.6,8,(t)=>[0,mix(5260,4860,eLiv(clamp((t-LIV[0])/LIV[1]))),Math.log(1.36),0,0]],
+ [12.45,6.5,fermo(12.45,2,0,5190,1,1.05)],
+ [15.6,4,fermo(16.2,2.2,0,8060,1,1.04,4),[0,8330,Math.log(1.45),26,0]],
+ [18.4,10,scia("l2",1.05,12)],
+ [19.3,7,fermo(19.3,2,0,10470,1,1.04)],
+ [21.05,6,fermo(21.05,1.4,-50,10880,1.3,1.38)],
+ [22.35,10,scia("l3",1.1,10)],
+ [23.6,6,fermo(23.6,3,0,12960,.95,1)]];
+const PASSO=1/240,STATI=[];{let s=MOSSE[0][2](0),v=[0,0,0,0,0],m=[...s],k=0;
+  for(let i=0;i<=FINE/PASSO+8;i++){const t=i*PASSO;while(k+1<MOSSE.length&&t>=MOSSE[k+1][0]-1e-9){k++;if(MOSSE[k][3]){s=[...MOSSE[k][3]];m=[...s];v=[0,0,0,0,0];}}
+    const w=MOSSE[k][1],b=MOSSE[k][2](t);STATI.push([...s]);
+    for(let j=0;j<5;j++){m[j]+=(b[j]-m[j])*(1-Math.exp(-2.6*w*PASSO));v[j]+=(w*w*(m[j]-s[j])-2*w*v[j])*PASSO;s[j]+=v[j]*PASSO;}}}
+const STACCHI=MOSSE.filter((q)=>q[3]).map((q)=>q[0]);
+const cam=(t)=>{const i=clamp(t/(FINE+8*PASSO))*(STATI.length-1),a=STATI[Math.floor(i)],b=STATI[Math.min(STATI.length-1,Math.floor(i)+1)],q=i%1,c=a.map((n,j)=>mix(n,b[j],q));return{x:c[0],y:c[1],z:Math.exp(c[2]),rx:c[3],ry:c[4]};};
+// ciò che è lontano dall'inquadratura si spegne: con la prospettiva finirebbe dietro la telecamera
+const SCENE=[...mondo.children].filter((e)=>!["linee","punto","buco1"].includes(e.id)).concat([...document.querySelectorAll("#linee>g")]).map((e)=>{const m=mondo.getBoundingClientRect(),r=e.getBoundingClientRect();return{e,a:r.top-m.top,b:r.bottom-m.top};});
+const mostra=(t)=>{const c=cam(t),a=cam(t-1/120),b=cam(t+1/120),incl=Math.abs(c.rx)+Math.abs(c.ry)>.03;
+  mondo.style.transform=incl?"translate(540px,960px) perspective(2000px) rotateX("+c.rx.toFixed(4)+"deg) rotateY("+c.ry.toFixed(4)+"deg) scale("+c.z.toFixed(5)+") translate("+(-c.x).toFixed(3)+"px,"+(-c.y).toFixed(3)+"px)":"translate("+(540-c.x*c.z).toFixed(3)+"px,"+(960-c.y*c.z).toFixed(3)+"px) scale("+c.z.toFixed(5)+")";
+  for(const q of SCENE)q.e.style.visibility=q.b<c.y-1900/c.z||q.a>c.y+1500/c.z?"hidden":"visible";
+  // sfocatura da otturatore a 180 gradi: si vede solo dove la corsa è massima
+  const salto=STACCHI.some((x)=>x>t-1/60&&x<=t+1/60),k=.2,z=Math.abs(b.z/a.z-1)*60,sx=salto?0:Math.min(20,Math.abs(b.x-a.x)*c.z*k+z),sy=salto?0:Math.min(20,Math.abs(b.y-a.y)*c.z*k+z),v=$("#vista");
+  if(sx+sy>1.4){$("#gauss").setAttribute("stdDeviation",sx.toFixed(2)+" "+sy.toFixed(2));v.style.filter="url(#sfoca)";}else v.style.filter="none";};
 const occhio={_t:0,get t(){return this._t;},set t(v){this._t=v;mostra(v);}};
-tl.fromTo(occhio,{t:0},{t:25.5,duration:25.5,ease:"none"},0);
+tl.fromTo(occhio,{t:0},{t:27,duration:27,ease:"none"},0);
 
-const entra=(sel,t,passo=.03,d=.45)=>{const p=new SplitText(sel,{type:"words,chars"});tl.fromTo(p.chars,{yPercent:80,opacity:0,rotation:8},{yPercent:0,opacity:1,rotation:0,duration:d,ease:"back.out(1.7)",stagger:passo},t);};
-const spunta=(sel,t,da={})=>tl.fromTo(sel,{scale:.6,opacity:0,...da},{scale:1,opacity:1,x:0,y:0,rotation:0,duration:.5,ease:"back.out(1.6)"},t);
+const entra=(sel,t,passo=.03,d=.7)=>{const p=new SplitText(sel,{type:"words,chars"});tl.fromTo(p.chars,{yPercent:70,opacity:0,rotation:4},{yPercent:0,opacity:1,rotation:0,duration:d,ease:"power4.out",stagger:passo},t);};
+const spunta=(sel,t,da={})=>tl.fromTo(sel,{scale:.6,opacity:0,...da},{scale:1,opacity:1,x:0,y:0,rotation:0,duration:.75,ease:"power4.out"},t);
 entra("#t1>div:nth-child(1)",.12,.025);entra("#t1>div:nth-child(2)",.42,.025);entra("#t1>div:nth-child(3)",.85,.025);
 tl.fromTo("#micro",{opacity:0,y:8},{opacity:1,y:0,duration:.25,ease:"power2.out"},1.62);
-[["polo",3.15,-1],["tshirt",4.05,1],["maglione",4.95,-1]].forEach(([n,t,v])=>{spunta("#k-"+n,t,{x:v*160,rotation:v*5});tl.fromTo("#m-"+n,{y:-150,rotation:v*-9,opacity:0},{y:0,rotation:0,opacity:1,duration:.55,ease:"back.out(1.5)"},t+.12);});
+[["polo",2.98,-1],["tshirt",4.05,1],["maglione",4.95,-1]].forEach(([n,t,v])=>{spunta("#k-"+n,t,{x:v*150,rotation:v*2});tl.fromTo("#m-"+n,{y:-120,rotation:v*-4,opacity:0},{y:0,rotation:0,opacity:1,duration:.8,ease:"power4.out"},t+.12);});
 spunta("#p1",3.85);spunta("#p2",4.75);
-disegna("#a1",6.75,.4,"power2.inOut");disegna("#a2",8.5,.35,"power2.inOut");
-// il cerchio si apre e diventa la lente
-[["#z1","#a1",7.12],["#z2","#a2",8.82]].forEach(([z,a,t])=>{tl.fromTo(z,{scale:.4},{scale:1,duration:.55,ease:"back.out(1.5)"},t);tl.fromTo(z,{opacity:0},{opacity:1,duration:.1,ease:"none"},t);tl.to(a,{opacity:0,duration:.1},t+.05);});
-disegna(l1,9.65,1.15,"power1.inOut");
-tl.fromTo("#lupo .tratto",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.95,ease:"power2.inOut",stagger:.02},10.58);
-tl.fromTo("#lupo-pieno",{opacity:0},{opacity:1,duration:.4,ease:"power1.inOut"},11.35);
-tl.to("#contorni",{opacity:0,duration:.4},11.5);
-tl.fromTo("#lupo-pieno",{scale:.97},{scale:1,duration:.6,ease:"back.out(2.5)"},11.3);
-entraSerif();
-function entraSerif(){for(const [i,t] of [[1,11.15],[2,11.85]]){const e=$("#t2>div:nth-child("+i+")"),p=new SplitText(e,{type:"chars"});tl.fromTo(p.chars,{yPercent:70,opacity:0,rotation:-10},{yPercent:0,opacity:1,rotation:0,duration:.5,ease:"back.out(1.8)",stagger:.028},t);}}
-tl.set("#nero",{opacity:1},13.12).set("#nero",{opacity:0},15);
-[[13.3,13.62],[13.62,14],[14,15]].forEach(([a,b],i)=>{const e="#nero div:nth-child("+(i+1)+")";tl.set(e,{opacity:1},a);tl.fromTo(e,{scale:1.12},{scale:1,duration:.3,ease:"power3.out"},a);if(i<2)tl.set(e,{opacity:0},b);});
-tl.set("#ai",{backgroundColor:"rgba(255,255,255,.12)"},13.12).set("#ai",{backgroundColor:"rgba(15,28,51,.62)"},15);
-entra("#t3>div:nth-child(1)",15.02,.02);entra("#t3>div:nth-child(2)",15.35,.02);entra("#t3>div:nth-child(3)",15.9,.03);
-tl.fromTo("#sport",{y:1300,rotation:-10,scale:.9},{y:0,rotation:0,scale:1,duration:.75,ease:"back.out(1.25)"},15.35);
-disegna(l2,16.95,1.35,"power1.inOut");
-entra("#t4>div:nth-child(1)",17.8,.02);entra("#t4>div:nth-child(2)",18.85,.02);
-tl.fromTo("#telefono",{y:240,rotation:9},{y:0,rotation:-2,duration:.8,ease:"back.out(1.3)"},17.6);tl.to("#telefono",{rotation:1.5,duration:2.8,ease:"sine.inOut"},18.4);
-tl.set(["#v2","#v3"],{opacity:0},0);
+disegna("#a1",6.75,.4,"power2.inOut");
+// il cerchio si apre in lente, si richiude in un puntino, il puntino vola sul lupo e si riapre
+const apri=(z,t,da)=>{tl.fromTo(z,{scale:da},{scale:1,duration:.75,ease:"power4.out"},t);tl.fromTo(z,{opacity:0},{opacity:1,duration:.08,ease:"none"},t);};
+apri("#z1",7.12,.4);tl.to("#a1",{opacity:0,duration:.1},7.17);
+tl.to("#z1",{scale:.159,duration:.3,ease:"power3.in"},7.78).set("#z1",{opacity:0},8.08);
+tl.fromTo("#punto",{opacity:0},{opacity:1,duration:.12,ease:"none"},7.96);
+const pt={_t:0,get t(){return this._t;},set t(v){this._t=v;const p=volo(v);$("#punto").style.left=p.x+"px";$("#punto").style.top=p.y+"px";}};
+tl.fromTo(pt,{t:7.9},{t:8.95,duration:1.05,ease:"none"},7.9);
+apri("#z2",8.8,.159);tl.to("#punto",{opacity:0,duration:.06},8.88);
+disegna(l1,9.75,1.3,"sine.inOut");
+tl.fromTo("#lupo .tratto",{strokeDashoffset:1002},{strokeDashoffset:0,duration:1,ease:"power2.inOut",stagger:.02},10.7);
+// il colore sale come un livello, dal mento alle orecchie, e la telecamera lo accompagna
+tl.fromTo("#lupo-pieno",{clipPath:"inset(100% -5% -5% -5%)"},{clipPath:"inset(0% -5% -5% -5%)",duration:LIV[1],ease:"power2.inOut"},LIV[0]);
+tl.fromTo("#onda i",{y:872},{y:0,duration:LIV[1],ease:"power2.inOut"},LIV[0]);tl.fromTo("#onda",{opacity:0},{opacity:1,duration:.15},LIV[0]);tl.to("#onda",{opacity:0,duration:.35},LIV[0]+LIV[1]-.2);
+tl.to("#contorni",{opacity:0,duration:.3},12.65);
+tl.to(["#lupo-pieno","#onda"],{scale:1.03,duration:.6,ease:"sine.inOut",yoyo:true,repeat:1},LIV[0]);
+frase.forEach((c,i)=>tl.fromTo(c,{yPercent:60,opacity:0,rotation:-4},{yPercent:0,opacity:1,rotation:0,duration:.7,ease:"power4.out",stagger:.028},[12.45,13.1][i]));
+// il punto finale si allarga: diventa il nero, poi torna la luce
+const allarga=(e,p,t,c0,c1)=>{tl.set(e,{opacity:1},t);tl.fromTo(e,{scale:p.r/2200},{scale:1,duration:.5,ease:"power3.in"},t);tl.fromTo(e,{backgroundColor:c0},{backgroundColor:c1,duration:.3,ease:"power1.in"},t);};
+allarga("#buco1",F1,14.2,"#b4d8ec","#05080f");tl.to("#t2",{opacity:0,duration:.22},14.46);
+tl.set("#nero",{opacity:1},14.7).set("#buco1",{opacity:0},14.8);
+[[14.8,15.12],[15.12,15.5],[15.5,17]].forEach(([a,b],i)=>{const e="#parole>div:nth-child("+(i+1)+")";tl.set(e,{opacity:1},a);tl.fromTo(e,{scale:1.15},{scale:1,duration:.5,ease:"power4.out"},a);if(i<2)tl.set(e,{opacity:0},b);});
+tl.fromTo("#parole",{scale:.97},{scale:1.05,duration:1.9,ease:"none"},14.7);
+allarga("#buco2",F2,16.02,"#ffffff","#fbfbfa");
+tl.set("#nero",{opacity:0},16.52);
+tl.set("#ai",{backgroundColor:"rgba(255,255,255,.12)"},14.65).set("#ai",{backgroundColor:"rgba(16.5,28,51,.62)"},16.5);
+entra("#t3>div:nth-child(1)",16.52,.02);entra("#t3>div:nth-child(2)",16.85,.02);entra("#t3>div:nth-child(3)",17.4,.03);
+tl.fromTo("#sport",{y:1200,rotation:-4},{y:0,rotation:0,duration:1.1,ease:"power4.out"},16.45);
+disegna(l2,18.4,1.4,"sine.inOut");
+entra("#t4>div:nth-child(1)",19.3,.02);entra("#t4>div:nth-child(2)",20.35,.02);
+tl.fromTo("#telefono",{y:200,rotationY:-82,rotationX:12,rotation:-6,transformPerspective:2200},{y:0,rotationY:9,rotationX:0,rotation:-1.5,duration:1.15,ease:"power4.out"},19.22);tl.to("#telefono",{rotationY:-7,rotation:.8,duration:2.6,ease:"sine.inOut"},20.37);
+// le schermate salgono dal basso, come un foglio su iPhone
+const sale=(e,t)=>tl.fromTo(e,{y:1140},{y:0,duration:.7,ease:"power4.out"},t);
 const tocco=(x,y,t)=>tl.fromTo("#tocco",{x,y,scale:1.5,opacity:0},{x,y,scale:.75,opacity:1,duration:.22,immediateRender:false},t).to("#tocco",{scale:1.7,opacity:0,duration:.25},t+.24);
-tocco(268,720,18.5);tl.to("#v2",{opacity:1,duration:.2},18.85);tocco(230,832,19.5);tl.to("#v3",{opacity:1,duration:.2},19.85);tocco(122,998,20.5);
-disegna(l3,20.85,1.55,"power1.inOut");disegna(l4,22.45,.4,"power3.out");
-for(const g of ["#l3","#l4"]){tl.to(g+" .via:nth-child(1)",{strokeWidth:10,duration:.5,ease:"power2.inOut"},22.4);tl.to(g+" .via:nth-child(2)",{strokeWidth:4.5,duration:.5,ease:"power2.inOut"},22.4);}
-tl.fromTo("#scritta>path:not(.g7)",{opacity:0,y:26},{opacity:1,y:0,duration:.5,ease:"power3.out",stagger:.12},21.85);
-tl.fromTo("#scritta .g7",{opacity:0},{opacity:1,duration:.35},22.3);
-entra("#claim",22.7,.018);
-tl.fromTo("#bottone",{y:40,opacity:0},{y:0,opacity:1,duration:.5,ease:"back.out(1.6)"},23.25);tl.to("#bottone",{scale:1.05,duration:.3,yoyo:true,repeat:1,ease:"sine.inOut"},24.1);
+tocco(268,720,20);sale("#v2",20.3);tocco(230,832,21);sale("#v3",21.3);tocco(122,998,22);
+disegna(l3,22.35,1.6,"sine.inOut");disegna(l4,23.95,.4,"power3.out");
+for(const g of ["#l3","#l4"]){tl.to(g+" .via:nth-child(1)",{strokeWidth:10,duration:.5,ease:"power2.inOut"},23.9);tl.to(g+" .via:nth-child(2)",{strokeWidth:4.5,duration:.5,ease:"power2.inOut"},23.9);}
+tl.fromTo("#scritta>path:not(.g7)",{opacity:0,y:26},{opacity:1,y:0,duration:.5,ease:"power3.out",stagger:.12},23.35);
+tl.fromTo("#scritta .g7",{opacity:0},{opacity:1,duration:.35},23.8);
+entra("#claim",24.2,.018);
+tl.fromTo("#bottone",{y:40,opacity:0},{y:0,opacity:1,duration:.5,ease:"power4.out"},24.75);tl.to("#bottone",{scale:1.05,duration:.3,yoyo:true,repeat:1,ease:"sine.inOut"},25.6);
 mostra(0);
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;
