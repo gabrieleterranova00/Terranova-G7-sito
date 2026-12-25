@@ -25,7 +25,7 @@ const lupo = await logo("lupo.svg");
 const forme = [...lupo.matchAll(/<path d="([^"]+)"[^>]*?fill="([^"]+)"/g)].map(([, d, c]) => ({ d, occhio: c === "#83C3E3" }));
 if (forme.length !== 9) throw new Error(`lupo: attese 9 forme, trovate ${forme.length}`);
 const contorni = forme.flatMap(({ d }) => d.split(/(?=M)/).map((x) => x.trim()).filter(Boolean));
-const LUPO = `<svg id="lupo" viewBox="0 0 484 574"><g id="lupo-pieno">${forme.map((f) => `<path d="${f.d}" fill-rule="evenodd" fill="${f.occhio ? "#5fb4e6" : "#0f1c33"}"/>`).join("")}</g><g fill="none" stroke="#0f1c33" stroke-width="2.6" stroke-linejoin="round">${contorni.map((d) => `<path class="tratto" pathLength="1" d="${d}"/>`).join("")}</g></svg>`;
+const LUPO = `<svg id="lupo" viewBox="0 0 484 574"><g id="lupo-pieno">${forme.map((f) => `<path d="${f.d}" fill-rule="evenodd" fill="${f.occhio ? "#5fb4e6" : "#0f1c33"}"/>`).join("")}</g><g fill="none" stroke="#0f1c33" stroke-width="2.6" stroke-linejoin="round">${contorni.map((d) => `<path class="tratto" pathLength="1000" d="${d}"/>`).join("")}</g></svg>`;
 // scritta: lettere e G7 del marchio, in inchiostro scuro; la doppia linea la porta la linea che viaggia
 const SCRITTA = (await logo("scritta-elegante-piede.svg")).replace(/<g fill="url\(#b\)">.*?<\/g>/, "").replace(/#FFF"|#F4F0E8"|#CBC5BA"/g, '#0f1c33"').replace("<svg ", '<svg id="scritta" ').replace(/<g fill="#0f1c33" mask/, '<g class="g7" fill="#0f1c33" mask').replace(/<path fill="none" stroke="#0f1c33"/, '<path class="g7" fill="none" stroke="#0f1c33"');
 
@@ -55,9 +55,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#fbfbfa}
 .sx img{left:28px}.dx img{right:28px}
 .piu{font:600 92px/1 "M";width:80px;text-align:center}
 svg{overflow:visible}
-.tratto,.via{stroke-dasharray:1 1}
+.tratto,.via{stroke-dasharray:1000 1100}
 .via{fill:none;stroke-linejoin:round}
-.anello{fill:none;stroke:#3d9bd8;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:1 1}
+.anello{fill:none;stroke:#3d9bd8;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:1000 1100}
 #lupo{left:-345px;top:4640px;width:690px;height:818px}
 .serif{font:124px/1.1 "C";letter-spacing:.02em;white-space:nowrap;width:1200px;left:-600px;text-align:center}
 .serif div div{background:linear-gradient(180deg,#0f1c33 25%,#3d9bd8 105%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -112,14 +112,15 @@ const sf=svgEl("defs",{},$("#linee"));
 const via=(id,d)=>{const g=svgEl("g",{id},$("#linee")),q=svgEl("path",{d},g),n=q.getTotalLength(),N=Math.ceil(n/12),A=[],B=[];
   for(let i=0;i<=N;i++){const t=n*i/N,p=q.getPointAtLength(t),a=q.getPointAtLength(Math.max(0,t-2)),b=q.getPointAtLength(Math.min(n,t+2)),h=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/h,ny=(b.x-a.x)/h;A.push([p.x-nx*7,p.y-ny*7]);B.push([p.x+nx*13,p.y+ny*13]);}
   q.remove();const P=(v)=>"M"+v.map((c)=>c.map((x)=>x.toFixed(2)).join(" ")).join("L");
-  svgEl("path",{d:P(A),class:"via",pathLength:1,stroke:"#3d9bd8","stroke-width":20},g);svgEl("path",{d:P(B),class:"via",pathLength:1,stroke:"#0f1c33","stroke-width":7},g);return "#"+id+" .via";};
-const disegna=(sel,t,d,ease)=>tl.fromTo(sel,{strokeDashoffset:1.002},{strokeDashoffset:0,duration:d,ease},t);
+  svgEl("path",{d:P(A),class:"via",pathLength:1000,stroke:"#3d9bd8","stroke-width":20},g);svgEl("path",{d:P(B),class:"via",pathLength:1000,stroke:"#0f1c33","stroke-width":7},g);return "#"+id+" .via";};
+// lunghezza finta 1000 e non 1: GSAP arrotonda i px e con 1 il tratto comparirebbe di colpo
+const disegna=(sel,t,d,ease)=>tl.fromTo(sel,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease},t);
 const YL=12700+(166-26)*940/858,X=(x)=>-470+(x+4)*940/858;
 const l1=via("l1","M"+(L.x+30)+" "+L.y+"C"+(L.x+330)+" "+(L.y-60)+" 470 "+(L.y+120)+" 380 "+(L.y+520)+"C300 "+(L.y+900)+" -420 "+(L.y+760)+" -440 "+(L.y+1240)+"C-452 "+(L.y+1500)+" -380 4760 -205 4868");
 const l2=via("l2","M"+S.x+" "+S.y+"C"+(S.x-60)+" "+(S.y+210)+" 460 "+(S.y+420)+" 440 "+(S.y+760)+"C410 "+(S.y+1230)+" -470 9270 -430 9560C-400 9780 460 9560 470 9900C476 10120 330 10300 150 10400");
 const l3=via("l3","M120 11180C140 11560 470 11500 460 11800C448 12180 -900 11980 -900 12420C-900 12760 -780 "+YL+" -560 "+YL+"L"+X(368)+" "+YL);
 const l4=via("l4","M"+X(482)+" "+YL+"L560 "+YL);
-const anello=(id,p,rx,ry)=>svgEl("path",{id,class:"anello",pathLength:1,d:"M"+(p.x-rx*.5)+" "+(p.y-ry*.95)+"C"+(p.x+rx*1.1)+" "+(p.y-ry*1.35)+" "+(p.x+rx*1.35)+" "+(p.y+ry*.9)+" "+p.x+" "+(p.y+ry)+"C"+(p.x-rx*1.4)+" "+(p.y+ry*1.05)+" "+(p.x-rx*1.3)+" "+(p.y-ry*.9)+" "+(p.x+rx*.2)+" "+(p.y-ry*1.1)},$("#linee"));
+const anello=(id,p,rx,ry)=>svgEl("path",{id,class:"anello",pathLength:1000,d:"M"+(p.x-rx*.5)+" "+(p.y-ry*.95)+"C"+(p.x+rx*1.1)+" "+(p.y-ry*1.35)+" "+(p.x+rx*1.35)+" "+(p.y+ry*.9)+" "+p.x+" "+(p.y+ry)+"C"+(p.x-rx*1.4)+" "+(p.y+ry*1.05)+" "+(p.x-rx*1.3)+" "+(p.y-ry*.9)+" "+(p.x+rx*.2)+" "+(p.y-ry*1.1)},$("#linee"));
 anello("a1",G,34,36);anello("a2",L,30,32);
 
 // telecamera: [inizio, durata, x, y, zoom, curva]
@@ -140,7 +141,7 @@ tl.fromTo("#micro",{opacity:0,y:8},{opacity:1,y:0,duration:.25,ease:"power2.out"
 spunta("#p1",3.85);spunta("#p2",4.75);
 disegna("#a1",6.85,.5,"power2.inOut");disegna("#a2",8.6,.45,"power2.inOut");
 disegna(l1,9.15,1.15,"power1.inOut");
-tl.fromTo("#lupo .tratto",{strokeDashoffset:1.002},{strokeDashoffset:0,duration:.95,ease:"power2.inOut",stagger:.02},9.95);
+tl.fromTo("#lupo .tratto",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.95,ease:"power2.inOut",stagger:.02},10.08);
 tl.fromTo("#lupo-pieno",{opacity:0},{opacity:1,duration:.4,ease:"power1.inOut"},10.85);
 tl.fromTo("#lupo",{scale:.94},{scale:1,duration:.6,ease:"back.out(2.5)"},10.8);
 entraSerif();
