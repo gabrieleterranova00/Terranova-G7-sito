@@ -19,7 +19,7 @@ const monta = async ([i, [s, n, alone]]) => {
   const ci = (await fs.readdir(path.join(W, "f", s)).catch(() => [])).filter((x) => x.endsWith(".png")).length;
   if (ci < n) { console.log("manca", s, ci, "/", n); await run("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "color=0x0b1830:s=1080x1920:r=30", ...cod]); return; }
   await run("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-start_number", "0", "-i", path.join(W, "f", s, "%04d.png"), "-filter_complex",
-    `[0:v]scale=1080:1920:flags=lanczos,unsharp=5:5:.6:5:5:0,format=gbrp,split[a][b];[b]scale=270:480,curves=all='0/0 .55/0 1/1',gblur=sigma=10:steps=3,scale=1080:1920:flags=bicubic,format=gbrp[c];[a][c]blend=all_mode=screen:all_opacity=${alone},vignette=PI/9,noise=alls=3:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,eq=contrast=1.04:saturation=1.08`, ...cod]);
+    `[0:v]scale=1080:1920:flags=lanczos,unsharp=5:5:.6:5:5:0,format=gbrp,split[a][b];[b]scale=270:480,curves=all='0/0 .55/0 1/1',gblur=sigma=10:steps=3,scale=1080:1920:flags=bicubic,format=gbrp[c];[a][c]blend=all_mode=screen:all_opacity=${alone},curves=all='0/0 .25/.235 .75/.765 1/1',noise=alls=3:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, ...cod]);
 };
 if (process.argv[3] !== "riusa") { const coda = [...PIANI.entries()]; await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); })); }
 await fs.writeFile(path.join(M, "lista.txt"), pezzi.map((p) => `file '${p}'`).join("\n"));
@@ -37,10 +37,10 @@ const SCRITTA = (await fs.readFile(path.join(ROOT, "public/assets/img/logo/scrit
 const TEMPI = JSON.parse(await fs.readFile(path.join(QUI, "tempi-corto.json"), "utf8")), T = TEMPI.voci;
 const DID = [
   ["02-nome", "[250] Non vi dico / *il mio nome.*"], ["03-perche", "[250] Vi dico *perché*|[250] ho creato / *questo brand.*"],
-  ["01-scuola", "[250] Ho *18 anni,*|[250] e vado ancora / *a scuola.*"], ["04-volevo", "[215 blu] Volevo qualcosa|[215 blu] che mi *rappresentasse / davvero.*"],
+  ["01-scuola", "[170] Ho *18 anni,*|[170] e vado ancora / *a scuola.*"], ["04-volevo", "[215 blu] Volevo qualcosa|[215 blu] che mi *rappresentasse / davvero.*"],
   ["05-caso", "[1130] Non un / @logo a caso@|[1130] su una maglia."],
-  ["06-g", "[300] La *G* è l'iniziale / del mio nome."], ["07-sette", "[300] Il *7,* il mio / numero preferito."], ["08-insieme", "[300] *Insieme,* sono / il segno|[1240 blu] che mi rappresenta / *di più.*"],
-  ["09-linee", "[235] Per questo è in / *tutte e due* le linee:|[235] *elegante*|[235] e #sportiva.#"],
+  ["06-g", "[300] La *G* è l'iniziale / del mio nome."], ["07-sette", "[300] Il *7,* il mio / numero preferito."], ["08-insieme", "[300] *Insieme,* sono / il segno|[1180 blupolo] che mi / rappresenta / *di più.*"],
+  ["09-linee", "[235 scuro] Per questo è in / *tutte e due* le linee:|[1190 sinistra] *elegante*|[1190] e #sportiva.#"],
   ["10-lupo", "[215] *Il lupo,* invece, / è solo|[215] della linea / *elegante.*"], ["12-viva", "[190] Le dà / *un'identità viva,*|[1200] e la distingue|[1200] da quella / #sportiva.#"],
   ["13-frost", "[330] Lì il lupo / non c'è.|[330] C'è la scritta / *FROST.*"], ["14-ghiaccio", "[215] È lo stesso / *ghiaccio*|[215] che continua da / una linea *all'altra.*"]];
 const durata = async (n) => +(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path.join(W, "voce", `${n}.wav`)])).stdout;
@@ -67,12 +67,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #quadro{position:absolute;inset:0;transform-origin:50% 48%}#base{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
 .did{position:absolute;left:60px;width:960px;text-align:center;font:800 80px/1.12 "M";letter-spacing:-.025em;opacity:0;text-shadow:0 2px 4px rgba(2,8,20,.45),0 6px 44px rgba(2,8,20,.6)}
 .did.blu{color:#0f1c33;text-shadow:0 0 30px rgba(236,240,246,.95),0 0 12px rgba(236,240,246,.8)}.blu .g{color:#125a96}
+.did.blupolo{color:#0f1c33;text-shadow:none;left:20px;width:760px}.blupolo .g{color:#125a96}
+.did.sinistra{left:0;width:860px}.did.scuro{text-shadow:0 0 14px rgba(2,6,16,.95),0 0 30px rgba(2,6,16,.95),0 0 60px rgba(2,6,16,.9)}
 .w{display:inline-block;opacity:0;position:relative}.g{color:#a9ddff}.o{color:#f2cd8a}
 .s:after{content:"";position:absolute;left:-14px;right:-14px;top:54%;height:9px;background:#5cb8f2;transform:scaleX(var(--k,0));transform-origin:0 50%}
+#bordi{position:absolute;inset:0;background:radial-gradient(75% 62% at 50% 48%,rgba(2,6,16,0) 55%,rgba(2,6,16,.42) 130%)}
 #lampo{position:absolute;inset:0;background:#dff1ff;opacity:0}
 #sfuma{position:absolute;left:0;right:0;bottom:0;height:1000px;background:linear-gradient(to top,rgba(3,8,20,.88) 30%,rgba(3,8,20,0));opacity:0}
 #scritta{position:absolute;left:70px;top:1050px;width:940px;height:204px;overflow:visible}
-#claim{position:absolute;font:54px/1.2 "C";width:1080px;left:0;top:1262px;text-align:center;white-space:nowrap}
+#claim{position:absolute;font:51px/1.2 "C";width:1080px;left:0;top:1262px;text-align:center;white-space:nowrap}
 #bottone{position:absolute;left:250px;top:1372px;width:580px;text-align:center;padding:38px 0;background:#f4f8fc;color:#0f1c33;font:44px/1.2 "D";letter-spacing:.2em;text-indent:.2em}
 #onda{position:absolute;left:540px;top:1436px;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:5px solid #a9ddff;opacity:0}
 #sito{position:absolute;left:0;width:1080px;top:1540px;text-align:center;font:36px/1 "D";letter-spacing:.2em;text-indent:.2em;color:#cfe2f3}
@@ -80,6 +83,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <div id="root" data-composition-id="video" data-start="0" data-duration="${FINE.toFixed(3)}" data-width="1080" data-height="1920" data-fps="60">
 <audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="3"></audio>
 <div id="quadro"><video id="base" class="clip" src="assets/base.mp4" muted playsinline data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="0"></video></div>
+<div id="bordi"></div>
 <div id="film" class="clip" data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="1" style="position:absolute;inset:0">
 ${did}<div id="lampo"></div><div id="sfuma"></div>${SCRITTA}<div id="claim">Premi Avvisami, se credi in questo progetto.</div><div id="bottone">AVVISAMI</div><div id="onda"></div><div id="sito">SEVENFROST.IT</div>
 </div></div>

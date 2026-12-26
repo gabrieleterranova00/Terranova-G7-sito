@@ -314,7 +314,7 @@ elif scena in ("tshirt", "polo", "oro", "due", "ghiaccio", "finale"):
         _, L1 = capo("tshirt", (-.70, 0, 1.32), 7); _, L2 = capo("g7oro", (.70, 0, 1.32), -7)
         for x, m_, col in ((-.70, gh, (.75, .87, 1)), (.70, oro, (1, .84, .6))): cubo(mat("podio", (.03, .04, .07), .3), (x, 0, .10), (.86, .7, .20)); cubo(m_, (x, -.36, .03), (.86, .02, .03)); luce("SPOT", (x - .4, -2.2, 3.2), (x, 0, 1.3), 260, col, 30); luce("AREA", (x * 2.4, .9, 2.2), (x, 0, 1.4), 70, GHIACCIO if x < 0 else ORO, .8)
         def anima(t):
-            a, b = morbido(fra(t, .08, .52)), morbido(fra(t, .60, .80)); p = mix((.25, -3.5, 1.25), tuple(L1 + Vector((-.22 - .1 * t, -1.0, .05))), a); v = mix((0, 0, 1.36), tuple(L1 + Vector((-.06, 0, 0))), a); p = mix(p, tuple(L2 + Vector((.40 - .5 * t, -1.35 + .1 * t, .02))), b); v = mix(v, tuple(L2), b); guarda(p, v, 28 + 8 * a, None, 4 * math.sin(math.pi * b) - 3 * a * (1 - b))
+            a, b = morbido(fra(t, .08, .52)), morbido(fra(t, .71, .86)); p = mix((.25, -3.5, 1.25), tuple(L1 + Vector((-.22 - .1 * t, -1.0, .05))), a); v = mix((0, 0, 1.36), tuple(L1 + Vector((-.06, 0, 0))), a); p = mix(p, tuple(L2 + Vector((.40 - .5 * t, -1.35 + .1 * t, .02))), b); v = mix(v, tuple(L2), b); guarda(p, v, 28 + 8 * a, None, 4 * math.sin(math.pi * b) - 3 * a * (1 - b))
     elif scena == "ghiaccio":
         # il filo di luce passa dal maglione col lupo alla maglia FROST7
         cade = sala(y=3.4); _, L1 = capo("maglione", (-.72, .1, 1.30), 10); _, L2 = capo("spalle", (.72, .1, 1.30), -8, luce_=.38); fili = binario([(-3.4 + i * .06, .42 + .10 * math.sin(i / 10), 1.28 + .16 * math.sin(i / 17)) for i in range(121)], .016)
