@@ -1,6 +1,8 @@
 # Set 3D del video «immersivo» (30 fps). Uso, con bpy 5.1 (pip install bpy==5.1.2):
 #   python immersivo3d.py <scena> <uscita> <cartella mh di figura.py> <cartella loghi> [fotogramma ...]
-# Scene: scuola volto quaderno caso g7 linee lupo occhi frost
+# Scene lunghe: scuola volto quaderno caso g7 linee lupo occhi frost
+# Scene del video corto (senza figure, con i capi e i ricami veri): filo aula tshirt g7b polo oro due lupo2 filolupo frost2 ghiaccio finale
+#   <cartella loghi> deve contenere anche ricamo-g7.png, ricamo-lupo.png, lupo-filo.png; i capi stanno in CAPI=<cartella con tshirt maglione polo g7oro spalle .png>
 import sys, os, math, random, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figura import *
@@ -8,7 +10,9 @@ from PIL import Image, ImageDraw
 
 scena, out, MH, LOGHI = sys.argv[1:5]; solo = [int(a) for a in sys.argv[5:]]
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); SVG = os.path.join(ROOT, "public/assets/img/logo/")
-DUR = dict(scuola=2.9, volto=2.1, quaderno=3.1, caso=2.5, g7=7.9, linee=4.2, lupo=6.5, occhi=3.6, frost=6.1)
+DUR = dict(scuola=2.9, volto=2.1, quaderno=3.1, caso=2.5, g7=7.9, linee=4.2, lupo=6.5, occhi=3.6, frost=6.1,
+    **{k: v / 30 for k, v in dict(filo=102, aula=138, tshirt=65, g7b=156, polo=37, due=102, lupo2=83, filolupo=49, oro=42, frost2=71, ghiaccio=87, finale=174).items()})
+CORTO = scena in ("filo", "aula", "tshirt", "g7b", "polo", "oro", "due", "lupo2", "filolupo", "frost2", "ghiaccio", "finale")
 FRAMES = round(DUR[scena] * 30); random.seed(7); os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; C = S.collection
 GHIACCIO, BLU, ORO, AVORIO = (0.10, 0.42, 0.90), (0.010, 0.022, 0.060), (0.95, 0.55, 0.12), (0.85, 0.83, 0.78)
@@ -105,10 +109,10 @@ def cristallo(r, lati=6):
     v = [(r * math.cos(i * 2 * math.pi / lati), r * math.sin(i * 2 * math.pi / lati), 0) for i in range(lati)]; v += [(x * .72, y * .72, .72) for x, y, _ in v] + [(0, 0, 1)]
     f = [(i, (i + 1) % lati, (i + 1) % lati + lati, i + lati) for i in range(lati)] + [(i + lati, (i + 1) % lati + lati, 2 * lati) for i in range(lati)]
     me = bpy.data.meshes.new("cr"); me.from_pydata(v, [], f); return me
-def neve(n, box, forza=1.2):
+def neve(n, box, forza=1.2, grana=1.0):
     me = bpy.data.meshes.new("neve"); a = 1; me.from_pydata([(a, 0, 0), (-a, 0, 0), (0, a, 0), (0, -a, 0), (0, 0, a), (0, 0, -a)], [], [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]); me.materials.append(mat("neve", (.7, .85, 1), .5, 0, forza)); r = []
     for _ in range(n):
-        p = [random.uniform(*b) for b in box]; s = random.uniform(.008, .024); r.append((metti(me, None, p, (0, 0, 0), (s, s, s)), p, random.uniform(.4, 1.0)))
+        p = [random.uniform(*b) for b in box]; s = random.uniform(.008, .024) * grana; r.append((metti(me, None, p, (0, 0, 0), (s, s, s)), p, random.uniform(.4, 1.0)))
     def cade(t):
         h = box[2][1] - box[2][0]
         for o, p, v in r: o.location = (p[0] + math.sin(t * 1.4 + p[2]) * .18, p[1], box[2][0] + (p[2] - box[2][0] - t * v) % h)
@@ -196,12 +200,12 @@ elif scena == "caso":
     luce("AREA", (-2, -3.4, 3.4), (0, 0, 1.4), 170, (.85, .92, 1), 2.5); luce("AREA", (3, 1.8, 3.2), (0, 0, 1.4), 90, GHIACCIO, 2); cubo(mat("led", GHIACCIO, .5, 0, 9), (0, 2.45, .08), (16, .04, .05))
     def anima(t):
         e = .5 * t + .5 * morbido(t); x = -2.5 + 3.9 * e; guarda((x - .55, -2.35, 1.42), (x + .25, 0, 1.46), 30, (2.45, 3.2), -2 + 2 * e)
-elif scena == "g7":
+elif scena in ("g7", "g7b"):
     cielo((.003, .006, .016), 1); parete(mat("pav", (.006, .010, .022), .10), (-14, -10, 0), (28, 0, 0), (0, 30, 0), 2, 2, 0); parete(mat("fondo", (.010, .018, .042), .7), (-14, 9, 0), (28, 0, 0), (0, 0, 22), 20, 16, .5)
     k = .0135; zc = .12 + (208 - 116) * k; mg, ms = mat("mg", (.38, .70, 1.0), .4, 0, 0), mat("ms", (.02, .24, 1.0), .4, 0, 0); g, s, cop = g7_tubi(mg, ms, k, (0, 0, zc)); lg = luce("AREA", (0, -3, 3), (0, 0, 1.3), 40, (.5, .7, 1), 3); luce("AREA", (0, 7, 5), (0, 9, 3), 160, GHIACCIO, 5)
     schegge = [(metti(cristallo(.25), mat("sch", (.12, .30, .62), .15, .6) if i == 0 else bpy.data.materials["sch"], sc=(q, q, q * 2)), random.uniform(0, 6.28), random.uniform(1.6, 5), random.uniform(.2, 4.6), random.uniform(.05, .3)) for i in range(60) for q in [random.uniform(.03, .11)]]
     def anima(t):
-        s_ = t * DUR["g7"]; f = 0 if s_ < .12 else (.55 if s_ < .2 else .1 if s_ < .28 else 1); accendi(mg, 2.6 * f + 5 * (1 - fra(s_, 5.3, 5.9)) * fra(s_, 5.2, 5.3))
+        s_ = t * DUR["g7"] if scena == "g7" else float(np.interp(t * DUR["g7b"], [0, 2.10, 4.22, 5.2], [.12, 2.62, 5.25, 7.0])); f = 0 if s_ < .12 else (.55 if s_ < .2 else .1 if s_ < .28 else 1); accendi(mg, 2.6 * f + 5 * (1 - fra(s_, 5.3, 5.9)) * fra(s_, 5.2, 5.3))
         c = fra(s_, 2.25, 2.62); y = 5.2 * (1 - c * c); r = fra(s_, 2.62, 3.1); y += .16 * math.sin(r * math.pi) * (1 - r); u = morbido(fra(s_, 4.75, 5.25)); x7 = 2.0 * (1 - u); xg = -.95 * morbido(fra(s_, 1.9, 2.5)) * (1 - u)
         accendi(ms, 0 if s_ < 2.2 else 2.4 + 9 * (1 - fra(s_, 2.62, 3.0)) * (s_ >= 2.62) + 5 * (1 - fra(s_, 5.25, 5.8)) * (s_ >= 5.25))
         for o in g: o.location.x = xg
@@ -226,8 +230,109 @@ elif scena == "linee":
     luce("AREA", (0, -5.5, .9), (0, 0, 1.35), 60, (.9, .95, 1), 3)
     def anima(t):
         e = morbido(t); w = morbido(fra(t, .22, .62)); z = morbido(fra(t, .68, 1)); x = -1.15 + 2.3 * w - 1.15 * z; guarda((x * 1.05 + .25 * (1 - 2 * e) * (1 - z), -2.15 - .15 * math.sin(math.pi * w) - 3.45 * z, 1.50 + .05 * z), (x, 0, 1.42 - .10 * z), 34 - 6 * z)
+elif scena in ("filo", "filolupo"):
+    # ricamo vero in macro: i fili hanno spessore, una lama di luce li percorre
+    import cv2
+    lupo_ = scena == "filolupo"; im = os.path.join(LOGHI, "ricamo-lupo.png" if lupo_ else "ricamo-g7.png"); g = cv2.imread(im, 0).astype(np.float32) / 255; cielo((.02, .04, .09), .5)
+    a, b, N = 100, 2300, 1100; z = cv2.GaussianBlur(cv2.resize(g[a:b, a:b], (N, N), interpolation=cv2.INTER_AREA), (0, 0), 1.1); filo_ = np.clip((cv2.GaussianBlur(z, (0, 0), 2.2) - .22) / .30, 0, 1)
+    zz = filo_ * .0075 + z * .0055; u = np.linspace(a / 2400, b / 2400, N); X, Y = np.meshgrid(u - .5, .5 - u); me = bpy.data.meshes.new("ricamo")
+    i = np.arange(N * N).reshape(N, N); F4 = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4); me.from_pydata(np.stack([X, Y, zz], -1).reshape(-1, 3).tolist(), [], F4.tolist()); l = me.uv_layers.new(); co = np.stack([X + .5, Y + .5], -1).reshape(-1, 2)[F4.reshape(-1)]; l.data.foreach_set("uv", co.reshape(-1).astype(np.float32)); me.polygons.foreach_set("use_smooth", [True] * len(F4))
+    m = bpy.data.materials.new("ricamo"); m.use_nodes = True; n, k = m.node_tree.nodes, m.node_tree.links; B, x = n["Principled BSDF"], n.new("ShaderNodeTexImage"); x.image = bpy.data.images.load(im); x.interpolation = "Cubic"; k.new(x.outputs["Color"], B.inputs["Base Color"]); B.inputs["Roughness"].default_value = .42; B.inputs["Sheen Weight"].default_value = .5; metti(me, m)
+    pf = bpy.data.meshes.new("fondo"); pf.from_pydata([(-3, -3, .001), (3, -3, .001), (3, 3, .001), (-3, 3, .001)], [], [(0, 1, 2, 3)]); metti(pf, mat("fondo", (.008, .012, .022), .9))
+    lama = luce("AREA", (-1, 0, .16), (0, 0, 0), 2.0, (.92, .97, 1), .22); luce("AREA", (.9, .7, .35), (0, 0, 0), 8, GHIACCIO, .5); luce("AREA", (-.5, -.9, .7), (0, 0, 0), 7, (.86, .93, 1), .6)
+    def anima(t):
+        e = esce(t) * .75 + t * .25; q = -1 + 2.0 * morbido(min(1, t * 1.15)); lama.location = (q * .75, .25 - .2 * t, .17); lama.rotation_euler = (Vector((q * .12, 0, 0)) - lama.location).to_track_quat("-Z", "Y").to_euler()
+        if lupo_: p, v = mix((.10, -.20, .13), (-.05, -.30, .66), e), mix((.05, .05, .0), (0, .035, 0), e)
+        else: p, v = mix((-.16, -.12, .055), (.05, -.27, .66), e), mix((-.055, .035, .004), (0, .045, 0), e)
+        guarda(p, v, 40, ((Vector(p) - Vector(v)).length, 1.6 + 5 * e), (14 if lupo_ else -26) * (1 - e))
+elif scena == "aula":
+    aula(); cielo((.012, .022, .05), .5); neon, bianco = mat("neon", (.08, .40, 1), .4, 0, 7), mat("bianco", (.75, .9, 1), .4, 0, 6)
+    nodi = [(1.15, 8.5, .03), (1.15, 3.2, .03), (1.05, 1.2, .03), (.80, .15, .10), (.72, -.25, .60), (.60, -.42, .785), (.34, -.43, .778), (.235, -.40, .776)]
+    def curva(P, u):
+        u = min(max(u, 0), 1) * (len(P) - 1); i = min(int(u), len(P) - 2); q = u - i; a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        return tuple(.5 * (2 * B + (C_ - A) * q + (2 * A - 5 * B + 4 * C_ - D) * q * q + (3 * B - A - 3 * C_ + D) * q ** 3) for A, B, C_, D in zip(a, b, c, d))
+    L = [curva(nodi, i / 140) for i in range(141)]; fili = [tubo(neon, L, .011), tubo(bianco, [(x + .035, y + .012, z) for x, y, z in L], .004)]; luce("AREA", (-.6, -1.0, 1.6), (0, -.42, .77), 5, (.8, .9, 1), .5)
+    k = .00098; ink = mat("ink", (.012, .05, .20), .45); pos = (.118, -.425, .7735); g, s_, cop = g7_tubi(ink, ink, k, pos, True)
+    for o in cop: o.hide_render = True
+    tratti = [(o, .50 + .40 * a, .50 + .40 * b) for o, (a, b) in zip(g + [q for q in s_ if q not in cop], [(.02, .40), (.40, .48), (.50, .60), (.60, .63), (.66, .71), (.71, .88), (.88, .95)])]
+    PC, VC = [(1.5, 7.4, .55), (1.25, 4.3, .75), (.95, 1.9, 1.15), (.50, .35, 1.38), (.24, -.16, 1.17), (.185, -.27, 1.07)], [(.3, -1, 1.25), (.2, -1.2, 1.15), (.1, -.8, .95), (.10, -.42, .78), (.112, -.425, .772), (.112, -.425, .772)]
+    def anima(t):
+        u = .80 * (1 - (1 - min(1, t / .56)) ** 1.9) + .20 * morbido(fra(t, .30, 1)); p, v = curva(PC, u), curva(VC, u); guarda(p, v, 24 + 18 * morbido(fra(t, .2, .6)), ((Vector(v) - Vector(p)).length, 2.8), 9 * math.sin(math.pi * fra(t, 0, .5)) - 7 * fra(t, .5, 1))
+        for o in fili: o.data.bevel_factor_mapping_end = "SPLINE"; o.data.bevel_factor_end = .45 + .55 * esce(fra(t, 0, .5))
+        for o, a, b in tratti: f = morbido(fra(t, a, b)); o.data.bevel_factor_end = max(f, 1e-4); o.hide_render = f <= 0
+elif scena in ("tshirt", "polo", "oro", "due", "ghiaccio", "finale"):
+    import cv2
+    CARTELLA = os.environ["CAPI"]; ALTO = {"tshirt": 1522, "maglione": 1378, "g7oro": 1403, "polo": 1497, "spalle": 1500}
+    # logo ricamato [file, altezza, x, y, quanto schiarire] come frazione della maglia (stessi punti del catalogo)
+    PETTO = {"tshirt": ("g7-filo.png", 30 / 520, .642, .265, 1), "maglione": ("lupo-filo.png", 29 / 520, .649, .282, 1), "polo": ("g7-filo.png", 30 / 520, .657, .279, .30)}
+    def capo(nome, pos, giro=0.0, alto=.80, luce_=.55):
+        """Il capo vero (foto ritagliata) gonfiato: la distanza dal bordo dà il volume. Restituisce gli oggetti e il punto del logo."""
+        f = os.path.join(CARTELLA, nome + ".png"); im = cv2.imread(f, cv2.IMREAD_UNCHANGED); A = im[..., 3]; ys, xs = np.where(A > 128); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max(); H, W = im.shape[:2]; px = alto / (y1 - y0)
+        d = cv2.distanceTransform((cv2.GaussianBlur(A, (0, 0), 2) > 128).astype(np.uint8), cv2.DIST_L2, 5); d = cv2.GaussianBlur(d, (0, 0), 6); q = np.clip(d / 210, 0, 1); z = np.sqrt(1 - (1 - q) ** 2) * 125 * px
+        grigio = cv2.GaussianBlur(im[..., :3].mean(-1).astype(np.float32), (0, 0), 5); z = z + (grigio - cv2.GaussianBlur(grigio, (0, 0), 45)) / 255 * (.10 if nome != "g7oro" else .02) * (A > 128)
+        P = 7; gx, gy = np.arange(x0 - 6, x1 + 7, P), np.arange(y0 - 6, y1 + 7, P); U, V = np.meshgrid(gx, gy); Z = z[np.clip(V, 0, H - 1), np.clip(U, 0, W - 1)]; ny, nx = U.shape
+        vx = np.stack([(U - (x0 + x1) / 2) * px, -Z, ((y0 + y1) / 2 - V) * px], -1).reshape(-1, 3); i = np.arange(ny * nx).reshape(ny, nx); F4 = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
+        dentro = (cv2.dilate(A, np.ones((9, 9)))[np.clip(V, 0, H - 1), np.clip(U, 0, W - 1)] > 20).reshape(-1); F4 = F4[dentro[F4].any(1)]
+        me = bpy.data.meshes.new(nome); me.from_pydata(vx.tolist(), [], F4.tolist()); l = me.uv_layers.new(); l.data.foreach_set("uv", np.stack([(U + .5) / W, 1 - (V + .5) / H], -1).reshape(-1, 2)[F4.reshape(-1)].reshape(-1).astype(np.float32)); me.polygons.foreach_set("use_smooth", [True] * len(F4))
+        def stoffa(file, chiaro, em, ruv, velo=.25):
+            m = bpy.data.materials.new("stoffa"); m.use_nodes = True; n, k = m.node_tree.nodes, m.node_tree.links; b, x = n["Principled BSDF"], n.new("ShaderNodeTexImage"); x.image = bpy.data.images.load(file, check_existing=True); h = n.new("ShaderNodeHueSaturation"); h.inputs["Value"].default_value = chiaro; k.new(x.outputs["Color"], h.inputs["Color"])
+            k.new(h.outputs["Color"], b.inputs["Base Color"]); k.new(x.outputs["Alpha"], b.inputs["Alpha"]); k.new(h.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = em; b.inputs["Roughness"].default_value = ruv; b.inputs["Sheen Weight"].default_value = velo; b.inputs["Specular IOR Level"].default_value = .25 if velo < .2 else .5; return m
+        scuro = nome in ("tshirt", "maglione", "g7oro"); r = [metti(me, stoffa(f, .62 if scuro and nome != "g7oro" else .75 if scuro else 1.0, luce_, .8, .05 if scuro else .25))]; punto = Vector((0, -.12, .1))
+        if nome in PETTO:
+            lf, ha, fx, fy, ch = PETTO[nome]; li = cv2.imread(os.path.join(LOGHI, lf), cv2.IMREAD_UNCHANGED); lh = ha * (y1 - y0); lw = lh * li.shape[1] / li.shape[0]; cx, cy = x0 + fx * (x1 - x0), y0 + fy * (y1 - y0); G = 24; UU, VV = np.meshgrid(np.linspace(cx - lw / 2, cx + lw / 2, G), np.linspace(cy - lh / 2, cy + lh / 2, G))
+            ZZ = z[VV.astype(int), UU.astype(int)] + .0022; co = np.stack([(UU - (x0 + x1) / 2) * px, -ZZ, ((y0 + y1) / 2 - VV) * px], -1).reshape(-1, 3); i = np.arange(G * G).reshape(G, G); Q = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4); ml = bpy.data.meshes.new("logo"); ml.from_pydata(co.tolist(), [], Q.tolist()); l = ml.uv_layers.new(); uv = np.stack(np.meshgrid(np.linspace(0, 1, G), np.linspace(1, 0, G)), -1).reshape(-1, 2); l.data.foreach_set("uv", uv[Q.reshape(-1)].reshape(-1).astype(np.float32))
+            r.append(metti(ml, stoffa(os.path.join(LOGHI, lf), ch, .75, .45))); punto = Vector(co[G * G // 2 + G // 2].tolist())
+        elif nome == "g7oro": punto = Vector(((.503 - .5) * (x1 - x0) * px, -z[int(y0 + .302 * (y1 - y0)), int((x0 + x1) / 2)], (.5 - .302) * alto))
+        elif nome == "spalle": punto = Vector((0, -z[int(y0 + .30 * (y1 - y0)), int((x0 + x1) / 2)], .2 * alto))
+        R = Matrix.Rotation(math.radians(giro), 4, "Z")
+        for o in r: o.matrix_world = Matrix.Translation(pos) @ R
+        return r, Vector(pos) + (R @ punto)
+    def sala(fondo=(.010, .024, .062), y=2.6):
+        """Pavimento di ghiaccio lucido, cristalli ai lati, controluce."""
+        cielo((.004, .010, .026), 1); pv = mat("pav", (.010, .024, .055), .07, .2); parete(pv, (-9, -6, 0), (18, 0, 0), (0, 14, 0), 26, 22, .012); parete(mat("fondo", fondo, .7), (-9, y + 2, 0), (18, 0, 0), (0, 0, 8), 13, 7, .5)
+        vetri = [mat("cr%d" % i, c, .10, .3) for i, c in enumerate([(.06, .20, .50), (.02, .08, .26), (.30, .55, .85)])]; fm = [cristallo(.2) for _ in vetri]
+        for f_, m_ in zip(fm, vetri): f_.materials.append(m_)
+        for i in range(46):
+            l_ = random.choice((-1, 1)); x = l_ * random.uniform(1.15, 3.6); h = random.uniform(.5, 1.5) * (.6 + abs(x) * .4); metti(random.choice(fm), None, (x, random.uniform(.9, y + 1.2), -.05), (random.uniform(-.2, .2), l_ * random.uniform(-.05, .4), random.uniform(0, 3)), (h * .5, h * .5, h))
+        dietro = luce("AREA", (0, y + 1.2, 1.6), (0, 0, 1.5), 150, GHIACCIO, 3); dietro.visible_glossy = False; muro = luce("AREA", (0, y + .4, .1), (0, y + 2, 1.7), 130, (.12, .42, 1), 2.5); muro.visible_glossy = False; luce("AREA", (-2.4, 1.0, 2.4), (0, 0, 1.2), 90, (.45, .72, 1), 1.2); luce("AREA", (2.4, 1.0, 2.4), (0, 0, 1.2), 90, (.45, .72, 1), 1.2)
+        return neve(260, ((-2.8, 2.8), (.55, 3.0), (0, 3.2)), .9, .36)
+    neon, bianco = mat("neon", (.08, .40, 1), .4, 0, 8), mat("bianco", (.75, .9, 1), .4, 0, 6)
+    def binario(P, r=.013): return [tubo(neon, P, r), tubo(bianco, [(x, y, z - .045) for x, y, z in P], r * .36)]
+    ondula = lambda y, z: [(-6 + i * .1, y + .15 * math.sin(i / 14), z + .05 * math.sin(i / 11)) for i in range(121)]
+    if scena in ("tshirt", "polo", "oro"):
+        cade = sala(); c, L = capo("g7oro" if scena == "oro" else scena, (0, 0, 1.28), {"tshirt": -6, "polo": 8, "oro": -10}[scena]); binario(ondula(.42, 1.02)); luce("AREA", (-1.3, -1.8, 2.3), (0, 0, 1.3), 13 if scena == "polo" else 38, (.93, .97, 1), .8); lama = luce("SPOT", (1.2, -1.4, 1.9), tuple(L), 22 if scena == "polo" else 60, (.8, .92, 1), 24)
+        def anima(t):
+            cade(t * 2); e = .75 * esce(t) + .25 * t
+            if scena == "tshirt": p, v = mix((-1.05, -.95, .92), (.30, -.92, 1.56), e), mix((-.12, 0, 1.22), tuple(L + Vector((-.03, 0, -.02))), e); guarda(p, v, 34 + 12 * e, ((Vector(p) - Vector(v)).length, 3.5), 8 * (1 - e))
+            elif scena == "oro": p, v = mix((-.62, -.62, 1.62), (.20, -1.22, 1.40), e), mix(tuple(L + Vector((-.10, 0, 0))), (0, 0, 1.36), e); guarda(p, v, 36, ((Vector(p) - Vector(v)).length, 3.2), 8 * (1 - e))
+            else: p, v = mix((.75, -1.25, 1.30), (-.02, -.60, 1.50), e), mix((.04, 0, 1.36), tuple(L), e); guarda(p, v, 40, ((Vector(p) - Vector(v)).length, 3.2), -9 * (1 - e))
+    elif scena == "due":
+        cielo((.006, .010, .024), 1); parete(mat("pav", (.012, .016, .030), .07, .2), (-9, -7, 0), (18, 0, 0), (0, 10, 0), 22, 14, .008)
+        parete(mat("sx", (.020, .050, .135), .7), (-9, 2.2, 0), (9, 0, 0), (0, 0, 9), 10, 10, .25); parete(mat("dx", (.026, .022, .020), .7), (0, 2.2, 0), (9, 0, 0), (0, 0, 9), 10, 10, .25); gh, oro = mat("gh", GHIACCIO, .4, 0, 9), mat("oro", ORO, .4, 0, 6)
+        for m_, xs in ((gh, (-2.3, -1.25, -.16)), (oro, (.16, 1.25, 2.3))):
+            for x in xs: cubo(m_, (x, 1.7, 4), (.028, .028, 8))
+        _, L1 = capo("tshirt", (-.70, 0, 1.32), 7); _, L2 = capo("g7oro", (.70, 0, 1.32), -7)
+        for x, m_, col in ((-.70, gh, (.75, .87, 1)), (.70, oro, (1, .84, .6))): cubo(mat("podio", (.03, .04, .07), .3), (x, 0, .10), (.86, .7, .20)); cubo(m_, (x, -.36, .03), (.86, .02, .03)); luce("SPOT", (x - .4, -2.2, 3.2), (x, 0, 1.3), 260, col, 30); luce("AREA", (x * 2.4, .9, 2.2), (x, 0, 1.4), 70, GHIACCIO if x < 0 else ORO, .8)
+        def anima(t):
+            a, b = morbido(fra(t, .08, .52)), morbido(fra(t, .60, .80)); p = mix((.25, -3.5, 1.25), tuple(L1 + Vector((-.22 - .1 * t, -1.0, .05))), a); v = mix((0, 0, 1.36), tuple(L1 + Vector((-.06, 0, 0))), a); p = mix(p, tuple(L2 + Vector((.40 - .5 * t, -1.35 + .1 * t, .02))), b); v = mix(v, tuple(L2), b); guarda(p, v, 28 + 8 * a, None, 4 * math.sin(math.pi * b) - 3 * a * (1 - b))
+    elif scena == "ghiaccio":
+        # il filo di luce passa dal maglione col lupo alla maglia FROST7
+        cade = sala(y=3.4); _, L1 = capo("maglione", (-.72, .1, 1.30), 10); _, L2 = capo("spalle", (.72, .1, 1.30), -8, luce_=.38); fili = binario([(-3.4 + i * .06, .42 + .10 * math.sin(i / 10), 1.28 + .16 * math.sin(i / 17)) for i in range(121)], .016)
+        for x, c_ in ((-.72, 60), (.72, 26)): luce("SPOT", (x - .5, -2.2, 2.7), (x, 0, 1.3), c_ * 3, (.85, .94, 1), 34)
+        def anima(t):
+            cade(t * 2.5); e = morbido(fra(t, .22, .72)); d = t * .10; p = mix(tuple(L1 + Vector((-.25 + d, -.72, .03))), tuple(L2 + Vector((.30 - d * 2.2, -1.28 - .1 * t, .06))), e); p = (p[0], p[1] - 1.0 * math.sin(math.pi * e), p[2]); v = mix(tuple(L1 + Vector((-.03, 0, 0))), tuple(L2 + Vector((0, 0, -.03))), e); guarda(p, v, 34, None, 5 * math.sin(math.pi * e))
+            for o in fili: o.data.bevel_factor_mapping_end = "SPLINE"; o.data.bevel_factor_end = .30 + .70 * morbido(fra(t, .05, .65))
+    else:
+        cade = sala(y=3.0); G_ = [capo("maglione", (-.53, .30, 1.60), 9)[0], capo("g7oro", (.53, .30, 1.60), -9)[0], capo("polo", (0, 0, 1.56), 0, luce_=.42)[0]]; binario(ondula(.95, 1.45), .012)
+        for x, en in ((-.7, 330), (.7, 330), (0, 45)): luce("SPOT", (x * 1.4, -2.4, 3.4), (x * .6, .2, 1.6), en, (.88, .95, 1), 32)
+        base = [[o.matrix_world.copy() for o in g_] for g_ in G_]
+        def anima(t):
+            cade(t * 5); u = esce(min(1, t * 3.2))
+            for i, (g_, b_) in enumerate(zip(G_, base)):
+                for o, m_ in zip(g_, b_): o.matrix_world = Matrix.Translation(((-1, 1, 0)[i] * .9 * (1 - u), -.5 * (1 - u) * (i == 2), .012 * math.sin(t * 9 + i * 2))) @ m_
+            a = math.radians(-13 + 17 * (.6 * t + .4 * esce(t))); d = 3.30 - .40 * esce(t) - .12 * t; guarda((math.sin(a) * d, .1 - math.cos(a) * d, 1.42), (.02, .1, 1.24), 34)
 else:
-    cielo((.004, .011, .030), 1); parete(mat("suolo", (.035, .085, .19), .20, .3), (-40, -30, 0), (80, 0, 0), (0, 130, 0), 60, 90, .10)
+    cielo((.004, .011, .030), 1); parete(mat("suolo", (.035, .085, .19) if not CORTO else (.012, .035, .095), .20 if not CORTO else .15, .3), (-40, -30, 0), (80, 0, 0), (0, 130, 0), 60, 90, .10 if not CORTO else .022)
     ms = [mat("gh%d" % i, c, .18, .45) for i, c in enumerate([(.07, .20, .48), (.025, .085, .26), (.24, .46, .78)])]; lume = mat("vena", GHIACCIO, .3, 0, 5); forme = [cristallo(.2) for _ in ms] + [cristallo(.16)]
     for f, m in zip(forme, ms + [lume]): f.materials.append(m)
     def bosco(y0, y1, n, largo):
@@ -246,15 +351,17 @@ else:
     def monolite(y, l, h):
         p = [(-l / 2, 0), (-l * .56, h * .45), (-l * .36, h * .93), (-l * .08, h * 1.06), (l * .22, h * .97), (l * .46, h * .72), (l * .55, h * .3), (l / 2, 0)]; me = bpy.data.meshes.new("mono"); n = len(p)
         me.from_pydata([(x, y + .0 * z, z) for x, z in p] + [(x * 1.12, y + 2.6, z * .94) for x, z in p], [], [tuple(range(n))[::-1]] + [(i, i + 1, i + 1 + n, i + n) for i in range(n - 1)]); return metti(me, mat("mono", (.010, .030, .085), .62, .0))
-    if scena in ("lupo", "occhi"):
+    if scena in ("lupo", "lupo2", "occhi"):
         bosco(-6, 38, 230, 1.9); A = 7.2; iride = lupo(29.2, A)
         for o in [o for o in C.objects if o.type == "CURVE"]: o.location.z += 1.1
-        monolite(29.6, 12, 11); cade = neve(420 if scena == "lupo" else 260, ((-5, 5), (-6, 27), (0, 9))); luce("AREA", (-9, 21, 8), (0, 29, 5), 2300, (.80, .92, 1), 4); luce("AREA", (8, 23, 3), (0, 29, 5), 1500, GHIACCIO, 4); luce("AREA", (0, 36, 8), (0, 29, 12), 5000, GHIACCIO, 9)
+        monolite(29.6, 12, 11); cade = neve(260 if scena == "occhi" else 420, ((-5, 5), (-6, 27), (0, 9))); luce("AREA", (-9, 21, 8), (0, 29, 5), 2300, (.80, .92, 1), 4); luce("AREA", (8, 23, 3), (0, 29, 5), 1500, GHIACCIO, 4); luce("AREA", (0, 36, 8), (0, 29, 12), 5000, GHIACCIO, 9)
         F = Figura(MH); v = F.posa({**BRACCIA, "root": [("Z", 180)], "neck01": [("X", 14)]}, (0, 0, 0)); o = veste(F, v, VESTITI())
-        for q in o.values(): q.location = (.35, 15.5, 0)
+        for q in o.values(): q.location = (.35, 15.5, 0); q.hide_render = CORTO
         luce("SPOT", (2.5, 13, 5), (.35, 15.5, 1), 300, (.8, .9, 1), 30); cubo(mat("bin", GHIACCIO, .4, 0, 8), (-.05, 10, .12), (.09, 38, .03)); cubo(mat("bin2", (.8, .9, 1), .4, 0, 6), (.09, 10, .12), (.03, 38, .03))
         def anima(t):
             s_ = t * DUR[scena]; cade(s_ + (0 if scena == "lupo" else 9))
+            if scena == "lupo2":
+                e = .55 * esce(t) + .45 * t; accendi(iride, 9 * morbido(fra(t, .50, .70))); w = morbido(fra(t, .30, 1)); guarda((mix((.55,), (-.35,), w)[0], -4 + 21.5 * e, .42 + 2.6 * w), (0, 29, 1.2 + 3.7 * w), 22, None, 9 * (1 - e) * math.sin(1.2 + t * 4)); return
             if scena == "lupo": e = morbido(t) * .8 + t * .2; accendi(iride, 7 * morbido(fra(t, .55, .72))); guarda((mix((-.9,), (-.1,), e)[0] + .3 * math.sin(t * 3), -5 + 16.6 * e, 1.1 + 1.0 * e), (0, 29, 2.2 + 2.6 * e), 24, None, 3 * math.sin(t * 3.4))
             else: e = morbido(t); accendi(iride, 7 + 9 * morbido(fra(t, .1, .5)) + 1.2 * math.sin(s_ * 5)); a = math.radians(-26 + 38 * e); d = 10.6 - 2.2 * e; guarda((math.sin(a) * d, 29 - math.cos(a) * d, 3.6 + 1.2 * e), (0, 29, 5.0), 26)
     else:
@@ -277,15 +384,27 @@ else:
         def anima(t):
             s_ = t * DUR["frost"]; cade(s_); u = morbido(fra(t, .0, .42)); w = morbido(fra(t, .34, .80))
             for o in fili[2:]: o.data.bevel_factor_end = .25 + .75 * u; o.data.bevel_factor_mapping_end = "SPLINE"
+            if CORTO: u, w = esce(fra(t, 0, .45)), morbido(fra(t, .30, .92))
             for o in fili[:2]: o.data.bevel_factor_end = max(1e-4, morbido(fra(t, .40, .66))); o.data.bevel_factor_mapping_end = "SPLINE"; o.hide_render = t < .40
             p = mix((-3.0, -21, 1.0), (-4.3, -5.2, 1.6), u); p = mix(p, (.35 + .5 * (t - .8), -14.6 - .6 * fra(t, .8, 1), 1.9), w); v = mix((-2.4, -8, .8), (-3.2, 0, 2.0), u); v = mix(v, (0, 0, 1.75), w); guarda(p, v, 25 + 2 * w, None, -5 * math.sin(u * math.pi))
 
-S.render.engine = "CYCLES"; S.cycles.samples = int(os.environ.get("CAMPIONI", 8)); S.cycles.adaptive_threshold = 0.05; S.cycles.sample_clamp_indirect = 3; S.cycles.max_bounces = 4; S.cycles.diffuse_bounces = 2; S.cycles.caustics_reflective = False; S.cycles.caustics_refractive = False
+S.render.engine = "CYCLES"; S.cycles.samples = int(os.environ.get("CAMPIONI", 8)); S.cycles.adaptive_threshold = 0.05; S.cycles.sample_clamp_indirect = 3; S.cycles.max_bounces = 4; S.cycles.transparent_max_bounces = 6; S.cycles.diffuse_bounces = 2; S.cycles.caustics_reflective = False; S.cycles.caustics_refractive = False
 S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.denoising_prefilter = "FAST"; S.render.use_persistent_data = True; S.render.resolution_percentage = int(os.environ.get("SCALA", 85))
 if scena not in ("g7",): S.cycles.use_fast_gi = True; S.cycles.fast_gi_method = "REPLACE"; S.cycles.ao_bounces_render = 1; S.world.light_settings.distance = 6; S.world.light_settings.ao_factor = 1
-S.render.resolution_x, S.render.resolution_y = 720, 1280; S.render.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"; S.view_settings.exposure = 0.45 if scena in ("lupo", "occhi", "frost") else 0.6
+S.render.resolution_x, S.render.resolution_y = 720, 1280; S.render.image_settings.file_format = "PNG"; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - High Contrast" if CORTO else "AgX - Medium High Contrast"; S.view_settings.exposure = 0.45 if scena in ("lupo", "occhi", "frost") else 0.6
+if scena in ("lupo2", "frost2"):
+    for o in S.objects:
+        if o.type == "LIGHT" and o.data.type == "AREA": o.visible_glossy = False
 import time
+# sfocatura di movimento: la telecamera ha una chiave per fotogramma, l'otturatore fa il resto
+if CORTO:
+    S.render.use_motion_blur = True; S.render.motion_blur_shutter = .45; camo.rotation_mode = "QUATERNION"; prec = None; S.frame_start, S.frame_end = -1, FRAMES + 1
+    for f in range(-1, FRAMES + 2):
+        anima(max(0, min(1, f / (FRAMES - 1)))); q = camo.rotation_euler.to_quaternion()
+        if prec and prec.dot(q) < 0: q.negate()
+        prec = q; camo.rotation_quaternion = q; camo.keyframe_insert("location", frame=f); camo.keyframe_insert("rotation_quaternion", frame=f)
+        for d_, c_ in ((cam, "lens"), (cam.dof, "focus_distance")): d_.keyframe_insert(c_, frame=f)
 for f in solo or range(FRAMES):
     p = os.path.join(out, "%04d.png" % f)
     if solo or not os.path.exists(p):
-        t0 = time.time(); anima(f / (FRAMES - 1)); S.render.filepath = p; bpy.ops.render.render(write_still=True); print("FATTO", scena, f, round(time.time() - t0, 1), flush=True)
+        t0 = time.time(); S.frame_set(f); anima(f / (FRAMES - 1)); S.view_layers[0].update(); S.render.filepath = p; bpy.ops.render.render(write_still=True); print("FATTO", scena, f, round(time.time() - t0, 1), flush=True)
