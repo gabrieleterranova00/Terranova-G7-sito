@@ -1,5 +1,5 @@
-// Video «la mia storia, dentro il 3D» 55,2 s: aula, quaderno, G + 7 al neon, le due linee, il lupo monumento, FROST7 nel ghiaccio, riepilogo e firma.
-// Uso: node pipeline/promo/immersivo.mjs <cartella> [riusa | intro]  (riusa = tiene il montaggio 3D già fatto; intro = solo l'apertura con la firma: 5,4 s, i primi 0,4 si tagliano così i capi sono già in vista, in comp-intro, da unire davanti; musica con tempi-immersivo-intro.json)
+// Video «la mia storia, dentro il 3D» 52,2 s + 3 s di apertura: aula, quaderno, G + 7 al neon, le due linee, il lupo monumento, FROST7 nel ghiaccio, riepilogo e firma.
+// Uso: node pipeline/promo/immersivo.mjs <cartella> [riusa | intro | fine]  (riusa = tiene il montaggio 3D già fatto; intro = solo l'apertura con la firma: 3,4 s, i primi 0,4 si tagliano così i capi sono già in vista, in comp-intro, da unire davanti; fine = solo la chiusura, in comp-fine; musica con tempi-immersivo-intro.json)
 //   <cartella>: f/<scena>/0000.png (immersivo3d.py), voce/ (voce.py), musica.wav (musica.py con tempi-immersivo.json), maglie/ loghi/ fonts/ come per storia.mjs
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -7,13 +7,13 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-const run = promisify(execFile), W = path.resolve(process.argv[2]), QUI = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(QUI, "..", ".."), INTRO = process.argv[3] === "intro", FINE = INTRO ? 5.4 : 55.2;
-const dir = path.join(W, INTRO ? "comp-intro" : "comp"), A = path.join(dir, "assets"), M = path.join(W, "montati");
+const run = promisify(execFile), W = path.resolve(process.argv[2]), QUI = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(QUI, "..", ".."), PARTE = ["intro", "fine"].includes(process.argv[3]) && process.argv[3], INTRO = !!PARTE, FINE = { intro: 3.4, fine: 4.8 }[PARTE] ?? 52.2;
+const dir = path.join(W, PARTE ? `comp-${PARTE}` : "comp"), A = path.join(dir, "assets"), M = path.join(W, "montati");
 await fs.rm(dir, { recursive: true, force: true }); await fs.mkdir(A, { recursive: true }); await fs.mkdir(M, { recursive: true });
 
 // 1. MONTAGGIO 3D: [scena, primo fotogramma, quanti, durata, alone, luminosità]; null = nero (ci pensa la grafica)
 const PIANI = [["scuola", 0, 87, 2.9, .30, 1], ["volto", 0, 63, 2.1, .22, 1], [null, 0, 0, 2.6], ["quaderno", 0, 93, 3.1, 0, 1], ["caso", 0, 75, 2.5, .35, 1], ["g7", 0, 237, 7.9, .75, 1], ["linee-ritmo", 0, 126, 4.2, .5, 1.05], ["lupo", 0, 195, 6.5, .42, 1], ["occhi", 0, 108, 3.6, .42, 1], ["frost", 0, 183, 6.1, .45, 1],
-  ["g7", 180, 57, 1.8, .7, .5], ["occhi", 46, 62, 1.8, .4, .38], ["frost", 118, 65, 2.3, .4, .42], [null, 0, 0, 7.8]];
+  ["g7", 180, 57, 1.8, .7, .5], ["occhi", 46, 62, 1.8, .4, .38], ["frost", 118, 65, 2.3, .4, .42], [null, 0, 0, 4.8]];
 // cambio di ritmo dentro una scena, [uscita, sorgente] in fotogrammi: la maglia sportiva entra quando la voce dice «sportiva»
 const RITMO = { linee: [[0, 0], [72, 34], [94, 80], [125, 125]] };
 for (const [s, k] of Object.entries(RITMO)) {
@@ -107,7 +107,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .riga.g{color:#8fd2ff}
 .filo{position:absolute;left:-900px;width:2800px;background:#3d9bd8;box-shadow:0 0 18px #3d9bd8,0 0 60px rgba(61,155,216,.8)}.filo.a{height:18px;bottom:-60px}.filo.b{height:6px;bottom:-82px;background:#f3faff}
 .numero{position:absolute;left:64px;top:250px;font:900 italic 190px/1 "M";color:transparent;-webkit-text-stroke:3px rgba(169,221,255,.55);opacity:0}
-#firma{background:#fbfbfa;color:#0f1c33}
+#firma{background:#fbfbfa;color:#0f1c33${PARTE ? ";opacity:1" : ""}}
 #trio{position:absolute;left:540px;top:290px;width:0;height:640px}#trio>.capo{position:absolute}.capo{filter:drop-shadow(0 18px 20px rgba(8,16,32,.35))}.capo img{height:640px;display:block}.capo .petto{position:absolute;transform:translate(-50%,-50%)}
 #scritta{position:absolute;left:70px;top:980px;width:940px;height:204px;overflow:visible}
 #claim{position:absolute;font:68px/1.2 "C";width:1080px;left:0;top:1196px;text-align:center;white-space:nowrap}
@@ -156,17 +156,17 @@ spazio("#r3","#n3",45.1,47.4,{x:260,y:250,z:220,rotationX:10,rotationY:-28,rotat
 }
 // firma
 const firma=(t0,capi,scritta,claim,passo,tasto,sito,premi)=>{
-tl.fromTo("#firma",{opacity:0},{opacity:1,duration:.001},t0);tl.fromTo("#lampo",{opacity:1},{opacity:0,duration:.4,immediateRender:false},t0);
+if(t0)tl.fromTo("#firma",{opacity:0},{opacity:1,duration:.001},t0);tl.fromTo("#lampo",{opacity:1},{opacity:0,duration:.4,immediateRender:false},t0);
 [["#e1",0,-200],["#e3",.1,200],["#e2",.22,0]].forEach(([e,t,x])=>tl.fromTo(e,{x,y:200,opacity:0,rotation:x/30},{x:0,y:0,opacity:1,rotation:0,duration:.9,ease:"power4.out"},capi+t));
-tl.fromTo("#trio",{scale:1},{scale:1.03,duration:7.5,ease:"none"},capi+.1);
+tl.fromTo("#trio",{scale:1},{scale:1.03,duration:4.6,ease:"none"},capi+.1);
 tl.fromTo("#scritta",{opacity:0,y:30,clipPath:"inset(-20% 100% -20% -5%)"},{opacity:1,y:0,clipPath:"inset(-20% -5% -20% -5%)",duration:.9,ease:"power3.out"},scritta);
 {const c=new SplitText("#claim",{type:"words,chars"}).chars;tl.fromTo(c,{opacity:0,y:50},{opacity:1,y:0,duration:.6,ease:"power4.out",stagger:passo},claim);}
 tl.fromTo("#bottone",{y:40,opacity:0},{y:0,opacity:1,duration:.45,ease:"power4.out"},tasto);tl.fromTo("#sito",{opacity:0},{opacity:1,duration:.5},sito);
 // il dito preme: il pulsante cede, diventa ghiaccio e manda un'onda (l'ultima volta chiude)
 premi.forEach((t)=>{tl.to("#bottone",{scale:.92,backgroundColor:"#3d9bd8",duration:.12,ease:"power2.in"},t-.1).to("#bottone",{scale:1.05,duration:.22,ease:"power3.out"},t+.03).to("#bottone",{scale:1,backgroundColor:"#0f1c33",duration:.5,ease:"sine.inOut"},t+.4);tl.fromTo("#onda",{scale:.3,opacity:.9},{scale:4.2,opacity:0,duration:.8,ease:"power2.out",immediateRender:false},t);});};
-${INTRO ? `firma(0,.08,.6,2.3,.022,2.25,3.1,[3.05]);
+${PARTE === "intro" ? `firma(0,.08,.3,.46,.02,.42,1.1,[1.3]);
 // si entra nel pulsante premuto e da lì nella storia
-tl.to("#bottone",{backgroundColor:"#3d9bd8",duration:.3},4.7);tl.set("#firma",{transformOrigin:"540px 1484px"},0).to("#firma",{scale:9,duration:.75,ease:"power4.in"},4.65);tl.to("#ai",{opacity:0,duration:.2},5.1);tl.fromTo("#lampo",{opacity:0},{opacity:1,duration:.3,ease:"power2.in",immediateRender:false},5.1);` : `firma(47.4,47.5,48.05,50,.026,49.95,52,[50.75,53.4]);`}
+tl.to("#bottone",{backgroundColor:"#3d9bd8",duration:.25},2.65);tl.set("#firma",{transformOrigin:"540px 1484px"},0).to("#firma",{scale:9,duration:.75,ease:"power4.in"},2.65);tl.to("#ai",{opacity:0,duration:.2},3.1);tl.fromTo("#lampo",{opacity:0},{opacity:1,duration:.3,ease:"power2.in",immediateRender:false},3.1);` : ((t) => `firma(${t},${t + .1},${t + .65},${t + 1.85},.018,${t + 1.9},${t + 2.5},[${t + 3.1}]);`)(PARTE ? 0 : 47.4)}
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;
 await fs.writeFile(path.join(dir, "index.html"), html);
