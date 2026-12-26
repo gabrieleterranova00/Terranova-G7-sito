@@ -1,5 +1,5 @@
 // Video «la mia storia, dentro il 3D» 55,2 s: aula, quaderno, G + 7 al neon, le due linee, il lupo monumento, FROST7 nel ghiaccio, riepilogo e firma.
-// Uso: node pipeline/promo/immersivo.mjs <cartella> [riusa]  (riusa = tiene il montaggio 3D già fatto)
+// Uso: node pipeline/promo/immersivo.mjs <cartella> [riusa | intro]  (riusa = tiene il montaggio 3D già fatto; intro = solo l'apertura con la firma: 5,4 s, i primi 0,4 si tagliano così i capi sono già in vista, in comp-intro, da unire davanti; musica con tempi-immersivo-intro.json)
 //   <cartella>: f/<scena>/0000.png (immersivo3d.py), voce/ (voce.py), musica.wav (musica.py con tempi-immersivo.json), maglie/ loghi/ fonts/ come per storia.mjs
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -7,8 +7,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-const run = promisify(execFile), W = path.resolve(process.argv[2]), QUI = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(QUI, "..", ".."), FINE = 55.2;
-const dir = path.join(W, "comp"), A = path.join(dir, "assets"), M = path.join(W, "montati");
+const run = promisify(execFile), W = path.resolve(process.argv[2]), QUI = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(QUI, "..", ".."), INTRO = process.argv[3] === "intro", FINE = INTRO ? 5.4 : 55.2;
+const dir = path.join(W, INTRO ? "comp-intro" : "comp"), A = path.join(dir, "assets"), M = path.join(W, "montati");
 await fs.rm(dir, { recursive: true, force: true }); await fs.mkdir(A, { recursive: true }); await fs.mkdir(M, { recursive: true });
 
 // 1. MONTAGGIO 3D: [scena, primo fotogramma, quanti, durata, alone, luminosità]; null = nero (ci pensa la grafica)
@@ -40,9 +40,9 @@ const monta = async ([i, [s, da, n, d, alone, luce]]) => {
   await run("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-start_number", String(da), "-i", path.join(W, "f", s, "%04d.png"), "-filter_complex", `${f},colorlevels=romax=${luce > 1 ? 1 : luce}:gomax=${luce > 1 ? 1 : luce}:bomax=${luce > 1 ? 1 : luce},vignette=PI/8,noise=alls=3:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, ...cod]);
 };
 const coda = [...PIANI.entries()].sort((a, b) => b[1][2] - a[1][2]);
-if (process.argv[3] !== "riusa") await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); }));
-await fs.writeFile(path.join(M, "lista.txt"), pezzi.map((p) => `file '${p}'`).join("\n"));
-await run("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(M, "lista.txt"), "-c", "copy", "-movflags", "+faststart", path.join(A, "base.mp4")]);
+if (!process.argv[3]) await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); }));
+if (!INTRO) await fs.writeFile(path.join(M, "lista.txt"), pezzi.map((p) => `file '${p}'`).join("\n"));
+if (!INTRO) await run("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(M, "lista.txt"), "-c", "copy", "-movflags", "+faststart", path.join(A, "base.mp4")]);
 
 // 2. GRAFICA
 const copia = (da, a = path.basename(da)) => fs.copyFile(da, path.join(A, a));
@@ -118,8 +118,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #ai{position:absolute;bottom:250px;left:64px;font:800 24px "M";color:#fff;background:rgba(15,28,51,.62);padding:8px 16px;border-radius:8px}
 </style></head><body>
 <div id="root" data-composition-id="video" data-start="0" data-duration="${FINE}" data-width="1080" data-height="1920" data-fps="60">
-<audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE}" data-track-index="3"></audio>
-<div id="quadro"><video id="base" class="clip" src="assets/base.mp4" muted playsinline data-start="0" data-duration="${FINE}" data-track-index="0"></video></div>
+${INTRO ? "" : `<audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE}" data-track-index="3"></audio>`}
+<div id="quadro">${INTRO ? "" : `<video id="base" class="clip" src="assets/base.mp4" muted playsinline data-start="0" data-duration="${FINE}" data-track-index="0"></video>`}</div>
 <div id="film" class="clip" data-start="0" data-duration="${FINE}" data-track-index="1" style="position:absolute;inset:0">
 <div class="scena" id="perche">${neon("n0", [["VI DICO", 150], ["PERCHÉ", 262, "g"], ["HO CREATO", 150], ["QUESTO", 206], ["BRAND.", 262, "g"]])}</div>
 <div class="numero" id="q1">1</div><div class="numero" id="q2">2</div><div class="numero" id="q3">3</div>
@@ -134,7 +134,7 @@ ${did}
 <script>
 gsap.registerPlugin(SplitText);gsap.config({force3D:false});const $=(s)=>document.querySelector(s),tl=gsap.timeline({paused:true}),TAGLI=${JSON.stringify(TAGLI)},PAROLE=${JSON.stringify(parole)};
 [["#e1",-560],["#e3",10],["#e2",-245]].forEach(([e,x])=>$(e).style.left=x+"px");
-// stacchi: ogni inquadratura entra con una spinta e un lampo di ghiaccio
+if(!${INTRO}){// stacchi: ogni inquadratura entra con una spinta e un lampo di ghiaccio
 tl.set("#quadro",{scale:1},0);
 TAGLI.slice(1,-1).forEach((t)=>{tl.fromTo("#quadro",{scale:1.09},{scale:1,duration:.55,ease:"power4.out",immediateRender:false},t);tl.fromTo("#lampo",{opacity:.32},{opacity:0,duration:.22,ease:"power2.out",immediateRender:false},t);});
 // didascalie parola per parola
@@ -153,15 +153,20 @@ spazio("#r1","#n1",41.5,43.3,{x:260,y:250,z:220,rotationX:10,rotationY:-28,rotat
 spazio("#r2","#n2",43.3,45.1,{x:-240,y:250,z:220,rotationX:10,rotationY:28,rotationZ:-4},{x:-60,y:210,z:40,rotationX:8,rotationY:18,rotationZ:-3},{x:20,y:200,z:-260,rotationX:6,rotationY:11,rotationZ:-2},[0,.75]);
 spazio("#r3","#n3",45.1,47.4,{x:260,y:250,z:220,rotationX:10,rotationY:-28,rotationZ:4},{x:90,y:190,z:20,rotationX:8,rotationY:-17,rotationZ:3},{x:0,y:180,z:-290,rotationX:6,rotationY:-10,rotationZ:2},[0,.45,1.42]);
 [["#q1",41.5,43.3],["#q2",43.3,45.1],["#q3",45.1,47.4]].forEach(([e,a,b])=>tl.fromTo(e,{opacity:0,x:-60},{opacity:1,x:0,duration:.4,ease:"power4.out"},a+.05).set(e,{opacity:0},b));
+}
 // firma
-tl.fromTo("#firma",{opacity:0},{opacity:1,duration:.001},47.4);tl.fromTo("#lampo",{opacity:1},{opacity:0,duration:.4,immediateRender:false},47.4);
-[["#e1",47.5,-200],["#e3",47.6,200],["#e2",47.72,0]].forEach(([e,t,x])=>tl.fromTo(e,{x,y:200,opacity:0,rotation:x/30},{x:0,y:0,opacity:1,rotation:0,duration:.9,ease:"power4.out"},t));
-tl.fromTo("#trio",{scale:1},{scale:1.03,duration:7.5,ease:"none"},47.6);
-tl.fromTo("#scritta",{opacity:0,y:30,clipPath:"inset(-20% 100% -20% -5%)"},{opacity:1,y:0,clipPath:"inset(-20% -5% -20% -5%)",duration:.9,ease:"power3.out"},48.05);
-{const c=new SplitText("#claim",{type:"words,chars"}).chars;tl.fromTo(c,{opacity:0,y:50},{opacity:1,y:0,duration:.6,ease:"power4.out",stagger:.026},50);}
-tl.fromTo("#bottone",{y:40,opacity:0},{y:0,opacity:1,duration:.45,ease:"power4.out"},49.95);tl.fromTo("#sito",{opacity:0},{opacity:1,duration:.5},52);
-// il dito preme: il pulsante cede, diventa ghiaccio e manda un'onda (la seconda volta chiude il video)
-[50.75,53.4].forEach((t)=>{tl.to("#bottone",{scale:.92,backgroundColor:"#3d9bd8",duration:.12,ease:"power2.in"},t-.1).to("#bottone",{scale:1.05,duration:.22,ease:"power3.out"},t+.03).to("#bottone",{scale:1,backgroundColor:"#0f1c33",duration:.5,ease:"sine.inOut"},t+.4);tl.fromTo("#onda",{scale:.3,opacity:.9},{scale:4.2,opacity:0,duration:.8,ease:"power2.out",immediateRender:false},t);});
+const firma=(t0,capi,scritta,claim,passo,tasto,sito,premi)=>{
+tl.fromTo("#firma",{opacity:0},{opacity:1,duration:.001},t0);tl.fromTo("#lampo",{opacity:1},{opacity:0,duration:.4,immediateRender:false},t0);
+[["#e1",0,-200],["#e3",.1,200],["#e2",.22,0]].forEach(([e,t,x])=>tl.fromTo(e,{x,y:200,opacity:0,rotation:x/30},{x:0,y:0,opacity:1,rotation:0,duration:.9,ease:"power4.out"},capi+t));
+tl.fromTo("#trio",{scale:1},{scale:1.03,duration:7.5,ease:"none"},capi+.1);
+tl.fromTo("#scritta",{opacity:0,y:30,clipPath:"inset(-20% 100% -20% -5%)"},{opacity:1,y:0,clipPath:"inset(-20% -5% -20% -5%)",duration:.9,ease:"power3.out"},scritta);
+{const c=new SplitText("#claim",{type:"words,chars"}).chars;tl.fromTo(c,{opacity:0,y:50},{opacity:1,y:0,duration:.6,ease:"power4.out",stagger:passo},claim);}
+tl.fromTo("#bottone",{y:40,opacity:0},{y:0,opacity:1,duration:.45,ease:"power4.out"},tasto);tl.fromTo("#sito",{opacity:0},{opacity:1,duration:.5},sito);
+// il dito preme: il pulsante cede, diventa ghiaccio e manda un'onda (l'ultima volta chiude)
+premi.forEach((t)=>{tl.to("#bottone",{scale:.92,backgroundColor:"#3d9bd8",duration:.12,ease:"power2.in"},t-.1).to("#bottone",{scale:1.05,duration:.22,ease:"power3.out"},t+.03).to("#bottone",{scale:1,backgroundColor:"#0f1c33",duration:.5,ease:"sine.inOut"},t+.4);tl.fromTo("#onda",{scale:.3,opacity:.9},{scale:4.2,opacity:0,duration:.8,ease:"power2.out",immediateRender:false},t);});};
+${INTRO ? `firma(0,.08,.6,2.3,.022,2.25,3.1,[3.05]);
+// si entra nel pulsante premuto e da lì nella storia
+tl.to("#bottone",{backgroundColor:"#3d9bd8",duration:.3},4.7);tl.set("#firma",{transformOrigin:"540px 1484px"},0).to("#firma",{scale:9,duration:.75,ease:"power4.in"},4.65);tl.to("#ai",{opacity:0,duration:.2},5.1);tl.fromTo("#lampo",{opacity:0},{opacity:1,duration:.3,ease:"power2.in",immediateRender:false},5.1);` : `firma(47.4,47.5,48.05,50,.026,49.95,52,[50.75,53.4]);`}
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;
 await fs.writeFile(path.join(dir, "index.html"), html);
