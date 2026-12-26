@@ -65,7 +65,8 @@ for s in T["campane"]:  # tocchi sul telefono, scritta finale
 mix[: SR // 3] *= np.linspace(0, 1, SR // 3)[:, None]
 mix[-SR:] *= np.linspace(1, 0, SR)[:, None]
 mix = np.tanh(mix * 1.2); mix *= 0.80 / np.abs(mix).max()
-# la voce sta davanti: la musica si abbassa mentre parla
+# la voce sta davanti: la musica si abbassa mentre parla. Nei tempi: "giu" quanto si abbassa, "voce" e "eco" i livelli, "tieni" secondi tra due frasi in cui resta bassa
+GIU, VOCE, ECO, TIENI = T.get("giu", .68), T.get("voce", 1.25), T.get("eco", 1), T.get("tieni", 0)
 VOCI = T["voci"]
 parla, giu = np.zeros_like(mix), np.zeros(len(mix))
 for n, at in VOCI.items():
@@ -76,10 +77,10 @@ for n, at in VOCI.items():
     i = int(at * SR)
     eco = np.zeros(len(v) + SR); eco[:len(v)] = v
     for d, g in ((0.031, 0.10), (0.047, 0.08), (0.083, 0.06), (0.127, 0.04)):  # un filo di ambiente
-        j = int(d * SR); eco[j:j + len(v)] += v * g
-    parla[i:i + len(eco)] += eco[: len(parla) - i, None]; giu[max(0, i - 4000): i + len(v)] = 1
+        j = int(d * SR); eco[j:j + len(v)] += v * g * ECO
+    parla[i:i + len(eco)] += eco[: len(parla) - i, None]; giu[max(0, i - 4000): i + len(v) + int(TIENI * SR)] = 1
 liscio = np.ones(int(SR * 0.12)) / int(SR * 0.12)
 giu = np.fft.irfft(np.fft.rfft(giu, 2 * len(giu)) * np.fft.rfft(liscio, 2 * len(giu)))[: len(giu)]
-mix = mix * (1 - 0.68 * giu)[:, None] + parla * 1.25; mix *= 0.89 / np.abs(mix).max()
+mix = mix * (1 - GIU * giu)[:, None] + parla * VOCE; mix *= 0.89 / np.abs(mix).max()
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())
