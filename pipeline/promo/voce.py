@@ -66,6 +66,7 @@ IMMERSIVO = {
     "16-eleganza": ("Il lupo è l'eleganza.", 1.0),
     "17-unisce": ("{FR} è il ghiaccio, che le unisce.", 1.0),
     "18-fine": ("Questo è {SF}.", 0.95),
+    "19-premi": ("Premi avvìsami, se credi in questo progetto.", 1.0),
 }
 frasi = {"linea": LINEA, "storia": STORIA, "immersivo": IMMERSIVO}.get(sys.argv[4] if len(sys.argv) > 4 else "", PROMO)
 SUONI = {"SF": SF, "TS": TS, "UTS": "ˈuna tiʃˈɛrt", "FR": "frˈɔst", "BR": "brˈɛnd"}
