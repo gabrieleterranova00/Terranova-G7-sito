@@ -1,5 +1,5 @@
 // Video «la mia storia, dentro il 3D» 55,2 s: aula, quaderno, G + 7 al neon, le due linee, il lupo monumento, FROST7 nel ghiaccio, riepilogo e firma.
-// Uso: node pipeline/promo/immersivo.mjs <cartella> [bozza]
+// Uso: node pipeline/promo/immersivo.mjs <cartella> [riusa]  (riusa = tiene il montaggio 3D già fatto)
 //   <cartella>: f/<scena>/0000.png (immersivo3d.py), voce/ (voce.py), musica.wav (musica.py con tempi-immersivo.json), maglie/ loghi/ fonts/ come per storia.mjs
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -40,7 +40,7 @@ const monta = async ([i, [s, da, n, d, alone, luce]]) => {
   await run("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-start_number", String(da), "-i", path.join(W, "f", s, "%04d.png"), "-filter_complex", `${f},colorlevels=romax=${luce > 1 ? 1 : luce}:gomax=${luce > 1 ? 1 : luce}:bomax=${luce > 1 ? 1 : luce},vignette=PI/8,noise=alls=3:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, ...cod]);
 };
 const coda = [...PIANI.entries()].sort((a, b) => b[1][2] - a[1][2]);
-await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); }));
+if (process.argv[3] !== "riusa") await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); }));
 await fs.writeFile(path.join(M, "lista.txt"), pezzi.map((p) => `file '${p}'`).join("\n"));
 await run("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(M, "lista.txt"), "-c", "copy", "-movflags", "+faststart", path.join(A, "base.mp4")]);
 
@@ -66,12 +66,16 @@ const DID = [
   ["10-lupo", 330, "", "*Il lupo,* invece, / è solo|della linea / *elegante.*"], ["11-animale", 330, "", "Tante linee eleganti / hanno il loro animale.|Io ho scelto / *lui.*"], ["12-viva", 250, "", "Le dà / *un'identità viva,*|e la distingue / da quella *sportiva.*"],
   ["13-frost", 330, "", "Lì il lupo / non c'è.|C'è la scritta / *FROST.*"], ["14-ghiaccio", 330, "", "È lo stesso / *ghiaccio,*|che continua / da una linea all'altra."]];
 const durata = async (n) => +(await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path.join(W, "voce", `${n}.wav`)])).stdout;
+const PAUSE = JSON.parse(await fs.readFile(path.join(W, "voce", "pause.json"), "utf8").catch(() => "{}"));
 const parole = []; let did = "", kg = 0;
 for (const [v, y, cl, testo] of DID) {
   const d = await durata(v) - .12, gr = testo.split("|"), peso = (w) => { const p = w.replace(/[*@#]/g, ""); return p.length + 1.6 + (/[,.:]$/.test(p) ? 3.2 : 0); };
-  const tutte = gr.flatMap((g) => g.split(" ").filter((w) => w !== "/")), tot = tutte.reduce((s, w) => s + peso(w), 0) - 3.2; let c = 0;
+  const tutte = gr.flatMap((g) => g.split(" ").filter((w) => w !== "/")); let k = 0;
+  // istante di ogni parola: in proporzione alle lettere, dentro i tratti di voce tra una pausa vera e l'altra
+  const tratti = []; { let a = 0, da = 0; for (const [dopo, p, q] of [...(PAUSE[v] ?? []), [tutte.length, d, d]]) { tratti.push([a, dopo, da, p]); a = dopo; da = q; } }
+  const quando = tratti.flatMap(([a, b, t0, t1]) => { const g = tutte.slice(a, b), z = g.reduce((s, w) => s + peso(w), 0) - (/[,.:][*@#]?$/.test(g.at(-1)) ? 3.2 : 0); let u = 0; return g.map((w) => { const r = t0 + (t1 - t0) * u / z; u += peso(w); return r; }); });
   const g2 = gr.map((g) => { const id = `d${kg++}`; let forte = false, sbarra = false, oro = false; const w0 = parole.length;
-    const h = g.split(" ").map((w) => { if (w === "/") return "<br>"; if (w.startsWith("*")) forte = true; if (w.startsWith("@")) sbarra = true; if (w.startsWith("#")) oro = true; const s = `<span class="w${forte ? " g" : ""}${sbarra ? " s" : ""}${oro ? " o" : ""}" id="w${parole.length}">${w.replace(/[*@#]/g, "")}</span>`; parole.push([+(T[v] + .03 + d * c / tot).toFixed(3), sbarra]); c += peso(w); if (/\*[,.:]?$/.test(w) && w.length > 1) forte = false; if (w.endsWith("@")) sbarra = false; if (w.endsWith("#")) oro = false; return s; }).join(" ");
+    const h = g.split(" ").map((w) => { if (w === "/") return "<br>"; if (w.startsWith("*")) forte = true; if (w.startsWith("@")) sbarra = true; if (w.startsWith("#")) oro = true; const s = `<span class="w${forte ? " g" : ""}${sbarra ? " s" : ""}${oro ? " o" : ""}" id="w${parole.length}">${w.replace(/[*@#]/g, "")}</span>`; parole.push([+(T[v] + .02 + quando[k++]).toFixed(3), sbarra]); if (/\*[,.:]?$/.test(w) && w.length > 1) forte = false; if (w.endsWith("@")) sbarra = false; if (w.endsWith("#")) oro = false; return s; }).join(" ");
     return { id, y, cl, h, da: parole[w0][0] }; });
   g2.forEach((g, i) => { g.a = i + 1 < g2.length ? g2[i + 1].da - .02 : T[v] + d + .18; did += `<div class="did ${g.cl}" id="${g.id}" style="top:${g.y}px" data-da="${g.da}" data-a="${g.a.toFixed(3)}">${g.h}</div>`; });
 }
@@ -144,10 +148,10 @@ const spazio=(sc,n,t0,t1,da,mezzo,a,passo)=>{
  document.querySelectorAll(n+" .riga").forEach((r,i)=>{const c=new SplitText(r,{type:"words,chars"}).chars;tl.fromTo(c,{opacity:0,y:90,rotationX:-70},{opacity:1,y:0,rotationX:0,duration:.5,ease:"power4.out",stagger:.018},t0+.04+passo[i]);});
  tl.fromTo([n+" .filo.a",n+" .filo.b"],{scaleX:0,transformOrigin:"0 50%"},{scaleX:1,duration:.8,ease:"power3.inOut",stagger:.05},t0+.15);
 };
-spazio("#perche","#n0",5,7.6,{x:330,y:330,z:260,rotationX:14,rotationY:-30,rotationZ:5},{x:120,y:60,z:200,rotationX:10,rotationY:-20,rotationZ:3},{x:0,y:-60,z:-400,rotationX:6,rotationY:-12,rotationZ:2},[0,.42,.9,1.3,1.62]);
+spazio("#perche","#n0",5,7.6,{x:330,y:330,z:260,rotationX:14,rotationY:-30,rotationZ:5},{x:120,y:60,z:200,rotationX:10,rotationY:-20,rotationZ:3},{x:0,y:-60,z:-400,rotationX:6,rotationY:-12,rotationZ:2},[0,.36,.78,1.12,1.42]);
 spazio("#r1","#n1",41.5,43.3,{x:260,y:250,z:220,rotationX:10,rotationY:-28,rotationZ:4},{x:110,y:200,z:60,rotationX:8,rotationY:-18,rotationZ:3},{x:10,y:190,z:-270,rotationX:6,rotationY:-11,rotationZ:2},[0,.6]);
 spazio("#r2","#n2",43.3,45.1,{x:-240,y:250,z:220,rotationX:10,rotationY:28,rotationZ:-4},{x:-60,y:210,z:40,rotationX:8,rotationY:18,rotationZ:-3},{x:20,y:200,z:-260,rotationX:6,rotationY:11,rotationZ:-2},[0,.75]);
-spazio("#r3","#n3",45.1,47.4,{x:260,y:250,z:220,rotationX:10,rotationY:-28,rotationZ:4},{x:90,y:190,z:20,rotationX:8,rotationY:-17,rotationZ:3},{x:0,y:180,z:-290,rotationX:6,rotationY:-10,rotationZ:2},[0,.45,1.15]);
+spazio("#r3","#n3",45.1,47.4,{x:260,y:250,z:220,rotationX:10,rotationY:-28,rotationZ:4},{x:90,y:190,z:20,rotationX:8,rotationY:-17,rotationZ:3},{x:0,y:180,z:-290,rotationX:6,rotationY:-10,rotationZ:2},[0,.45,1.42]);
 [["#q1",41.5,43.3],["#q2",43.3,45.1],["#q3",45.1,47.4]].forEach(([e,a,b])=>tl.fromTo(e,{opacity:0,x:-60},{opacity:1,x:0,duration:.4,ease:"power4.out"},a+.05).set(e,{opacity:0},b));
 // firma
 tl.fromTo("#firma",{opacity:0},{opacity:1,duration:.001},47.4);tl.fromTo("#lampo",{opacity:1},{opacity:0,duration:.4,immediateRender:false},47.4);
