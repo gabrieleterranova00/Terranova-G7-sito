@@ -1,5 +1,5 @@
 // Video corto (37 s) «la mia storia» senza figure: ricami veri in macro, capi veri nel 3D, invito ad Avvisami solo in chiusura.
-// Uso: node pipeline/promo/corto.mjs <cartella> [riusa]   (riusa = tiene il montaggio 3D già fatto)
+// Uso: node pipeline/promo/corto.mjs <cartella> [riusa] [commenta]   (riusa = tiene il montaggio 3D già fatto; commenta = chiusura «commenta FROST» al posto di Avvisami, in comp-commenta, con voce-commenta/ e musica-commenta.wav)
 //   <cartella>: f/<scena>/0000.png (immersivo3d.py, scene del video corto), voce/ (voce-stretta.py), musica.wav (musica.py con tempi-corto.json), fonts/
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -7,8 +7,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-const run = promisify(execFile), W = path.resolve(process.argv[2]), QUI = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(QUI, "..", "..");
-const dir = path.join(W, "comp"), A = path.join(dir, "assets"), M = path.join(W, "montati");
+const run = promisify(execFile), W = path.resolve(process.argv[2]), QUI = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(QUI, "..", ".."), OPZ = process.argv.slice(3), COMMENTA = OPZ.includes("commenta"), FINALE = COMMENTA ? "-commenta" : "";
+const dir = path.join(W, `comp${FINALE}`), A = path.join(dir, "assets"), M = path.join(W, "montati");
 await fs.rm(dir, { recursive: true, force: true }); await fs.mkdir(A, { recursive: true }); await fs.mkdir(M, { recursive: true });
 
 // 1. MONTAGGIO 3D: [scena, fotogrammi a 30 al secondo, alone]
@@ -21,20 +21,20 @@ const monta = async ([i, [s, n, alone]]) => {
   await run("ffmpeg", ["-v", "error", "-y", "-framerate", "30", "-start_number", "0", "-i", path.join(W, "f", s, "%04d.png"), "-filter_complex",
     `[0:v]scale=1080:1920:flags=lanczos,unsharp=5:5:.6:5:5:0,format=gbrp,split[a][b];[b]scale=270:480,curves=all='0/0 .55/0 1/1',gblur=sigma=10:steps=3,scale=1080:1920:flags=bicubic,format=gbrp[c];[a][c]blend=all_mode=screen:all_opacity=${alone},curves=all='0/0 .25/.235 .75/.765 1/1',noise=alls=3:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, ...cod]);
 };
-if (process.argv[3] !== "riusa") { const coda = [...PIANI.entries()]; await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); })); }
+if (!OPZ.includes("riusa")) { const coda = [...PIANI.entries()]; await Promise.all([0, 1, 2].map(async () => { while (coda.length) await monta(coda.shift()); })); }
 await fs.writeFile(path.join(M, "lista.txt"), pezzi.map((p) => `file '${p}'`).join("\n"));
 await run("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(M, "lista.txt"), "-c", "copy", "-movflags", "+faststart", path.join(A, "base.mp4")]);
 
 // 2. GRAFICA
 const copia = (da, a = path.basename(da)) => fs.copyFile(da, path.join(A, a));
-await copia(path.join(W, "musica.wav"));
+await copia(path.join(W, `musica${FINALE}.wav`), "musica.wav");
 for (const p of ["800-normal", "900-normal"]) await copia(path.join(W, "fonts/package/files", `montserrat-latin-${p}.woff2`), `m${p.slice(0, 3)}.woff2`);
 for (const f of ["crimson-text-semibold.woff2", "dm-sans-500.woff2"]) await copia(path.join(ROOT, "public/assets/fonts", f));
 for (const f of ["gsap.min.js", "SplitText.min.js"]) await copia(path.join(ROOT, "pipeline/node_modules/gsap/dist", f));
 const SCRITTA = (await fs.readFile(path.join(ROOT, "public/assets/img/logo/scritta-elegante-piede.svg"), "utf8")).replace("<svg ", '<svg id="scritta" ');
 
 // didascalie: [voce, "riga|riga|…"] — ogni riga è [altezza classe] testo; *parola* = ghiaccio, #parola# = oro, / = a capo
-const TEMPI = JSON.parse(await fs.readFile(path.join(QUI, "tempi-corto.json"), "utf8")), T = TEMPI.voci;
+const TEMPI = JSON.parse(await fs.readFile(path.join(QUI, `tempi-corto${FINALE}.json`), "utf8")), T = TEMPI.voci;
 const DID = [
   ["02-nome", "[250] Non vi dico / *il mio nome.*"], ["03-perche", "[250] Vi dico *perché*|[250] ho creato / *questo brand.*"],
   ["01-scuola", "[170] Ho *18 anni,*|[170] e vado ancora / *a scuola.*"], ["04-volevo", "[215 blu] Volevo qualcosa|[215 blu] che mi *rappresentasse / davvero.*"],
@@ -56,6 +56,11 @@ for (const [v, testo] of DID) {
   g2.forEach((g, i) => { g.a = i + 1 < g2.length ? g2[i + 1].da - .03 : T[v] + d + .10; did += `<div class="did ${g.cl}" id="${g.id}" style="top:${g.y}px" data-da="${g.da}" data-a="${g.a.toFixed(3)}">${g.h}</div>\n`; });
 }
 const TAGLI = PIANI.reduce((r, p) => [...r, +(r.at(-1) + p[1] / 30).toFixed(3)], [0]), F0 = TAGLI.at(-2), FORTI = TEMPI.impatti;
+// chiusura «commenta»: la parola si scrive nel campo dei commenti, poi l'invio
+const CHIUDI = `{const c=new SplitText("#invito",{type:"words,chars"}).chars;tl.fromTo(c,{opacity:0,y:44},{opacity:1,y:0,duration:.45,ease:"power4.out",stagger:.02},P+1.2);}
+tl.fromTo("#campo",{y:34,opacity:0},{y:0,opacity:1,duration:.45,ease:"power4.out"},P+.35);tl.fromTo("#sito",{opacity:0},{opacity:1,duration:.5},P+.8);
+tl.set("#campo i",{opacity:0},P+1.62);tl.set("#campo span",{opacity:0},0);document.querySelectorAll("#campo span").forEach((e,i)=>tl.set(e,{opacity:1},P+1.62+i*.11));
+{const t=P+2.45;tl.to("#invia",{scale:.8,duration:.1,ease:"power2.in"},t-.1).to("#invia",{scale:1.12,duration:.2,ease:"power3.out"},t).to("#invia",{scale:1,duration:.35,ease:"sine.inOut"},t+.2);tl.fromTo("#onda",{scale:.3,opacity:.9},{scale:3.2,opacity:0,duration:.8,ease:"power2.out",immediateRender:false},t);}`;
 const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
 @font-face{font-family:"M";font-weight:800;src:url("assets/m800.woff2")}
 @font-face{font-family:"M";font-weight:900;src:url("assets/m900.woff2")}
@@ -79,13 +84,18 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #bottone{position:absolute;left:250px;top:1372px;width:580px;text-align:center;padding:38px 0;background:#f4f8fc;color:#0f1c33;font:44px/1.2 "D";letter-spacing:.2em;text-indent:.2em}
 #onda{position:absolute;left:540px;top:1436px;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:5px solid #a9ddff;opacity:0}
 #sito{position:absolute;left:0;width:1080px;top:1540px;text-align:center;font:36px/1 "D";letter-spacing:.2em;text-indent:.2em;color:#cfe2f3}
+#invito{position:absolute;left:0;width:1080px;top:1320px;text-align:center;font:90px/1.1 "C";white-space:nowrap}#invito b{font-weight:400;color:#a9ddff}
+#campo{position:absolute;left:210px;top:1438px;width:660px;height:104px;border-radius:52px;background:#f4f8fc;color:#0f1c33;font:42px/104px "D";padding-left:46px;text-align:left}
+#campo i{position:absolute;left:46px;top:0;font-style:normal;color:#7d8da3}#campo span{display:inline-block;letter-spacing:.08em}
+#invia{position:absolute;right:12px;top:12px;width:80px;height:80px;border-radius:50%;background:#3d9bd8}#invia svg{position:absolute;left:20px;top:20px;width:40px;height:40px}
+.commenta #onda{left:818px;top:1490px}.commenta #sito{top:1574px}
 </style></head><body>
 <div id="root" data-composition-id="video" data-start="0" data-duration="${FINE.toFixed(3)}" data-width="1080" data-height="1920" data-fps="60">
 <audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="3"></audio>
 <div id="quadro"><video id="base" class="clip" src="assets/base.mp4" muted playsinline data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="0"></video></div>
 <div id="bordi"></div>
-<div id="film" class="clip" data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="1" style="position:absolute;inset:0">
-${did}<div id="lampo"></div><div id="sfuma"></div>${SCRITTA}<div id="claim">Premi Avvisami, se credi in questo progetto.</div><div id="bottone">AVVISAMI</div><div id="onda"></div><div id="sito">SEVENFROST.IT</div>
+<div id="film" class="clip${COMMENTA ? " commenta" : ""}" data-start="0" data-duration="${FINE.toFixed(3)}" data-track-index="1" style="position:absolute;inset:0">
+${did}<div id="lampo"></div><div id="sfuma"></div>${SCRITTA}${COMMENTA ? `<div id="claim">Se credi in questo progetto,</div><div id="invito">commenta <b>FROST</b></div><div id="campo"><i>Aggiungi un commento…</i>${[..."FROST"].map((l) => `<span>${l}</span>`).join("")}<div id="invia"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7M8 18 20 6l12 12"/></svg></div></div>` : `<div id="claim">Premi Avvisami, se credi in questo progetto.</div><div id="bottone">AVVISAMI</div>`}<div id="onda"></div><div id="sito">SEVENFROST.IT</div>
 </div></div>
 <script src="assets/gsap.min.js"></script><script src="assets/SplitText.min.js"></script>
 <script>
@@ -98,12 +108,12 @@ document.querySelectorAll(".did").forEach((g)=>{const a=+g.dataset.da,b=+g.datas
 PAROLE.forEach(([t],i)=>tl.fromTo("#w"+i,{opacity:0,y:26,filter:"blur(7px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.26,ease:"power4.out"},Math.max(0,t-.06)));
 {const s=PAROLE.map((p,i)=>[p,i]).filter(([p])=>p[1]);s.forEach(([,i],j)=>tl.fromTo("#w"+i,{"--k":0},{"--k":1,duration:.14,ease:"power2.inOut"},s.at(-1)[0][0]+.16+j*.06));}
 // chiusura
-const F=${F0},P=${T["19-premi"]};
+const F=${F0},P=${T["19-premi"] ?? T["19-secredi"]};
 tl.to("#sfuma",{opacity:1,duration:.7},F);
 tl.fromTo("#scritta",{opacity:0,y:24,clipPath:"inset(-20% 100% -20% -5%)"},{opacity:1,y:0,clipPath:"inset(-20% -5% -20% -5%)",duration:.9,ease:"power3.out"},F+.35);
 {const c=new SplitText("#claim",{type:"words,chars"}).chars;tl.fromTo(c,{opacity:0,y:30},{opacity:1,y:0,duration:.45,ease:"power4.out",stagger:.022},P-.05);}
-tl.fromTo("#bottone",{y:34,opacity:0},{y:0,opacity:1,duration:.45,ease:"power4.out"},P);tl.fromTo("#sito",{opacity:0},{opacity:1,duration:.5},P+.5);
-[P+1.4].forEach((t)=>{tl.to("#bottone",{scale:.93,backgroundColor:"#3d9bd8",color:"#ffffff",duration:.12,ease:"power2.in"},t-.1).to("#bottone",{scale:1.04,duration:.22,ease:"power3.out"},t+.03).to("#bottone",{scale:1,duration:.4,ease:"sine.inOut"},t+.28);tl.fromTo("#onda",{scale:.3,opacity:.9},{scale:4.2,opacity:0,duration:.8,ease:"power2.out",immediateRender:false},t);});
+${COMMENTA ? CHIUDI : `tl.fromTo("#bottone",{y:34,opacity:0},{y:0,opacity:1,duration:.45,ease:"power4.out"},P);tl.fromTo("#sito",{opacity:0},{opacity:1,duration:.5},P+.5);
+[P+1.4].forEach((t)=>{tl.to("#bottone",{scale:.93,backgroundColor:"#3d9bd8",color:"#ffffff",duration:.12,ease:"power2.in"},t-.1).to("#bottone",{scale:1.04,duration:.22,ease:"power3.out"},t+.03).to("#bottone",{scale:1,duration:.4,ease:"sine.inOut"},t+.28);tl.fromTo("#onda",{scale:.3,opacity:.9},{scale:4.2,opacity:0,duration:.8,ease:"power2.out",immediateRender:false},t);});`}
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;
 await fs.writeFile(path.join(dir, "index.html"), html);
