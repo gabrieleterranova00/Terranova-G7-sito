@@ -1,9 +1,10 @@
-# Sala della galleria: geometria, UV per le luci e cottura delle luci (Cycles). Uso: python sala.py <campioni> <lato> <gruppo|geo>
+# Padiglione di vetro: geometria, UV per le luci e cottura delle luci (Cycles). Uso: python padiglione.py <campioni> <lato> <gruppo|geo>
+# gruppi 0, 1, 2 = pannelli dei capi; 3 = linee sul soffitto e pannello di fondo
 import bpy, json, math, sys, os, struct, numpy as np
 from mathutils import Vector, Matrix
-QUI = os.path.dirname(os.path.abspath(__file__)); C = json.load(open(QUI + "/../mostra.json")); S = C["sala"]
+QUI = os.path.dirname(os.path.abspath(__file__)); C = json.load(open(QUI + "/../mostra.json")); S = C["padiglione"]
 SPP, LATO, GR = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
-X, H, Z0, Z1, PX, PL = S["x"], S["h"], S["z0"], S["z1"], S["pil"], S["lato"]
+X, H, Z0, Z1, PS, LED = S["x"], S["h"], S["z0"], S["z1"], S["passo"], S["led"]
 F = []  # facce: origine, lato a, lato b (coord. three: y in alto); normale = a x b
 def f(o, a, b): F.append(tuple(np.array(v, float) for v in (o, a, b)))
 def scatola(x0, y0, z0, x1, y1, z1, lati):
@@ -13,17 +14,16 @@ def scatola(x0, y0, z0, x1, y1, z1, lati):
 L = Z0 - Z1
 f((-X, 0, Z0), (2 * X, 0, 0), (0, 0, -L)); PAV = 0
 f((-X, H, Z1), (2 * X, 0, 0), (0, 0, L))
-f((-X, 0, Z0), (0, 0, -L), (0, H, 0)); f((X, 0, Z1), (0, 0, L), (0, H, 0))
-f((-X, 0, Z1), (2 * X, 0, 0), (0, H, 0))
-z = Z0 - 1.6; hp = PL / 2
-while z > Z1 + 1:
-    for s in (-1, 1):
-        scatola(s * PX - hp, 0, z - hp, s * PX + hp, H - .55, z + hp, "+x -x +z -z")
-        scatola(s * PX - hp - .09, 0, z - hp - .09, s * PX + hp + .09, .16, z + hp + .09, "+x -x +z -z +y")  # zoccolo
-    scatola(-X, H - .55, z - .3, X, H, z + .3, "+z -z -y")   # trave
-    z -= S["passo"]
-for s in (-1, 1): scatola(s * PX - .22, H - .38, Z1, s * PX + .22, H, Z0, "+x -x -y")  # travi lunghe
-for x in (-1.9, 0, 1.9): scatola(x - .07, H - .2, Z1, x + .07, H, Z0, "+x -x -y")   # travetti
+z = Z0; ultimo = Z1 - .01
+while z > ultimo:                                    # telai neri: due montanti e una trave
+    for k in (-1, 1): scatola(k * X - .10, 0, z - .08, k * X + .10, H, z + .08, "+x -x +z -z")
+    scatola(-X, H - .24, z - .08, X, H, z + .08, "+z -z -y")
+    if z - PS > ultimo:
+        for k in (-1, 1): scatola(k * X - .03, .12, z - PS / 2 - .025, k * X + .03, H - .16, z - PS / 2 + .025, "+x -x +z -z")   # montante sottile a metà vetro
+    z -= PS
+for k in (-1, 1):
+    scatola(k * X - .07, 0, Z1, k * X + .07, .12, Z0, "+x -x +y"); scatola(k * X - .07, H - .16, Z1, k * X + .07, H, Z0, "+x -x -y")
+    scatola(k * 1.22 - .07, 0, Z1 - .08, k * 1.22 + .07, H, Z1 + .08, "+x -x +z")
 # impacchetta: ogni faccia è un rettangolo in metri
 def pacchetto(d, W):
     R = [(max(3, math.ceil(np.linalg.norm(a) * d)), max(3, math.ceil(np.linalg.norm(b) * d))) for _, a, b in F]
@@ -50,7 +50,7 @@ for i, (o, a, b) in enumerate(F):
     idx += [k, k + 1, k + 2, k, k + 2, k + 3]
 if GR == "geo":
     pav = 6; A = [np.array(v, "<f4").ravel() for v in (pos, nor, uv0, uv1)]
-    with open(QUI + "/../sito/a/sala.bin", "wb") as q: q.write(struct.pack("<II", len(pos), len(idx))); [q.write(v.tobytes()) for v in A]; q.write(np.array(idx, "<u2").tobytes())
+    with open(QUI + "/../sito/a/padiglione.bin", "wb") as q: q.write(struct.pack("<II", len(pos), len(idx))); [q.write(v.tobytes()) for v in A]; q.write(np.array(idx, "<u2").tobytes())
     json.dump({"d": d}, open(QUI + "/geo.json", "w")); sys.exit()
 # ---- Blender
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; B = lambda p: (p[0], -p[2], p[1])
@@ -61,7 +61,7 @@ def mat(n, col=None, em=None):
     N.links.new(s.outputs[0], o.inputs[0]); return m
 def ogg(n, V, Q, m):
     me = bpy.data.meshes.new(n); me.from_pydata([B(v) for v in V], [], Q); me.materials.append(m); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o); return o
-mc = mat("cemento", .34); sala = ogg("sala", pos, [tuple(range(i, i + 4)) for i in range(0, len(pos), 4)], mc)
+mc = mat("scuro", .09); sala = ogg("sala", pos, [tuple(range(i, i + 4)) for i in range(0, len(pos), 4)], mc)
 ul = sala.data.uv_layers.new(name="luce")
 for l in sala.data.loops: ul.data[l.index].uv = uv1[l.vertex_index]
 im = bpy.data.images.new("cotta", LATO, LATO, float_buffer=True, alpha=False); im.colorspace_settings.name = "Non-Color"
@@ -80,9 +80,15 @@ for j, p in enumerate(C["pezzi"]):
     V = [(-.62, -1), (.62, -1), (.62, .25), (1, .2), (1, .45), (.62, .8), (.25, 1), (-.25, 1), (-.62, .8), (-1, .45), (-1, .2), (-.62, .25)]
     for dz in (-.12, .12): ogg("capo", [G + nx * a * W + up * b * k + nz * dz for a, b in V], [tuple(range(12))], mat("capo", .12))
     if acceso:
-        for (dx, dy, dz, e, r) in ((1.5, 2.7, 3.2, 90, .5), (-1.9, 2.6, 2.6, 45, .5)):
+        for (dx, dy, dz, e, r) in ((1.5, 2.2, 3.0, 60, .5), (-1.8, 2.2, 2.6, 30, .5)):
             la = bpy.data.lights.new("chiave", "SPOT"); la.energy = e * 6; la.spot_size = math.radians(58); la.spot_blend = .9; la.shadow_soft_size = r * .5
             o = bpy.data.objects.new("chiave", la); a = G + nx * dx + up * dy + nz * dz; a[1] = min(a[1], H - .65); o.location = B(a); o.rotation_euler = (Vector(B(G)) - Vector(B(a))).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o)
+if GR == "3":
+    z = Z0
+    while z > Z1 + .1:
+        for k in (-1, 1): ogg("led", [np.array(v) for v in ((k * LED - .02, H - .03, z - .12), (k * LED + .02, H - .03, z - .12), (k * LED + .02, H - .03, z - PS + .12), (k * LED - .02, H - .03, z - PS + .12))][::-1], [(0, 1, 2, 3)], mat("led", 1, 26))
+        z -= PS
+    W = C["fondo"]; o = np.array([0, W["y"], Z1 + .2]); a, b = W["w"] / 2, W["h"] / 2; ogg("fondo", [o + np.array(v) for v in ((-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0))], [(0, 1, 2, 3)], mat("fondo", 1, 3))
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = SPP; cy.max_bounces = cy.diffuse_bounces = 5; cy.sample_clamp_indirect = 4; cy.use_adaptive_sampling = False
 b = sc.render.bake; b.use_pass_direct = b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 3

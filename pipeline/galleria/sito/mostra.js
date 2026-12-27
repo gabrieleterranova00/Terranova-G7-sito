@@ -10,15 +10,16 @@ const V = (x, y, z) => new T.Vector3(x, y, z), C = (h) => new T.Color(h);
 
 // ------------------------------------------------------------------ materiali della mostra
 const PEZZI = [
-  { n: "polo", x: -1.35, z: -10, yaw: .20, nome: "POLO", logo: "g7-filo-blu", petto: [.657, .279], alto: 30, px: 960, guadagno: .82, luce: C("#9cc4e6"), centro: C("#16406e"), bordo: C("#a9d6f5"), acceso: 13 },
-  { n: "tshirt", x: 1.35, z: -20.4, yaw: -.20, nome: "T-SHIRT", logo: "g7-filo", petto: [.642, .265], alto: 30, px: 1004, guadagno: 2.1, luce: C("#cfe2ee"), centro: C("#b9d2e2"), bordo: C("#eef8ff"), acceso: 38.5 },
-  { n: "maglione", x: -1.25, z: -30.8, yaw: .17, nome: "MAGLIONE", logo: "lupo-filo", petto: [.649, .282], alto: 29, px: 1030, guadagno: 2.1, luce: C("#8fbbe0"), centro: C("#6fa3cc"), bordo: C("#d3ecfb"), acceso: 51.5 },
+  { n: "polo", x: -1.7, z: -9, yaw: .20, nome: "POLO", logo: "g7-filo-blu", petto: [.657, .279], alto: 30, px: 960, guadagno: .82, luce: C("#9cc4e6"), centro: C("#3f86cf"), orlo: C("#123a70"), bordo: C("#a9d6f5"), acceso: 13 },
+  { n: "tshirt", x: 1.7, z: -18.4, yaw: -.20, nome: "T-SHIRT", logo: "g7-filo", petto: [.642, .265], alto: 30, px: 1004, guadagno: 2.1, luce: C("#cfe2ee"), centro: C("#f4faff"), orlo: C("#c3dcee"), bordo: C("#eef8ff"), acceso: 38.5 },
+  { n: "maglione", x: -1.62, z: -27.8, yaw: .17, nome: "MAGLIONE", logo: "lupo-filo", petto: [.649, .282], alto: 29, px: 1030, guadagno: 2.1, luce: C("#8fbbe0"), centro: C("#b4d8f2"), orlo: C("#5f9ccd"), bordo: C("#d3ecfb"), acceso: 51.5 },
 ];
+const PAD = { x: 4.6, h: 4.4, z0: 12.15, z1: -34.85, passo: 4.7, led: 2.85 };   // il padiglione, in metri
 const ALTO = 2.6, YC = 2.12, SALA_Z = -200;                  // la sala bianca dello sport sta lontano, a z = -200
 const versore = (g) => V(Math.sin(g.yaw), 0, Math.cos(g.yaw));
 
 // ------------------------------------------------------------------ caricamento, con avanzamento vero
-const PESO = 4.2e6; let presi = 0;
+const PESO = 4.6e6; let presi = 0;
 const avanza = (n) => { presi += n; $("#attesa").style.setProperty("--p", clamp(presi / PESO, .02, 1)); };
 async function prendi(u) {
   const r = await fetch(u); if (!r.ok) throw new Error(u);
@@ -55,8 +56,8 @@ const NEBBIA = `
 uniform vec3 nebbia; uniform float fitta;
 vec3 conNebbia(vec3 c,float d){return mix(nebbia,c,exp(-d*fitta));}`;
 const LUCI = `
-uniform sampler2D luci; uniform vec3 on, tinta0, tinta1, tinta2;
-vec3 cotta(vec2 uv){vec3 l=texture2D(luci,uv).rgb;l=l*l*1.8*on;return tinta0*l.r+tinta1*l.g+tinta2*l.b;}`;
+uniform sampler2D luci,luciLed; uniform vec3 on, tinta0, tinta1, tinta2; uniform float led,fronte;
+vec3 cotta(vec2 uv,float z){vec3 l=texture2D(luci,uv).rgb;l=l*l*1.8*on;float b=texture2D(luciLed,uv).r;return tinta0*l.r+tinta1*l.g+tinta2*l.b+vec3(.66,.83,1.)*b*b*1.8*led*smoothstep(fronte-2.,fronte+1.,z);}`;
 const VERT = `
 attribute vec2 uv1; varying vec2 vUv,vLuce; varying vec3 vP,vN;
 void main(){vUv=uv;vLuce=uv1;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -73,54 +74,100 @@ async function avvia() {
   const piccolo = Math.min(screen.width, screen.height) < 700, aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
 
   const [sala, puntiLupo, geo, tr] = await (async () => {
-    const G = ["polo", "tshirt", "maglione", "spalle"], imm = { luci: trama(piccolo ? "luci-p.webp" : "luci.webp", { capovolta: false, mip: false }), cemento: trama("cemento.webp", { ripeti: true, aniso }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), brina: trama("brina.webp", { aniso }), maglia: trama("maglia.webp", { ripeti: true, aniso }), sagoma: trama("sagoma.png", { mip: false }) };
+    const G = ["polo", "tshirt", "maglione", "spalle"], imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), sagoma: trama("sagoma.png", { mip: false }) };
     for (const n of G) imm[n] = trama(n + ".webp", { colore: true, aniso }); for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
-    const k = Object.keys(imm), [s, l, gg, tt] = await Promise.all([dati("sala"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
+    const k = Object.keys(imm), [s, l, gg, tt] = await Promise.all([dati("padiglione"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
     return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]]))];
   })();
 
   // ---------------------------------------------------------------- scena scura
   const scura = new T.Scene(), chiara = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 90);
-  const U = { ora: { value: 0 }, on: { value: V(0, 0, 0) }, nebbia: { value: C("#05080e") }, fitta: { value: .034 }, luci: { value: tr.luci }, tinta0: { value: PEZZI[0].luce }, tinta1: { value: PEZZI[1].luce }, tinta2: { value: PEZZI[2].luce } };
+  const U = { ora: { value: 0 }, on: { value: V(0, 0, 0) }, nebbia: { value: C("#060c17") }, fitta: { value: .014 }, luci: { value: tr.luci }, luciLed: { value: tr.luciLed }, led: { value: 1 }, fronte: { value: 12 }, mezzo: { value: PAD.x }, tinta0: { value: PEZZI[0].luce }, tinta1: { value: PEZZI[1].luce }, tinta2: { value: PEZZI[2].luce } };
   const riflesso = { value: null }, matRif = { value: new T.Matrix4() };
   sala.clearGroups(); sala.addGroup(0, 6, 0); sala.addGroup(6, Infinity, 1);
-  const mMuri = new T.ShaderMaterial({ uniforms: { ...U, cemento: { value: tr.cemento } }, vertexShader: VERT, fragmentShader: `
-    varying vec2 vUv,vLuce; varying vec3 vP,vN; uniform sampler2D cemento; ${NEBBIA}${LUCI}
-    void main(){ float t=texture2D(cemento,vUv/3.6).r, g=texture2D(cemento,vUv/11.+.37).r;
-      float a=pow(t,1.7)*1.15*(.55+.9*g); vec3 c=a*vec3(.95,.98,1.)*(cotta(vLuce)*1.25+vec3(.0035,.005,.0075));
-      gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)),1.); ${USCITA} }` });
+  const mMuri = new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: `
+    varying vec2 vUv,vLuce; varying vec3 vP,vN; ${NEBBIA}${LUCI}${RUMORE}
+    void main(){ vec3 v=cameraPosition-vP; float d=length(v); v/=d; vec3 l=cotta(vLuce,vP.z); float tetto=step(.5,-vN.y)*step(${(PAD.h - .05).toFixed(2)},vP.y);
+      float g=.8+.4*vago(vP.xz*2.+vP.yy*3.); vec3 c=vec3(.052,.058,.066)*g*l*1.25; float fr=pow(1.-abs(dot(v,normalize(vN))),4.);
+      float gi=min(abs(fract(vP.x/2.3+.5)-.5)*2.3,abs(fract((vP.z-${PAD.z0})/2.35+.5)-.5)*2.35); c*=1.-tetto*.7*(1.-smoothstep(.004,.012+d*.001,gi));
+      c+=vec3(.010,.021,.042)*(.10+fr*.9)*(1.-tetto*.75)*smoothstep(.0,.1,led+.1); gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
   const RIFL = `uniform sampler2D riflesso; varying vec4 vR;
     vec3 specchio(vec2 sp,float ruvido,vec2 on){ vec3 s=vec3(0.); float w=0.;
       for(int i=0;i<6;i++){ float f=float(i)/5.; float k=1.-.6*f; vec2 q=sp+on+vec2(0.,-1.)*f*f*.11*(.35+ruvido); s+=textureLod(riflesso,q,ruvido*(2.6+f*2.6)+.4).rgb*k; w+=k; } return s/w; }`;
   const VPAV = `attribute vec2 uv1; varying vec2 vUv,vLuce; varying vec3 vP; varying vec4 vR; uniform mat4 matRif;
     void main(){vUv=uv;vLuce=uv1;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=matRif*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const mPav = new T.ShaderMaterial({ uniforms: { ...U, riflesso, matRif, cemento: { value: tr.cemento }, pavimento: { value: tr.pavimento } }, vertexShader: VPAV, fragmentShader: `
-    varying vec2 vUv,vLuce; varying vec3 vP; uniform sampler2D cemento,pavimento; uniform float ora; ${NEBBIA}${LUCI}${RIFL}
-    void main(){ vec3 a=texture2D(pavimento,vUv/7.5).rgb, b=texture2D(pavimento,vUv/2.3+.4).rgb; vec3 v=cameraPosition-vP; float d=length(v); v/=d;
-      float bagnato=smoothstep(.25,.8,a.g), fr=.045+.955*pow(1.-max(v.y,0.),4.2);
-      float giunto=min(abs(fract(vUv.x/4.4+.5)-.5)*4.4,abs(fract(vUv.y/5.2+.19)-.5)*5.2); float g=1.-smoothstep(.006,.02+d*.0012,giunto)*.999;
-      vec2 on=((vec2(a.b,b.b)-.5)*mix(.030,.007,bagnato))/(1.+d*.12); float ruv=mix(1.15,.16,bagnato)*(.75+.5*b.r);
-      vec3 luce=cotta(vLuce); vec3 base=mix(.17,.055,bagnato)*(.55+.9*b.r)*luce*1.3;
-      vec3 rif=specchio(vR.xy/vR.w,ruv,on); vec3 c=base*(1.-g*.6)+rif*fr*mix(.55,1.25,bagnato)*(1.-g*.7)+vec3(.001,.0014,.002);
+  const mPav = new T.ShaderMaterial({ uniforms: { ...U, riflesso, matRif, pavimento: { value: tr.pavimento } }, vertexShader: VPAV, fragmentShader: `
+    varying vec2 vUv,vLuce; varying vec3 vP; uniform sampler2D pavimento; uniform float ora; ${NEBBIA}${LUCI}${RIFL}
+    void main(){ vec3 a=texture2D(pavimento,vP.xz/6.3).rgb, b=texture2D(pavimento,vP.xz/1.9+.4).rgb; vec3 v=cameraPosition-vP; float d=length(v); v/=d;
+      float fr=.05+.95*pow(1.-max(v.y,0.),4.); vec2 las=vec2(vP.x/2.1+.5,(vP.z-${PAD.z0})/2.35); float giunto=min(abs(fract(las.x+.5)-.5)*2.1,abs(fract(las.y+.5)-.5)*2.35); float g=1.-smoothstep(.003,.009+d*.0011,giunto);
+      float tono=.86+.28*fract(sin(dot(floor(las),vec2(12.7,78.2)))*437.5); vec2 on=(vec2(a.b,b.b)-.5)*.016/(1.+d*.14); float ruv=(.42+.45*b.r+.25*a.r);
+      vec3 luce=cotta(vLuce,vP.z); vec3 c=vec3(.052,.056,.063)*tono*(.55+.95*b.r)*luce*1.3*(1.-g*.6)+specchio(vR.xy/vR.w,ruv,on)*fr*(.82+.3*b.r)*(1.-g*.55);
       gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
   const corpo = new T.Mesh(sala, [mPav, mMuri]); corpo.frustumCulled = false; scura.add(corpo);
 
-  // pannelli di luce ghiacciata
-  const PN = { w: 3.5, h: 4.1, dietro: 1.35, y: 2.35 }, gPan = new T.PlaneGeometry(PN.w, PN.h), pannelli = [], aloni = [];
-  const gRetro = new T.BoxGeometry(PN.w + .06, PN.h + .06, .07), mRetro = new T.MeshBasicMaterial({ color: 0x020304 });
+  // linee di luce sul soffitto: si accendono davanti a chi entra
+  const mLed = new T.ShaderMaterial({ uniforms: U, vertexShader: VSEMPLICE, fragmentShader: `varying vec3 vP; ${NEBBIA} uniform float led,fronte; void main(){ float a=led*smoothstep(fronte-.6,fronte+.2,vP.z); gl_FragColor=vec4(conNebbia(mix(vec3(.012,.018,.028),vec3(2.1,2.7,3.3),a),distance(vP,cameraPosition)*.6),1.); ${USCITA} }` });
+  const linee = new T.InstancedMesh(new T.BoxGeometry(.045, .03, PAD.passo - .24), mLed, 20); { const M = new T.Matrix4(); let i = 0; for (let z = PAD.z0 - PAD.passo / 2; z > PAD.z1; z -= PAD.passo) for (const l of [-1, 1]) linee.setMatrixAt(i++, M.makeTranslation(l * PAD.led, PAD.h - .035, z)); linee.count = i; }
+  mLed.vertexShader = VSEMPLICE.replace("modelMatrix*vec4(position,1.)", "modelMatrix*instanceMatrix*vec4(position,1.)"); linee.frustumCulled = false; scura.add(linee);
+
+  // pannelli di luce: lisci, alti come una porta
+  const PN = { w: 2.7, h: 3.9, dietro: 1.25, y: 2.05 }, gPan = new T.PlaneGeometry(1, 1), pannelli = [], aloni = [], quadri = Array.from({ length: 4 }, () => new T.Vector4()), tinte = Array.from({ length: 4 }, () => V(0, 0, 0));
+  const mRetro = new T.MeshBasicMaterial({ color: 0x030507 });
   const alone = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const t = i / 12; g.addColorStop(t, `rgba(255,255,255,${(Math.pow(1 - t, 2.6)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-  for (const g of PEZZI) {
-    const q = V(g.x, PN.y, g.z).addScaledVector(versore(g), -PN.dietro), grp = new T.Group(); grp.position.copy(q); grp.rotation.y = g.yaw;
-    const m = new T.ShaderMaterial({ uniforms: { ...U, brina: { value: tr.brina }, acc: { value: 0 }, cresce: { value: 0 }, centro: { value: g.centro }, bordo: { value: g.bordo } }, vertexShader: VSEMPLICE, fragmentShader: `
-      varying vec2 vUv; varying vec3 vP; uniform sampler2D brina; uniform float acc,cresce,ora; uniform vec3 centro,bordo; ${NEBBIA}${RUMORE}
-      void main(){ vec3 b=texture2D(brina,vUv).rgb; vec2 q=(vUv-.5)*vec2(1.,1.12); float r=length(q);
-        float gelo=smoothstep(b.r-.02,b.r+.10,cresce*1.08), nuvola=vago(vUv*3.+vec2(ora*.05,-ora*.03))*.6+vago(vUv*7.-ora*.04)*.4;
-        vec3 c=centro*(1.25-1.15*smoothstep(.0,.72,r))*(.82+.3*nuvola); c=mix(c,bordo*(.10+1.15*b.g),gelo*smoothstep(.02,.75,b.g+.25*smoothstep(.25,.55,r)));
-        c+=bordo*pow(b.g,3.)*gelo*.9; float o=min(min(vUv.x,1.-vUv.x)*3.5,min(vUv.y,1.-vUv.y)*4.1); c*=smoothstep(0.,.03,o);
-        gl_FragColor=vec4(conNebbia(c*acc*1.55,distance(vP,cameraPosition)*.7),1.); ${USCITA} }` });
-    const pan = new T.Mesh(gPan, m), re = new T.Mesh(gRetro, mRetro); re.position.z = -.05; grp.add(pan, re); scura.add(grp); pannelli.push(m);
-    const al = new T.Sprite(new T.SpriteMaterial({ map: alone, color: g.luce.clone(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); al.position.copy(q).addScaledVector(versore(g), .35); al.scale.set(8.4, 8.8, 1); al.renderOrder = 3; scura.add(al); aloni.push(al.material);
+  function pannello(q, yaw, w, h, centro, orlo, luce, i) {
+    const grp = new T.Group(); grp.position.copy(q); grp.rotation.y = yaw;
+    const m = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, cresce: { value: 0 }, centro: { value: centro }, orlo: { value: orlo } }, vertexShader: VSEMPLICE, fragmentShader: `
+      varying vec2 vUv; varying vec3 vP; uniform float acc,cresce; uniform vec3 centro,orlo; ${NEBBIA}
+      void main(){ vec2 q=(vUv-vec2(.5,.54))*vec2(1.05,1.); float r=dot(q,q); vec3 c=mix(centro,orlo,smoothstep(.0,.36,r)); float su=smoothstep(cresce*1.5,cresce*1.5-.42,vUv.y); float o=min(min(vUv.x,1.-vUv.x)*${w.toFixed(1)},min(vUv.y,1.-vUv.y)*${h.toFixed(1)});
+        c*=(.30+.70*su)*smoothstep(0.,.018,o); gl_FragColor=vec4(conNebbia(c*acc*1.45,distance(vP,cameraPosition)*.6),1.); ${USCITA} }` });
+    const pan = new T.Mesh(gPan, m), re = new T.Mesh(new T.BoxGeometry(w + .10, h + .10, .09), mRetro); pan.scale.set(w, h, 1); re.position.z = -.055; grp.add(pan, re); scura.add(grp); pannelli.push(m); quadri[i].set(q.x, q.y, q.z, w / 2);
+    const al = new T.Sprite(new T.SpriteMaterial({ map: alone, color: luce.clone(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); al.position.copy(q).add(V(Math.sin(yaw) * .3, 0, Math.cos(yaw) * .3)); al.scale.set(w * 2.7, h * 1.9, 1); al.renderOrder = 3; scura.add(al); aloni.push(al.material);
   }
+  PEZZI.forEach((g, i) => pannello(V(g.x, PN.y, g.z).addScaledVector(versore(g), -PN.dietro), g.yaw, PN.w, PN.h, g.centro, g.orlo, g.luce, i));
+  pannello(V(0, 2.05, PAD.z1 + .22), 0, 2.0, 3.9, C("#ffffff"), C("#dcebf7"), C("#dcebf7"), 3);
+
+  // notte fuori: cielo, neve, abeti
+  const NOTTE = `const vec3 oriz=vec3(.031,.069,.143); uniform float mezzo;
+    vec3 volta(vec3 d){ float y=max(d.y,0.); vec3 c=mix(oriz,vec3(.0075,.018,.047),smoothstep(0.,.55,y)); float n=vago(d.xz/(y+.22)*1.3)*.6+vago(d.xz/(y+.22)*3.1)*.4; c*=.80+.55*smoothstep(.35,.8,n); vec3 l=normalize(vec3(-.55,.42,-1.)); float m=max(dot(d,l),0.); return c+vec3(.10,.17,.28)*(pow(m,14.)*.35+pow(m,120.)*.5); }`;
+  const volta = new T.Mesh(new T.SphereGeometry(80, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: U, vertexShader: `varying vec3 vD; void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec3 vD; ${RUMORE}${NOTTE} void main(){ gl_FragColor=vec4(volta(normalize(vD)),1.); ${USCITA} }` })); volta.renderOrder = -2; volta.frustumCulled = false; scura.add(volta);
+  const CHIARORE = `uniform vec3 on,tinta0,tinta1,tinta2; uniform float led,fronte;
+    vec3 chiarore(float z){ float a=exp(-pow((z-(PZ0))/4.2,2.)),b=exp(-pow((z-(PZ1))/4.2,2.)),c=exp(-pow((z-(PZ2))/4.2,2.)); return vec3(.60,.80,1.)*led*smoothstep(fronte-3.,fronte+1.,z)*.75+tinta0*on.x*a*1.1+tinta1*on.y*b*1.5+tinta2*on.z*c*1.2; }`.replace("PZ0", (PEZZI[0].z + 1).toFixed(1)).replace("PZ1", (PEZZI[1].z + 1).toFixed(1)).replace("PZ2", (PEZZI[2].z + 1).toFixed(1));
+  const neve = new T.Mesh(new T.PlaneGeometry(150, 150), new T.ShaderMaterial({ uniforms: U, vertexShader: VSEMPLICE, fragmentShader: `varying vec3 vP; ${RUMORE}${NOTTE}${CHIARORE}
+    void main(){ float d=distance(vP,cameraPosition), l=max(abs(vP.x)-mezzo,0.); vec2 q=vP.xz; float e=.35, h=vago(q*.35)*1.4+vago(q*1.1)*.45, hx=vago((q+vec2(e,0.))*.35)*1.4+vago((q+vec2(e,0.))*1.1)*.45; float om=clamp(.62+(h-hx)*1.5,.18,1.3);
+      vec3 c=vec3(.070,.132,.240)*om+chiarore(vP.z)*(exp(-l/1.3)*.30+exp(-l/4.5)*.07)*(.55+.45*om); c+=vec3(.5,.7,1.)*step(.992,caso(floor(q*46.)))*exp(-d*.16)*.18; gl_FragColor=vec4(mix(oriz,c,exp(-max(d-6.,0.)*.030)),1.); ${USCITA} }` })); neve.rotation.x = -Math.PI / 2; neve.position.set(0, -.16, -12); scura.add(neve);
+  const bosco = (() => {
+    let s = 41; const c = () => (s = (s * 16807) % 2147483647) / 2147483647, P = [], meta = piccolo ? 120 : 190; let giri = 0;
+    while (P.length < meta && giri++ < 9000) { const l = c() < .5 ? -1 : 1, fondo = c() < .16, q = fondo ? [(c() - .5) * 34, PAD.z1 - 7 - c() * 20] : [l * (6.2 + 24 * Math.pow(c(), 1.5)), 13 - c() * 62]; const h = 3.6 + 4.2 * c() + .09 * Math.abs(q[0]); if (P.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 1.5 + .13 * h)) continue; P.push([q[0], q[1], h, Math.floor(c() * 4) + (c() < .5 ? .5 : 0), fondo ? 1 : 0]); }
+    const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1); g.index = b.index; g.setAttribute("position", b.attributes.position); g.setAttribute("uv", b.attributes.uv); g.setAttribute("a", new T.InstancedBufferAttribute(new Float32Array(P.flatMap((p) => p.slice(0, 4))), 4)); g.setAttribute("f", new T.InstancedBufferAttribute(new Float32Array(P.map((p) => p[4])), 1)); g.instanceCount = P.length;
+    const m = new T.ShaderMaterial({ alphaToCoverage: true, side: T.DoubleSide, uniforms: { ...U, t: { value: tr.abeti } }, vertexShader: `attribute vec4 a; attribute float f; varying vec2 vUv; varying vec3 vP; varying float vT; uniform float mezzo;
+      void main(){ vec3 p=vec3(a.x+sign(a.x)*mezzo*(1.-f),-.30,a.y); vec2 v=normalize(cameraPosition.xz-p.xz+1e-3); float w=a.z*.515, sp=step(.4,fract(a.w)); p+=vec3(v.y,0.,-v.x)*position.x*w; p.y+=uv.y*a.z*1.03; vUv=vec2((floor(a.w)+mix(uv.x,1.-uv.x,sp))*.25,uv.y); vP=p; vT=.62+.5*fract(a.x*7.3+a.y); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, fragmentShader: `
+      varying vec2 vUv; varying vec3 vP; varying float vT; uniform sampler2D t; ${RUMORE}${NOTTE}${CHIARORE}
+      void main(){ vec4 q=texture2D(t,vUv); float a=clamp((q.a-.42)/max(fwidth(q.a),.02)+.5,0.,1.); if(a<.3) discard; float d=distance(vP,cameraPosition), l=max(abs(vP.x)-mezzo,0.);
+        vec3 c=q.rgb*vT*(vec3(.62,.78,1.)*.50+chiarore(vP.z)*exp(-l/3.2)*exp(-max(vP.y,0.)/3.4)*1.5); gl_FragColor=vec4(mix(oriz*.92,c,exp(-max(d-4.,0.)*.036)),a); ${USCITA} }` });
+    const o = new T.Mesh(g, m); o.frustumCulled = false; scura.add(o); return o;
+  })();
+  const fiocchi = (() => {
+    const n = piccolo ? 900 : 1700, a = new Float32Array(n * 4); let s = 5; const c = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n * 4; i++) a[i] = c();
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("d", new T.BufferAttribute(a, 4));
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, px: { value: 1 } }, vertexShader: `attribute vec4 d; varying float vA; varying vec3 vC; uniform float ora,px,mezzo; ${CHIARORE}
+      void main(){ float l=d.x<.5?-1.:1., x=fract(d.x*2.); vec3 p; p.x=l*(mezzo+.35+11.*x*x)+sin(ora*.5+d.w*40.)*.22; p.y=mod(d.y*8.4-ora*(.42+.34*d.w),8.4)-.2; float z0=cameraPosition.z+1.; p.z=z0-mod(z0-d.z*34.+ora*.12,34.)+cos(ora*.37+d.w*23.)*.2;
+        vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z; vA=smoothstep(.6,2.2,z)*smoothstep(33.,18.,z)*(.45+.55*d.w); vC=vec3(.24,.35,.52)+chiarore(p.z)*exp(-(abs(p.x)-mezzo)/2.6)*.55; gl_PointSize=clamp(px*(.024+.034*d.w*d.w)/z,1.3,20.); }`, fragmentShader: `varying float vA; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC,vA*smoothstep(.5,.12,r)); ${USCITA} }` });
+    const p = new T.Points(g, m); p.frustumCulled = false; p.renderOrder = 0; scura.add(p); return m;
+  })();
+
+  // vetri: brina che cresce dove passi, riflessi calcolati dei pannelli e delle linee
+  const mVetro = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, premultipliedAlpha: true, uniforms: { ...U, piume: { value: tr.piume }, gelo: { value: 0 }, quadri: { value: quadri }, tinte: { value: tinte } }, vertexShader: VSEMPLICE, fragmentShader: `
+    varying vec3 vP,vN; uniform sampler2D piume; uniform float gelo,mezzo; uniform vec4 quadri[4]; uniform vec3 tinte[4]; ${NEBBIA}${RUMORE}${CHIARORE}
+    void main(){ vec3 v=vP-cameraPosition; float d=length(v); v/=d; bool fondo=abs(vN.z)>.5; vec3 N=fondo?vec3(0.,0.,1.):vec3(-sign(vP.x),0.,0.);
+      float s=fondo?(vP.x/mezzo*.5+.5)*2.:(vP.z-(${PAD.z1.toFixed(2)}))/${PAD.passo.toFixed(1)}; float i=floor(s); vec2 q=vec2(fract(s),vP.y/${PAD.h.toFixed(1)}); if(caso(vec2(i+3.,sign(vP.x)+4.))>.5) q.x=1.-q.x;
+      vec2 gx=vec2(dFdx(s),dFdx(q.y)), gy=vec2(dFdy(s),dFdy(q.y)); vec3 b=textureGrad(piume,q,gx,gy).rgb;
+      float cresce=gelo*mix(.62,1.12,smoothstep(26.,5.,d))+(vago(vP.zy*.9+i)-.5)*.12, op=smoothstep(b.r-.03,b.r+.10,cresce)*b.b, vivo=exp(-pow((b.r-cresce)*13.,2.))*b.b*step(.02,gelo)*step(gelo,.995);
+      vec3 lume=vec3(.045,.082,.150)+chiarore(vP.z)*mix(.46,.70,q.y)*.62; vec3 br=b.g*b.g*lume*1.35+b.g*lume*.22+vec3(.35,.62,1.)*vivo*.5;
+      vec3 R=reflect(v,N), rif=vec3(0.); for(int k=0;k<4;k++){ float t=(quadri[k].z-vP.z)/min(R.z,-1e-3); vec3 h=vP+R*t; float m=.10+t*.030; rif+=tinte[k]*.50*step(0.,t)*smoothstep(quadri[k].w+m,quadri[k].w-m,abs(h.x-quadri[k].x))*smoothstep(1.95+m,1.95-m,abs(h.y-quadri[k].y)); }
+      if(R.y>.001){ float t=(${(PAD.h - .04).toFixed(2)}-vP.y)/R.y; vec3 h=vP+R*t; float m=.03+t*.010; rif+=vec3(.62,.84,1.1)*led*smoothstep(fronte-1.,fronte,h.z)*smoothstep(.022+m,.0,abs(abs(h.x)-${PAD.led}*mezzo/${PAD.x}))*step(${PAD.z1.toFixed(2)},h.z); }
+      float F=.045+.955*pow(1.-abs(dot(v,N)),4.5); float a=clamp(op*.90+F*.42*(1.-op)+.04,0.,1.); vec3 c=br*op+rif*min(F,.55)*(1.-op*.75)+vec3(.0016,.003,.006)*(1.-op); float fo=exp(-d*fitta*.7); gl_FragColor=vec4(c*fo+nebbia*(1.-fo)*a,a); ${USCITA} }` });
+  const vetri = [-1, 1].map((l) => { const o = new T.Mesh(new T.PlaneGeometry(PAD.z0 - PAD.z1, PAD.h), mVetro); o.rotation.y = -l * Math.PI / 2; o.position.set(l * PAD.x, PAD.h / 2, (PAD.z0 + PAD.z1) / 2); o.renderOrder = 1; o.frustumCulled = false; scura.add(o); return o; });
+  const vetroF = new T.Mesh(new T.PlaneGeometry(PAD.x * 2, PAD.h), mVetro); vetroF.position.set(0, PAD.h / 2, PAD.z1); vetroF.renderOrder = 1; scura.add(vetroF);
 
   // capi: foto vera del capo su una superficie in rilievo, ricamo e maglia aggiunti da vicino
   const VUOTO = new T.DataTexture(new Uint8Array(4), 1, 1); VUOTO.needsUpdate = true;
@@ -147,20 +194,21 @@ async function avvia() {
     const c = document.createElement("canvas"), x = c.getContext("2d"), H = 256; x.font = font.replace("%", 230); if ("letterSpacing" in x) x.letterSpacing = spazio + "px"; const w = Math.ceil(x.measureText(testo).width) + 40; c.width = w; c.height = H; x.font = font.replace("%", 230); if ("letterSpacing" in x) x.letterSpacing = spazio + "px"; x.fillStyle = colore; x.textBaseline = "alphabetic"; x.fillText(testo, 20, 212); const t = new T.CanvasTexture(c); t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return [t, w / H];
   }
   for (const g of PEZZI) {
-    const [t, rap] = scritta(g.nome, '900 %px "Montserrat"', "#fff", -4), L = 1, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, t: { value: t }, pavimento: { value: tr.pavimento }, acc: { value: 0 }, col: { value: g.bordo } }, vertexShader: VSEMPLICE, fragmentShader: `
-      varying vec2 vUv; varying vec3 vP; uniform sampler2D t,pavimento; uniform float acc; uniform vec3 col; ${NEBBIA}
-      void main(){ vec3 b=texture2D(pavimento,vP.xz/2.3).rgb; float a=texture2D(t,vUv).a*(.62+.38*smoothstep(.2,.6,b.r)); gl_FragColor=vec4(conNebbia(col*(.30+.42*b.r)*acc,distance(vP,cameraPosition)*.6),a*smoothstep(0.,.4,acc)); ${USCITA} }` });
+    const [t, rap] = scritta(g.nome, '900 %px "Montserrat"', "#fff", -4), L = 1, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, riflesso, matRif, t: { value: t }, pavimento: { value: tr.pavimento }, acc: { value: 0 }, soglia: { value: { polo: 9, tshirt: .13, maglione: .035 }[g.n] }, col: { value: g.bordo } }, vertexShader: VPAV.replace("vLuce=uv1", "vLuce=uv").replace("attribute vec2 uv1;", ""), fragmentShader: `
+      varying vec2 vUv,vLuce; varying vec3 vP; uniform sampler2D t,pavimento; uniform float acc,soglia; uniform vec3 col; ${NEBBIA}${RIFL}
+      void main(){ vec3 b=texture2D(pavimento,vP.xz/1.9+.4).rgb; float a=texture2D(t,vUv).a*(.80+.20*smoothstep(.2,.6,b.r)); vec3 q=specchio(vR.xy/vR.w,1.1,vec2(0.)); float gv=max(normalize(cameraPosition-vP).y,0.), k=smoothstep(soglia,soglia*2.3,dot(q,vec3(.3,.55,.15))*(.05+.95*pow(1.-gv,4.)));   // chiare sul pavimento scuro, scure dove il riflesso è chiaro
+        gl_FragColor=vec4(conNebbia(mix(col*(.30+.42*b.r),vec3(.010,.018,.034),k)*acc,distance(vP,cameraPosition)*.6),a*smoothstep(0.,.4,acc)); ${USCITA} }` });
     const o = new T.Mesh(new T.PlaneGeometry(L, L / rap), m); o.rotation.set(-Math.PI / 2, 0, g.yaw, "YXZ"); o.rotation.order = "YXZ"; o.rotation.set(-Math.PI / 2, g.yaw, 0); o.position.set(g.x, .006, g.z).addScaledVector(versore(g), 1.35); o.renderOrder = 1; scura.add(o); g.terra = m; g.scritta = o; g.rapS = rap;
   }
 
   // polvere nella luce
   const polvere = (() => {
-    const n = piccolo ? 420 : 800, a = new Float32Array(n * 4); let s = 9; const c = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < n; i++) a.set([(c() - .5) * 9, c() * 4.6 + .1, 6 - c() * 44, c()], i * 4);
+    const n = piccolo ? 160 : 300, a = new Float32Array(n * 4); let s = 9; const c = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) a.set([(c() - .5) * 7, c() * 4 + .1, 6 - c() * 38, c()], i * 4);
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("d", new T.BufferAttribute(a, 4));
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, px: { value: 1 } }, vertexShader: `attribute vec4 d; varying float vA; varying vec3 vC; uniform float ora,px; uniform vec3 on,tinta0,tinta1,tinta2;
       void main(){ vec3 p=d.xyz; float f=d.w*6.283; p+=vec3(sin(ora*.13+f*3.),sin(ora*.17+f*5.),cos(ora*.11+f*7.))*.35; vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z;
-        vC=tinta0*on.x*exp(-pow((p.z+9.5)/3.2,2.))+tinta1*on.y*exp(-pow((p.z+19.9)/3.2,2.))+tinta2*on.z*exp(-pow((p.z+30.3)/3.2,2.));
+        vC=tinta0*on.x*exp(-pow((p.z+8.5)/3.2,2.))+tinta1*on.y*exp(-pow((p.z+17.9)/3.2,2.))+tinta2*on.z*exp(-pow((p.z+27.3)/3.2,2.));
         vA=smoothstep(.25,1.2,z)*smoothstep(15.,5.,z)*(.35+.65*fract(d.w*17.)); gl_PointSize=clamp(px*(.012+.014*fract(d.w*31.))/z,1.,14.); }`, fragmentShader: `varying float vA; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vA*.8*smoothstep(.5,.05,r),1.); ${USCITA} }` });
     const p = new T.Points(g, m); p.frustumCulled = false; p.renderOrder = 4; scura.add(p); return m;
   })();
@@ -212,6 +260,7 @@ async function avvia() {
   // ---------------------------------------------------------------- riflessi del pavimento
   const rt = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, samples: 0 }); riflesso.value = rt.texture;
   const camR = new T.PerspectiveCamera(), avanti = V(0, 0, 0), su = V(0, 0, 0);
+  function obiettivo(g) { if (Math.abs(cam.fov - g) < .001) return; cam.fov = g; cam.updateProjectionMatrix(); polvere.uniforms.px.value = fiocchi.uniforms.px.value = alto * ris / (2 * Math.tan(g * Math.PI / 360)); }
   function rifletti(sc, nascondi) {
     avanti.set(0, 0, -1).applyQuaternion(cam.quaternion); su.set(0, 1, 0).applyQuaternion(cam.quaternion); camR.position.set(cam.position.x, -cam.position.y, cam.position.z);
     camR.up.set(su.x, -su.y, su.z); camR.lookAt(cam.position.x + avanti.x, -cam.position.y - avanti.y, cam.position.z + avanti.z); camR.projectionMatrix.copy(cam.projectionMatrix); camR.projectionMatrixInverse.copy(cam.projectionMatrixInverse); camR.near = cam.near; camR.far = cam.far; camR.updateMatrixWorld();
@@ -230,23 +279,26 @@ async function avvia() {
   }
   const pettoDi = (g) => { const u = g.capo.material.uniforms.dove.value; return V((u.x - .5) * g.px / 1280 * ALTO, (u.y - .5) * ALTO, .055 * ALTO).applyAxisAngle(V(0, 1, 0), g.yaw).add(V(g.x, YC, g.z)); };
   function prepara() {
-    const t = Math.tan(FOV * Math.PI / 360), D = Math.max(ALTO / (2 * t * (vert ? .60 : .72)), 2.1 / (2 * t * asp * (vert ? .88 : .5))), K = [], a = (p, x, y, z, tx, ty, tz) => K.push([p, [x, y, z, tx, ty, tz]]);
-    const ferma = (g, p0, p1, lato) => { const n = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)), giu = vert ? -.42 : -.12, sp = vert ? 0 : -.95; const m = V(g.x, YC + giu, g.z).addScaledVector(lx, sp); const c0 = V(g.x, 0, g.z).addScaledVector(n, D + .45).addScaledVector(lx, lato * .85 + sp * .4), c1 = V(g.x, 0, g.z).addScaledVector(n, D - .35).addScaledVector(lx, -lato * .35 + sp * .4); a(p0, c0.x, 1.55, c0.z, m.x, m.y, m.z); a(p1, c1.x, 1.62, c1.z, m.x, m.y, m.z); };
+    const t = Math.tan(FOV * Math.PI / 360), D = Math.max(ALTO / (2 * t * (vert ? .60 : .72)), 2.1 / (2 * t * asp * (vert ? .88 : .5))), K = [], a = (p, x, y, z, tx, ty, tz, fov = 0) => K.push([p, [x, y, z, tx, ty, tz, FOV + (vert ? fov : fov * .3)]]);
+    const Dv = Math.max(ALTO / (2 * t * (vert ? .54 : .64)), 2.1 / (2 * t * asp * (vert ? .74 : .5))), ferma = (g, p0, p1, lato) => { const n = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)), giu = vert ? -.42 : -.12, sp = vert ? 0 : -.95; const m = V(g.x, YC + giu, g.z).addScaledVector(lx, sp); const c0 = V(g.x, 0, g.z).addScaledVector(n, Dv + .45).addScaledVector(lx, lato * .85 + sp * .4), c1 = V(g.x, 0, g.z).addScaledVector(n, Dv - .35).addScaledVector(lx, -lato * .35 + sp * .4); a(p0, c0.x, 1.55, c0.z, m.x, m.y, m.z); a(p1, c1.x, 1.62, c1.z, m.x, m.y, m.z); };
     const [A, B, M] = PEZZI, L = pettoDi(M), nM = versore(M), lM = V(Math.cos(M.yaw), 0, -Math.sin(M.yaw)), dm = .15 / (2 * t * (vert ? .34 : .5)), q0 = L.clone().addScaledVector(nM, dm * 1.35).addScaledVector(lM, .16), q1 = L.clone().addScaledVector(nM, dm).addScaledVector(lM, -.10), gM = dm * t * (vert ? .22 : .16);
     for (const g of PEZZI) { const l = vert ? (g.n === "maglione" ? 2.0 : 1.75) : 2.9; g.scritta.scale.set(l, l, 1); g.scritta.position.set(g.x, .006, g.z).addScaledVector(versore(g), vert ? .22 : 1.2); }
-    a(6, 0, 1.75, 9.5, 0, 1.9, -10); a(15, 0, 1.7, 5.2, -.1, 1.9, -10); a(21, .5, 1.6, 1.4, -.4, 1.8, -10);
-    ferma(A, 30, 36.2, 1); a(40.6, 1.95, 1.58, A.z + .6, B.x - .2, 1.8, B.z);
-    ferma(B, 45, 50, -1); a(53.6, -1.95, 1.58, B.z + .5, M.x + .1, 1.8, M.z);
-    ferma(M, 57.6, 60.6, 1); a(66, q0.x, q0.y + .03, q0.z, L.x, L.y - gM, L.z); a(71.5, q1.x, q1.y - .02, q1.z, L.x, L.y - gM, L.z); strada = curva(K); strada.D = D; strada.t = t;
+    a(6, 0, 1.8, 11.4, 0, 2.0, -9, 24); a(15, 0, 1.75, 8.2, 0, 2.0, -9, 24); a(22, .1, 1.65, 3.4, vert ? -.5 : -.25, 1.9, -9, 18);
+    ferma(A, 30, 36.2, 1); vert ? (a(39.6, 1.25, 1.62, A.z + 1.6, 3.5, 2.0, A.z - 3.6, 22), a(42.2, .9, 1.6, A.z - 1.2, B.x + .7, 1.9, B.z, 16)) : a(40.6, 1.95, 1.58, A.z + .6, B.x - .2, 1.8, B.z, 14);
+    ferma(B, 45, 50, -1); vert ? (a(52.8, -1.25, 1.62, B.z + 1.6, -3.5, 2.0, B.z - 3.6, 22), a(55, -.9, 1.6, B.z - 1.2, M.x - .7, 1.9, M.z, 16)) : a(53.6, -1.95, 1.58, B.z + .5, M.x + .1, 1.8, M.z, 14);
+    ferma(M, 57.6, 60.6, 1); a(66, q0.x, q0.y + .03, q0.z, L.x, L.y - gM, L.z); a(71.5, q1.x, q1.y - .02, q1.z, L.x, L.y - gM, L.z); strada = curva(K); strada.D = D; strada.t = t; strada.fila = Dv;
   }
   function misura() {
     largo = tel.clientWidth || innerWidth; alto = tel.clientHeight || innerHeight; asp = largo / alto; vert = asp < .9; FOV = vert ? 50 : 38; cam.aspect = camP.aspect = asp; cam.fov = FOV; cam.updateProjectionMatrix(); camP.updateProjectionMatrix();
-    r.setPixelRatio(ris); r.setSize(largo, alto, false); const s = (piccolo ? .5 : .55) * Math.min(1, ris / 1.5 + .2); rt.setSize(Math.round(largo * ris * s), Math.round(alto * ris * s)); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); polvere.uniforms.px.value = alto * ris / (2 * Math.tan(FOV * Math.PI / 360)); prepara();
+    r.setPixelRatio(ris); r.setSize(largo, alto, false); const s = (piccolo ? .5 : .55) * Math.min(1, ris / 1.5 + .2); rt.setSize(Math.round(largo * ris * s), Math.round(alto * ris * s)); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); polvere.uniforms.px.value = fiocchi.uniforms.px.value = alto * ris / (2 * Math.tan(FOV * Math.PI / 360));
+    const larga = vert ? .76 : 1.16; U.mezzo.value = PAD.x * larga; corpo.scale.x = linee.scale.x = vetroF.scale.x = larga; vetri.forEach((v, i) => { v.position.x = (i ? 1 : -1) * PAD.x * larga; });   // più stretto in verticale, più largo sul computer
+    prepara();
   }
   let ris = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, 2);
 
   // testi: ogni parola sale dalla sua riga
   const sez = $$("main section").map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2):not(.solo-piatto)", s), v: 0, su: 1 }; });
+  const ombra = $("#ombra");
   function testi(p, dt) {
     for (const q of sez) {
       const dentro = p >= q.da && p < q.a; q.v = clamp(q.v + (dentro ? dt / .95 : -dt / .38)); if (dentro) q.su = 1; else if (p >= q.a) q.su = -1; if (!dentro && p < q.da) q.su = 1;
@@ -254,6 +306,7 @@ async function avvia() {
       const n = q.parole.length; q.parole.forEach((b, i) => { let t = clamp(q.v * (1 + n * .09) * 1.25 - i * .11); t = 1 - Math.pow(1 - t, 4); b.style.transform = dentro || q.su > 0 ? `translateY(${((1 - t) * 108).toFixed(2)}%)` : `translateY(${(-(1 - q.v) * 112).toFixed(2)}%)`; b.style.opacity = clamp(q.v * 3); });
       q.altri.forEach((b, i) => { const t = clamp(q.v * 1.7 - .35 - i * .15), e = 1 - Math.pow(1 - t, 3); b.style.opacity = e; b.style.transform = `translateY(${((1 - e) * 16).toFixed(1)}px)`; });
     }
+    ombra.style.opacity = Math.max(sez[1].v, sez[2].v, sez[3].v, sez[4].v).toFixed(3);
   }
   const tremolo = (x) => x <= 0 ? 0 : x >= 1 ? 1 : [0, .9, .1, .05, .7, .15, .85, .5, 1][Math.floor(x * 8.999)] * (.6 + .4 * x);
   const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
@@ -271,19 +324,20 @@ async function avvia() {
     if (dito.f > .01) { raggio.setFromCamera({ x: dito.x, y: dito.y }, camP); if (raggio.ray.intersectPlane(piano, colpo)) UP.dito.value.set(colpo.x, colpo.y, dito.f); } else UP.dito.value.z = 0;
 
     // luci della sala
-    const buio = 1 - liscio(p, 70.8, 72.4), acc = PEZZI.map((g, i) => (i ? Math.max(tremolo(tra(p, g.acceso, g.acceso + 2.4)), .045) : 1) * buio);
-    U.on.value.set(...acc); PEZZI.forEach((g, i) => { const v = acc[i]; pannelli[i].uniforms.acc.value = v; pannelli[i].uniforms.cresce.value = i ? liscio(p, g.acceso + .3, g.acceso + 8) : liscio(p, 10, 30); aloni[i].opacity = v * .20; g.terra.uniforms.acc.value = v * (alto / largo < 1.95 && vert ? 1 - .92 * sez[2 + i].v : 1); const w = g.capo.material.uniforms; w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(v); w.cBordo.value.copy(g.bordo).multiplyScalar(v); w.amb.value = .10; g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012; });
+    const buio = 1 - liscio(p, 70.8, 72.4), acc = PEZZI.map((g, i) => (i ? Math.max(tremolo(tra(p, g.acceso, g.acceso + 2.4)), .11) : 1) * buio);
+    U.on.value.set(...acc); U.led.value = buio; U.fronte.value = lerp(13, -37, liscio(p, 9, 23)); mVetro.uniforms.gelo.value = tra(p, 9, 34); const inFondo = liscio(p, 21, 25) * buio; pannelli[3].uniforms.acc.value = inFondo; pannelli[3].uniforms.cresce.value = 1; aloni[3].opacity = inFondo * .16; tinte[3].set(.95, 1.05, 1.15).multiplyScalar(inFondo); PEZZI.forEach((g, i) => { const v = acc[i]; pannelli[i].uniforms.acc.value = v; pannelli[i].uniforms.cresce.value = i ? liscio(p, g.acceso + .2, g.acceso + 4.5) : liscio(p, 12, 22); aloni[i].opacity = v * .12 * pannelli[i].uniforms.cresce.value; tinte[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(v * 1.2 * pannelli[i].uniforms.cresce.value); g.terra.uniforms.acc.value = v * (alto / largo < 1.95 && vert ? 1 - sez[2 + i].v : 1); const w = g.capo.material.uniforms; w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(v); w.cBordo.value.copy(g.bordo).multiplyScalar(v); w.amb.value = .10; g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012; });
 
     const inSport = p > 75, lx = dito.x * .22, ly = dito.y * .10; r.clear();
     if (!chiusa && p < 76 && buio > 0) {
-      const c = strada(p), vicino = 1 - .86 * liscio(p, 61.5, 66); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .05) * vicino, c[1] + (ly + Math.sin(o * .43) * .03) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); cam.updateMatrixWorld();
-      rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; }); r.render(scura, cam);
-    } else if (inSport && p < 96.6) sportiva(p, o, lx, ly);
+      const c = strada(p), vicino = 1 - .86 * liscio(p, 61.5, 66); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .05) * vicino, c[1] + (ly + Math.sin(o * .43) * .03) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
+      rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; fiocchi.visible = !n; for (const g of PEZZI) g.scritta.visible = !n; }); r.render(scura, cam);
+    } else if (inSport && p < 96.6) { obiettivo(FOV); sportiva(p, o, lx, ly); }
     if (!aperta || p < 6) { r.clearDepth(); r.render(porta, camP); }
     document.documentElement.classList.toggle("chiaro", p > 76.4 && p < 92.4); testi(p, dt);
   }
   function sportiva(p, o, lx, ly) {
-    const t = strada.t, luce = tremolo(tra(p, 75.4, 77.2)); CH.luce.value = luce; const D = strada.D * (vert ? .94 : 1.0), f = liscio(p, 84, 88.6), sp = fila[3];
+    const t = strada.t, luce = .12 * liscio(p, 75.2, 76) + .88 * liscio(p, 75.9, 77.8);   // accensione morbida: niente lampi a tutto schermo
+    CH.luce.value = luce; const D = strada.D * (vert ? .94 : 1.0), f = liscio(p, 84, 88.6), sp = fila[3];
     // telecamera: davanti al capo, poi indietro per vederli tutti
     const passo = vert ? 1.75 : 2.15, Df = vert ? Math.max(5.9 / (2 * t * .80), 3.9 / (2 * t * asp * .95)) : 8.6 / (2 * t * asp * .90), dd = lerp(D * (1.06 - .10 * tra(p, 76, 84)), Df, f), giro = Math.sin(o * .23) * .03 + lx * .25;
     const yT = lerp(vert ? (alto / largo < 1.95 ? 1.84 : 1.62) : 1.95, vert ? 2.45 : 1.75, f), xT = vert ? 0 : lerp(-.95, 0, f); cam.position.set(xT + Math.sin(giro) * dd + (vert ? 0 : .3 * (1 - f)), lerp(1.35, vert ? 2.3 : 1.7, f) + ly, SALA_Z + Math.cos(giro) * dd); cam.lookAt(xT, yT, SALA_Z); cam.updateMatrixWorld();

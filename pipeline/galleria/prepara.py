@@ -115,4 +115,4 @@ def testo():
     """i dati 3D viaggiano come testo: così la pagina funziona anche dove i file binari non sono serviti"""
     import base64, glob
     for f in glob.glob(O + "*.bin"): json.dump({"b": base64.b64encode(open(f, "rb").read()).decode()}, open(f[:-4] + ".json", "w"))
-for f in (sys.argv[1:] or ["capi", "loghi", "lupo", "cemento", "maglia", "brina", "testo"]): globals()[f]()
+for f in (sys.argv[1:] or ["capi", "loghi", "lupo", "cemento", "maglia", "testo"]): globals()[f]()
