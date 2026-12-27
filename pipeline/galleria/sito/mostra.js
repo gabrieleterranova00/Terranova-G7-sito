@@ -1,0 +1,319 @@
+// SEVENFROST · la galleria. Una sola idea: si entra dal lupo, si esce dal lupo.
+// La posizione della pagina (p, da 0 a 100) decide tutto: telecamera, luci, testi. Nessun video.
+import * as T from "./lib/three.module.js";
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const prova = window.__prova || null;                       // solo per i controlli automatici
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
+const tra = (x, a, b) => clamp((x - a) / (b - a)), liscio = (x, a, b) => { const t = tra(x, a, b); return t * t * (3 - 2 * t); };
+const V = (x, y, z) => new T.Vector3(x, y, z), C = (h) => new T.Color(h);
+
+// ------------------------------------------------------------------ materiali della mostra
+const PEZZI = [
+  { n: "polo", x: -1.35, z: -10, yaw: .20, nome: "POLO", logo: "g7-filo-blu", petto: [.657, .279], alto: 30, px: 960, guadagno: .82, luce: C("#9cc4e6"), centro: C("#16406e"), bordo: C("#a9d6f5"), acceso: 13 },
+  { n: "tshirt", x: 1.35, z: -20.4, yaw: -.20, nome: "T-SHIRT", logo: "g7-filo", petto: [.642, .265], alto: 30, px: 1004, guadagno: 2.1, luce: C("#cfe2ee"), centro: C("#b9d2e2"), bordo: C("#eef8ff"), acceso: 38.5 },
+  { n: "maglione", x: -1.25, z: -30.8, yaw: .17, nome: "MAGLIONE", logo: "lupo-filo", petto: [.649, .282], alto: 29, px: 1030, guadagno: 2.1, luce: C("#8fbbe0"), centro: C("#6fa3cc"), bordo: C("#d3ecfb"), acceso: 51.5 },
+];
+const ALTO = 2.6, YC = 2.12, SALA_Z = -200;                  // la sala bianca dello sport sta lontano, a z = -200
+const versore = (g) => V(Math.sin(g.yaw), 0, Math.cos(g.yaw));
+
+// ------------------------------------------------------------------ caricamento, con avanzamento vero
+const PESO = 4.2e6; let presi = 0;
+const avanza = (n) => { presi += n; $("#attesa").style.setProperty("--p", clamp(presi / PESO, .02, 1)); };
+async function prendi(u) {
+  const r = await fetch(u); if (!r.ok) throw new Error(u);
+  if (!r.body) { const b = await r.arrayBuffer(); avanza(b.byteLength); return b; }
+  const l = r.body.getReader(), k = []; let n = 0;
+  for (;;) { const { done, value } = await l.read(); if (done) break; k.push(value); n += value.length; avanza(value.length); }
+  const b = new Uint8Array(n); let i = 0; for (const c of k) { b.set(c, i); i += c.length; } return b.buffer;
+}
+const dati = async (n) => { const t = atob(JSON.parse(new TextDecoder().decode(await prendi(`a/${n}.json`))).b), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b.buffer; };
+const TIPO = { webp: "image/webp", png: "image/png" };
+async function trama(u, o = {}) {
+  const im = await createImageBitmap(new Blob([await prendi("a/" + u)], { type: TIPO[u.split(".").pop()] }), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: o.capovolta === false ? "none" : "flipY" });
+  const t = new T.Texture(im); t.flipY = false; t.generateMipmaps = o.mip !== false; t.minFilter = o.mip === false ? T.LinearFilter : T.LinearMipmapLinearFilter;
+  if (o.ripeti) t.wrapS = t.wrapT = T.RepeatWrapping; if (o.colore) t.colorSpace = T.SRGBColorSpace; t.anisotropy = o.aniso || 1; t.needsUpdate = true; return t;
+}
+function maglia(buf, conLuce) {
+  const [nv, ni] = new Uint32Array(buf, 0, 2), g = new T.BufferGeometry(); let o = 8;
+  const f = (k) => { const a = new Float32Array(buf, o, nv * k); o += nv * k * 4; return new T.BufferAttribute(a, k); };
+  const i = (Tipo, k) => { const a = new Tipo(buf, o, nv * k); o += a.byteLength; return new T.BufferAttribute(a, k, true); };   // i capi viaggiano a 16 bit: metà peso
+  if (conLuce) { g.setAttribute("position", f(3)); g.setAttribute("normal", f(3)); g.setAttribute("uv", f(2)); g.setAttribute("uv1", f(2)); }
+  else { g.setAttribute("position", i(Int16Array, 4)); g.setAttribute("normal", i(Int16Array, 4)); g.setAttribute("uv", i(Uint16Array, 2)); }
+  g.setIndex(new T.BufferAttribute(nv < 65536 ? new Uint16Array(buf, o, ni) : new Uint32Array(buf, o, ni), 1)); return g;
+}
+
+// ------------------------------------------------------------------ pezzi di shader in comune
+const USCITA = `
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+`;
+const RUMORE = `
+float caso(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vago(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(caso(i),caso(i+vec2(1,0)),f.x),mix(caso(i+vec2(0,1)),caso(i+vec2(1,1)),f.x),f.y);}`;
+const NEBBIA = `
+uniform vec3 nebbia; uniform float fitta;
+vec3 conNebbia(vec3 c,float d){return mix(nebbia,c,exp(-d*fitta));}`;
+const LUCI = `
+uniform sampler2D luci; uniform vec3 on, tinta0, tinta1, tinta2;
+vec3 cotta(vec2 uv){vec3 l=texture2D(luci,uv).rgb;l=l*l*1.8*on;return tinta0*l.r+tinta1*l.g+tinta2*l.b;}`;
+const VERT = `
+attribute vec2 uv1; varying vec2 vUv,vLuce; varying vec3 vP,vN;
+void main(){vUv=uv;vLuce=uv1;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const VSEMPLICE = `
+varying vec2 vUv; varying vec3 vP,vN;
+void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
+
+const tel = $("#scena"), attesa = $("#attesa");
+const piatto = () => { document.documentElement.classList.add("piatto"); attesa.classList.add("via"); };
+
+async function avvia() {
+  const r = new T.WebGLRenderer({ canvas: tel, antialias: true, powerPreference: "high-performance" });
+  r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.autoClear = false; r.setClearColor(0x020305, 1);
+  const piccolo = Math.min(screen.width, screen.height) < 700, aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
+
+  const [sala, puntiLupo, geo, tr] = await (async () => {
+    const G = ["polo", "tshirt", "maglione", "spalle"], imm = { luci: trama(piccolo ? "luci-p.webp" : "luci.webp", { capovolta: false, mip: false }), cemento: trama("cemento.webp", { ripeti: true, aniso }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), brina: trama("brina.webp", { aniso }), maglia: trama("maglia.webp", { ripeti: true, aniso }), sagoma: trama("sagoma.png", { mip: false }) };
+    for (const n of G) imm[n] = trama(n + ".webp", { colore: true, aniso }); for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
+    const k = Object.keys(imm), [s, l, gg, tt] = await Promise.all([dati("sala"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
+    return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]]))];
+  })();
+
+  // ---------------------------------------------------------------- scena scura
+  const scura = new T.Scene(), chiara = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 90);
+  const U = { ora: { value: 0 }, on: { value: V(0, 0, 0) }, nebbia: { value: C("#05080e") }, fitta: { value: .034 }, luci: { value: tr.luci }, tinta0: { value: PEZZI[0].luce }, tinta1: { value: PEZZI[1].luce }, tinta2: { value: PEZZI[2].luce } };
+  const riflesso = { value: null }, matRif = { value: new T.Matrix4() };
+  sala.clearGroups(); sala.addGroup(0, 6, 0); sala.addGroup(6, Infinity, 1);
+  const mMuri = new T.ShaderMaterial({ uniforms: { ...U, cemento: { value: tr.cemento } }, vertexShader: VERT, fragmentShader: `
+    varying vec2 vUv,vLuce; varying vec3 vP,vN; uniform sampler2D cemento; ${NEBBIA}${LUCI}
+    void main(){ float t=texture2D(cemento,vUv/3.6).r, g=texture2D(cemento,vUv/11.+.37).r;
+      float a=pow(t,1.7)*1.15*(.55+.9*g); vec3 c=a*vec3(.95,.98,1.)*(cotta(vLuce)*1.25+vec3(.0035,.005,.0075));
+      gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)),1.); ${USCITA} }` });
+  const RIFL = `uniform sampler2D riflesso; varying vec4 vR;
+    vec3 specchio(vec2 sp,float ruvido,vec2 on){ vec3 s=vec3(0.); float w=0.;
+      for(int i=0;i<6;i++){ float f=float(i)/5.; float k=1.-.6*f; vec2 q=sp+on+vec2(0.,-1.)*f*f*.11*(.35+ruvido); s+=textureLod(riflesso,q,ruvido*(2.6+f*2.6)+.4).rgb*k; w+=k; } return s/w; }`;
+  const VPAV = `attribute vec2 uv1; varying vec2 vUv,vLuce; varying vec3 vP; varying vec4 vR; uniform mat4 matRif;
+    void main(){vUv=uv;vLuce=uv1;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=matRif*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
+  const mPav = new T.ShaderMaterial({ uniforms: { ...U, riflesso, matRif, cemento: { value: tr.cemento }, pavimento: { value: tr.pavimento } }, vertexShader: VPAV, fragmentShader: `
+    varying vec2 vUv,vLuce; varying vec3 vP; uniform sampler2D cemento,pavimento; uniform float ora; ${NEBBIA}${LUCI}${RIFL}
+    void main(){ vec3 a=texture2D(pavimento,vUv/7.5).rgb, b=texture2D(pavimento,vUv/2.3+.4).rgb; vec3 v=cameraPosition-vP; float d=length(v); v/=d;
+      float bagnato=smoothstep(.25,.8,a.g), fr=.045+.955*pow(1.-max(v.y,0.),4.2);
+      float giunto=min(abs(fract(vUv.x/4.4+.5)-.5)*4.4,abs(fract(vUv.y/5.2+.19)-.5)*5.2); float g=1.-smoothstep(.006,.02+d*.0012,giunto)*.999;
+      vec2 on=((vec2(a.b,b.b)-.5)*mix(.030,.007,bagnato))/(1.+d*.12); float ruv=mix(1.15,.16,bagnato)*(.75+.5*b.r);
+      vec3 luce=cotta(vLuce); vec3 base=mix(.17,.055,bagnato)*(.55+.9*b.r)*luce*1.3;
+      vec3 rif=specchio(vR.xy/vR.w,ruv,on); vec3 c=base*(1.-g*.6)+rif*fr*mix(.55,1.25,bagnato)*(1.-g*.7)+vec3(.001,.0014,.002);
+      gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
+  const corpo = new T.Mesh(sala, [mPav, mMuri]); corpo.frustumCulled = false; scura.add(corpo);
+
+  // pannelli di luce ghiacciata
+  const PN = { w: 3.5, h: 4.1, dietro: 1.35, y: 2.35 }, gPan = new T.PlaneGeometry(PN.w, PN.h), pannelli = [], aloni = [];
+  const gRetro = new T.BoxGeometry(PN.w + .06, PN.h + .06, .07), mRetro = new T.MeshBasicMaterial({ color: 0x020304 });
+  const alone = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const t = i / 12; g.addColorStop(t, `rgba(255,255,255,${(Math.pow(1 - t, 2.6)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+  for (const g of PEZZI) {
+    const q = V(g.x, PN.y, g.z).addScaledVector(versore(g), -PN.dietro), grp = new T.Group(); grp.position.copy(q); grp.rotation.y = g.yaw;
+    const m = new T.ShaderMaterial({ uniforms: { ...U, brina: { value: tr.brina }, acc: { value: 0 }, cresce: { value: 0 }, centro: { value: g.centro }, bordo: { value: g.bordo } }, vertexShader: VSEMPLICE, fragmentShader: `
+      varying vec2 vUv; varying vec3 vP; uniform sampler2D brina; uniform float acc,cresce,ora; uniform vec3 centro,bordo; ${NEBBIA}${RUMORE}
+      void main(){ vec3 b=texture2D(brina,vUv).rgb; vec2 q=(vUv-.5)*vec2(1.,1.12); float r=length(q);
+        float gelo=smoothstep(b.r-.02,b.r+.10,cresce*1.08), nuvola=vago(vUv*3.+vec2(ora*.05,-ora*.03))*.6+vago(vUv*7.-ora*.04)*.4;
+        vec3 c=centro*(1.25-1.15*smoothstep(.0,.72,r))*(.82+.3*nuvola); c=mix(c,bordo*(.10+1.15*b.g),gelo*smoothstep(.02,.75,b.g+.25*smoothstep(.25,.55,r)));
+        c+=bordo*pow(b.g,3.)*gelo*.9; float o=min(min(vUv.x,1.-vUv.x)*3.5,min(vUv.y,1.-vUv.y)*4.1); c*=smoothstep(0.,.03,o);
+        gl_FragColor=vec4(conNebbia(c*acc*1.55,distance(vP,cameraPosition)*.7),1.); ${USCITA} }` });
+    const pan = new T.Mesh(gPan, m), re = new T.Mesh(gRetro, mRetro); re.position.z = -.05; grp.add(pan, re); scura.add(grp); pannelli.push(m);
+    const al = new T.Sprite(new T.SpriteMaterial({ map: alone, color: g.luce.clone(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); al.position.copy(q).addScaledVector(versore(g), .35); al.scale.set(8.4, 8.8, 1); al.renderOrder = 3; scura.add(al); aloni.push(al.material);
+  }
+
+  // capi: foto vera del capo su una superficie in rilievo, ricamo e maglia aggiunti da vicino
+  const VUOTO = new T.DataTexture(new Uint8Array(4), 1, 1); VUOTO.needsUpdate = true;
+  function capo(n, d) {
+    const w = d.px, h = 1280, lato = d.alto ? d.alto / 520 / .90625 : 1;
+    const m = new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, uniforms: { ...U, foto: { value: tr[n] }, logo: { value: d.logo ? tr[d.logo] : VUOTO }, trama: { value: tr.maglia }, dove: { value: d.petto ? new T.Vector4((6 + d.petto[0] * (w - 12)) / w, 1 - (6 + d.petto[1] * (h - 12)) / h, lato, 1) : new T.Vector4(9, 9, 1, 0) }, rap: { value: w / h }, guad: { value: d.guadagno }, chiave: { value: V(0, 4, 0) }, cLuce: { value: C("#fff") }, cBordo: { value: C("#fff") }, avanti: { value: V(0, 0, 1) }, amb: { value: .1 }, vis: { value: 1 }, fitto: { value: n === "maglione" ? 17 : 30 } }, vertexShader: VSEMPLICE, fragmentShader: `
+      varying vec2 vUv; varying vec3 vP,vN; uniform sampler2D foto,logo,trama; uniform vec4 dove; uniform float rap,guad,amb,vis,fitto; uniform vec3 chiave,cLuce,cBordo,avanti; ${NEBBIA}
+      void main(){ vec4 t=texture2D(foto,vUv); float a=smoothstep(.12,.8,t.a)*vis; if(a<.01) discard; vec3 N=normalize(vN), Vv=normalize(cameraPosition-vP); if(!gl_FrontFacing) N=-N;
+        vec2 um=vUv*vec2(rap,1.)*fitto; float k=1.-smoothstep(.012,.10,length(fwidth(um))); vec3 tx=texture2D(trama,um).rgb;
+        vec3 alb=t.rgb*guad; alb*=mix(1.,.42+1.0*tx.b,k*.85); vec3 dx=normalize(cross(vec3(0,1,0),avanti)); N=normalize(N+(dx*(tx.r-.5)+vec3(0,1,0)*(tx.g-.5))*k*1.3);
+        vec2 l=(vUv-dove.xy)*vec2(rap,1.)/dove.z+.5; float filo=0.; 
+        if(dove.w>.5&&l.x>-.1&&l.x<1.1&&l.y>-.1&&l.y<1.1){ vec4 q=texture2D(logo,l); float o=texture2D(logo,l+vec2(-.010,.014),2.5).a; filo=smoothstep(.25,.75,q.a); alb*=1.-.62*o*(1.-filo);
+          float lu=dot(q.rgb,vec3(.3,.6,.1)); vec2 gr=vec2(dFdx(lu),dFdy(lu)); alb=mix(alb,q.rgb*(.62+.75*lu),filo); N=normalize(mix(N,normalize(N+dx*(lu-.55)*.9),filo)); }
+        vec3 L=normalize(chiave-vP), H=normalize(L+Vv); float dif=max(0.,(dot(N,L)+.22)/1.22), nv=max(dot(N,Vv),0.);
+        float taglio=smoothstep(.10,.95,1.-dot(N,avanti)), lustro=pow(max(dot(N,H),0.),mix(9.,26.,filo))*mix(.028,.30,filo);
+        vec3 c=alb*(cLuce*dif*1.55+amb*mix(cLuce,cBordo,.5))+lustro*cLuce+cBordo*taglio*(.05+alb*.9)*1.5+cBordo*pow(1.-nv,3.)*.10;
+        gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)*.6),a); ${USCITA} }` });
+    const o = new T.Mesh(geo[n], m); o.scale.setScalar(ALTO); o.renderOrder = 2; return o;
+  }
+  for (const g of PEZZI) { g.capo = capo(g.n, g); g.capo.position.set(g.x, YC, g.z); g.capo.rotation.y = g.yaw; scura.add(g.capo); const a = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)); g.capo.material.uniforms.chiave.value = V(g.x, YC, g.z).addScaledVector(a, 3.1).addScaledVector(lx, 1.7).add(V(0, 2.3, 0)); g.capo.material.uniforms.avanti.value = a; }
+
+  // nomi sul pavimento
+  function scritta(testo, font, colore, spazio = 0) {
+    const c = document.createElement("canvas"), x = c.getContext("2d"), H = 256; x.font = font.replace("%", 230); if ("letterSpacing" in x) x.letterSpacing = spazio + "px"; const w = Math.ceil(x.measureText(testo).width) + 40; c.width = w; c.height = H; x.font = font.replace("%", 230); if ("letterSpacing" in x) x.letterSpacing = spazio + "px"; x.fillStyle = colore; x.textBaseline = "alphabetic"; x.fillText(testo, 20, 212); const t = new T.CanvasTexture(c); t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return [t, w / H];
+  }
+  for (const g of PEZZI) {
+    const [t, rap] = scritta(g.nome, '900 %px "Montserrat"', "#fff", -4), L = 1, m = new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { ...U, t: { value: t }, pavimento: { value: tr.pavimento }, acc: { value: 0 }, col: { value: g.bordo } }, vertexShader: VSEMPLICE, fragmentShader: `
+      varying vec2 vUv; varying vec3 vP; uniform sampler2D t,pavimento; uniform float acc; uniform vec3 col; ${NEBBIA}
+      void main(){ vec3 b=texture2D(pavimento,vP.xz/2.3).rgb; float a=texture2D(t,vUv).a*(.62+.38*smoothstep(.2,.6,b.r)); gl_FragColor=vec4(conNebbia(col*(.30+.42*b.r)*acc,distance(vP,cameraPosition)*.6),a*smoothstep(0.,.4,acc)); ${USCITA} }` });
+    const o = new T.Mesh(new T.PlaneGeometry(L, L / rap), m); o.rotation.set(-Math.PI / 2, 0, g.yaw, "YXZ"); o.rotation.order = "YXZ"; o.rotation.set(-Math.PI / 2, g.yaw, 0); o.position.set(g.x, .006, g.z).addScaledVector(versore(g), 1.35); o.renderOrder = 1; scura.add(o); g.terra = m; g.scritta = o; g.rapS = rap;
+  }
+
+  // polvere nella luce
+  const polvere = (() => {
+    const n = piccolo ? 420 : 800, a = new Float32Array(n * 4); let s = 9; const c = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) a.set([(c() - .5) * 9, c() * 4.6 + .1, 6 - c() * 44, c()], i * 4);
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("d", new T.BufferAttribute(a, 4));
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, px: { value: 1 } }, vertexShader: `attribute vec4 d; varying float vA; varying vec3 vC; uniform float ora,px; uniform vec3 on,tinta0,tinta1,tinta2;
+      void main(){ vec3 p=d.xyz; float f=d.w*6.283; p+=vec3(sin(ora*.13+f*3.),sin(ora*.17+f*5.),cos(ora*.11+f*7.))*.35; vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z;
+        vC=tinta0*on.x*exp(-pow((p.z+9.5)/3.2,2.))+tinta1*on.y*exp(-pow((p.z+19.9)/3.2,2.))+tinta2*on.z*exp(-pow((p.z+30.3)/3.2,2.));
+        vA=smoothstep(.25,1.2,z)*smoothstep(15.,5.,z)*(.35+.65*fract(d.w*17.)); gl_PointSize=clamp(px*(.012+.014*fract(d.w*31.))/z,1.,14.); }`, fragmentShader: `varying float vA; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vA*.8*smoothstep(.5,.05,r),1.); ${USCITA} }` });
+    const p = new T.Points(g, m); p.frustumCulled = false; p.renderOrder = 4; scura.add(p); return m;
+  })();
+
+  // ---------------------------------------------------------------- sala bianca: lo sport
+  const CH = { ora: U.ora, luce: { value: 0 }, nebbia: { value: C("#dfe8ef") }, fitta: { value: 0 } };
+  const FONDO = `uniform float luce; vec3 fondo(vec3 d){ float y=d.y; vec3 c=mix(vec3(.30,.42,.53),vec3(.42,.56,.68),smoothstep(-.02,.30,y)); c=mix(c,vec3(.16,.27,.40),smoothstep(.25,1.,y)); float s=exp(-dot(d.xy-vec2(0.,.13),d.xy-vec2(0.,.13))*5.); return (c*(.62+.95*s))*luce; }`;
+  const cielo = new T.Mesh(new T.SphereGeometry(40, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: CH, vertexShader: `varying vec3 vD; void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec3 vD; ${FONDO} void main(){ gl_FragColor=vec4(fondo(normalize(vD)),1.); ${USCITA} }` })); cielo.renderOrder = -1; chiara.add(cielo);
+  const ombre = Array.from({ length: 4 }, () => new T.Vector4(0, -999, 1, 0));
+  const mPavC = new T.ShaderMaterial({ uniforms: { ...CH, riflesso, matRif, strisce: { value: 0 }, forza: { value: 1 }, ombre: { value: ombre } }, vertexShader: VPAV.replace("attribute vec2 uv1;", "").replace("vLuce=uv1;", "vLuce=uv;"), fragmentShader: `
+    varying vec2 vUv; varying vec3 vP; uniform float strisce,forza; uniform vec4 ombre[4]; ${RIFL}${FONDO}
+    void main(){ vec3 v=vP-cameraPosition; float d=length(v); vec3 dir=v/d; vec2 q=vP.xz-vec2(0.,${SALA_Z.toFixed(1)});
+      vec3 c=vec3(.34,.45,.55)*luce; float x=q.x*.94+q.y*.34, aa=fwidth(x)+.002; float fin=smoothstep(-9.,-3.,q.y-lerpa(strisce))*forza;
+      float s1=smoothstep(.34+aa,.34,abs(x+.52)), s2=smoothstep(.15+aa,.15,abs(x-.22)); c=mix(c,vec3(.012,.028,.075)*luce,s1*fin); c=mix(c,vec3(.12,.42,.70)*luce,s2*fin);
+      for(int i=0;i<4;i++){ vec2 e=(q-ombre[i].xy)/vec2(ombre[i].z,.5); c*=1.-ombre[i].w*exp(-dot(e,e)*1.6); }
+      float fr=.06+.94*pow(1.-max(-dir.y,0.),3.4); vec3 r=specchio(vR.xy/vR.w,.22,vec2(0.)); c=mix(c,r,fr*.45); c=mix(c,fondo(vec3(dir.x,0.,dir.z)),smoothstep(8.,26.,d)); gl_FragColor=vec4(c,1.); ${USCITA} }`.replace("void main", "float lerpa(float s){return 14.-s*30.;}\nvoid main") });
+  const pavC = new T.Mesh(new T.PlaneGeometry(80, 80), mPavC); pavC.rotation.x = -Math.PI / 2; pavC.position.set(0, 0, SALA_Z); chiara.add(pavC); cielo.position.set(0, 0, SALA_Z);
+  const [tSport, rSport] = scritta("SPORT", 'italic 900 %px "Montserrat"', "#fff", -8);
+  const mSport = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...CH, t: { value: tSport }, vis: { value: 0 } }, vertexShader: VSEMPLICE, fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform float luce,vis; void main(){ float a=texture2D(t,vUv).a; gl_FragColor=vec4(mix(vec3(.015,.05,.13),vec3(.03,.13,.32),vUv.y)*luce,a*vis); ${USCITA} }` });
+  const sport = new T.Mesh(new T.PlaneGeometry(1, 1 / rSport), mSport); sport.renderOrder = 1; chiara.add(sport);
+  const fila = ["polo", "tshirt", "maglione", "spalle"].map((n) => { const d = PEZZI.find((g) => g.n === n) || { px: 1024, guadagno: 1.0 }, o = capo(n, { ...d, guadagno: { polo: 1.0, tshirt: 1.5, maglione: 1.5, spalle: 1.02 }[n] }), u = o.material.uniforms; u.nebbia = CH.nebbia; u.fitta = CH.fitta; u.amb.value = .55; chiara.add(o); return o; });
+
+  // ---------------------------------------------------------------- il lupo di punti e la porta a forma di lupo
+  const porta = new T.Scene(), camP = new T.PerspectiveCamera(40, 1, .004, 30), lupo = new T.Group(); porta.add(lupo);
+  const UP = { ora: U.ora, apre: { value: 0 }, bagliore: { value: 0 }, sagoma: { value: tr.sagoma }, forma: { value: 0 }, scoppio: { value: 0 }, px: { value: 1 }, dito: { value: V(9, 9, 0) }, vis: { value: 1 } };
+  const buco = new T.Mesh(new T.PlaneGeometry(24, 24), new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: UP, vertexShader: `varying vec2 vQ; void main(){vQ=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `
+    varying vec2 vQ; uniform sampler2D sagoma; uniform float apre,bagliore,forma,ora; ${RUMORE}
+    void main(){ vec2 u=vQ/1.33473+.5; float s=(texture2D(sagoma,clamp(u,0.,1.)).r-.50196)*.334; vec2 f=max(abs(u-.5)-.5,0.); s-=length(f)*1.33;
+      float aa=max(fwidth(s),.0008), dentro=smoothstep(-aa,aa,s); vec2 p=vQ*7.; float n=vago(p+ora*.1)*.6+vago(p*2.7)*.4;
+      float fronte=apre*1.35-.2; float r=length(vQ-vec2(0.,.04))*1.25+n*.22; float vuoto=dentro*smoothstep(fronte+.01,fronte-.05,r);
+      vec3 gh=vec3(.55,.80,1.); float orlo=exp(-abs(s)*(150.-60.*apre)), fuori=exp(-max(-s,0.)*7.)*(1.-dentro), brucia=dentro*exp(-pow((r-fronte)/.045,2.))*step(.001,apre)*(1.-smoothstep(.85,1.,apre));
+      vec3 c=vec3(.0016,.0024,.004)+gh*(orlo*bagliore*1.1+fuori*bagliore*.07+brucia*vec3(.35,.62,.95)+dentro*bagliore*.05);
+      float a=1.-vuoto; gl_FragColor=vec4(c,clamp(a+orlo*bagliore*.8,0.,1.)); ${USCITA} }` })); buco.renderOrder = 0; lupo.add(buco);
+  const nP = piccolo ? 19000 : 30000, dP = new Float32Array(puntiLupo).subarray(0, nP * 4), gP = new T.BufferGeometry(), caso = new Float32Array(nP * 4); { let s = 77; const c = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < nP * 4; i++) caso[i] = c(); }
+  gP.setAttribute("position", new T.BufferAttribute(new Float32Array(nP * 3), 3)); gP.setAttribute("d", new T.BufferAttribute(dP, 4)); gP.setAttribute("k", new T.BufferAttribute(caso, 4));
+  const mP = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: UP, vertexShader: `
+    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis; uniform vec3 dito;
+    vec3 onda(vec3 p){ return vec3(sin(p.y*3.1+ora*.35)+sin(p.z*5.3-ora*.21),sin(p.z*2.7+ora*.28)+sin(p.x*4.9+ora*.17),sin(p.x*3.3-ora*.31)+sin(p.y*5.7+ora*.24)); }
+    void main(){ vec3 f=d.xyz; float an=k.x*6.2832, z=k.y*2.-1., rr=sqrt(1.-z*z), R=.35+1.25*pow(k.z,.6); vec3 sf=vec3(cos(an)*rr*1.15,z*1.1,sin(an)*rr*.9)*R;
+      float q=clamp(forma*1.55-k.w*.55,0.,1.); q=q*q*q*(q*(q*6.-15.)+10.); float giro=(1.-q)*2.6; mat2 m=mat2(cos(giro),-sin(giro),sin(giro),cos(giro)); sf.xz=m*sf.xz; sf+=onda(sf*1.4)*.10;
+      vec3 p=mix(sf,f,q); p+=onda(f*6.+k.x*4.)*.0022*q; p.z+=sin(q*3.1416)*.25*(k.z-.5);
+      vec2 g=p.xy-dito.xy; float v=exp(-dot(g,g)*26.)*dito.z*q; p.xy+=normalize(g+1e-4)*v*.075*(.4+k.y); p.z+=v*.16*k.z;
+      float e=scoppio*scoppio; vec3 via=normalize(vec3(f.xy*1.6+(k.xy-.5)*.9,.5+k.z)); p+=via*e*(.25+1.5*k.w)+onda(f*3.+k.y)*e*.10;
+      vec4 w=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*w; float zz=-w.z; float gr=.0032+.0040*k.z*k.z; gl_PointSize=clamp(px*gr/zz,1.,px*.008);
+      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*luccica*(1.-smoothstep(.22,.9,scoppio))*smoothstep(.02,.12,zz)*vis; vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
+    fragmentShader: `varying float vL; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vL*(smoothstep(.5,.12,r)*.85+.5*smoothstep(.2,.0,r)),1.); ${USCITA} }` });
+  const punti = new T.Points(gP, mP); punti.frustumCulled = false; punti.renderOrder = 1; lupo.add(punti);
+
+  // ---------------------------------------------------------------- riflessi del pavimento
+  const rt = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, samples: 0 }); riflesso.value = rt.texture;
+  const camR = new T.PerspectiveCamera(), avanti = V(0, 0, 0), su = V(0, 0, 0);
+  function rifletti(sc, nascondi) {
+    avanti.set(0, 0, -1).applyQuaternion(cam.quaternion); su.set(0, 1, 0).applyQuaternion(cam.quaternion); camR.position.set(cam.position.x, -cam.position.y, cam.position.z);
+    camR.up.set(su.x, -su.y, su.z); camR.lookAt(cam.position.x + avanti.x, -cam.position.y - avanti.y, cam.position.z + avanti.z); camR.projectionMatrix.copy(cam.projectionMatrix); camR.projectionMatrixInverse.copy(cam.projectionMatrixInverse); camR.near = cam.near; camR.far = cam.far; camR.updateMatrixWorld();
+    matRif.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(camR.projectionMatrix).multiply(camR.matrixWorldInverse);
+    nascondi(true); r.setRenderTarget(rt); r.clear(); r.render(sc, camR); r.setRenderTarget(null); nascondi(false);
+  }
+  const matsSala = [mPav, mMuri], mNullo = new T.MeshBasicMaterial({ visible: false });
+
+  // ---------------------------------------------------------------- regia
+  let largo = 1, alto = 1, asp = 1, vert = true, FOV = 50, strada = null;
+  // curva dolce per ogni numero: passa dai punti senza superarli
+  function curva(K) {
+    const n = K.length, X = K.map((k) => k[0]), D = K[0][1].length, M = [];
+    for (let c = 0; c < D; c++) { const y = K.map((k) => k[1][c]), s = [], m = []; for (let i = 0; i < n - 1; i++) s.push((y[i + 1] - y[i]) / (X[i + 1] - X[i])); m[0] = s[0]; m[n - 1] = s[n - 2]; for (let i = 1; i < n - 1; i++) { const a = X[i] - X[i - 1], b = X[i + 1] - X[i]; m[i] = s[i - 1] * s[i] <= 0 ? 0 : 3 * (a + b) / ((2 * b + a) / s[i - 1] + (b + 2 * a) / s[i]); } M.push([y, m]); }
+    return (x) => { x = clamp(x, X[0], X[n - 1]); let i = 0; while (i < n - 2 && x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t; return M.map(([y, m]) => (2 * t3 - 3 * t2 + 1) * y[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * y[i + 1] + (t3 - t2) * h * m[i + 1]); };
+  }
+  const pettoDi = (g) => { const u = g.capo.material.uniforms.dove.value; return V((u.x - .5) * g.px / 1280 * ALTO, (u.y - .5) * ALTO, .055 * ALTO).applyAxisAngle(V(0, 1, 0), g.yaw).add(V(g.x, YC, g.z)); };
+  function prepara() {
+    const t = Math.tan(FOV * Math.PI / 360), D = Math.max(ALTO / (2 * t * (vert ? .60 : .72)), 2.1 / (2 * t * asp * (vert ? .88 : .5))), K = [], a = (p, x, y, z, tx, ty, tz) => K.push([p, [x, y, z, tx, ty, tz]]);
+    const ferma = (g, p0, p1, lato) => { const n = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)), giu = vert ? -.42 : -.12, sp = vert ? 0 : -.95; const m = V(g.x, YC + giu, g.z).addScaledVector(lx, sp); const c0 = V(g.x, 0, g.z).addScaledVector(n, D + .45).addScaledVector(lx, lato * .85 + sp * .4), c1 = V(g.x, 0, g.z).addScaledVector(n, D - .35).addScaledVector(lx, -lato * .35 + sp * .4); a(p0, c0.x, 1.55, c0.z, m.x, m.y, m.z); a(p1, c1.x, 1.62, c1.z, m.x, m.y, m.z); };
+    const [A, B, M] = PEZZI, L = pettoDi(M), nM = versore(M), lM = V(Math.cos(M.yaw), 0, -Math.sin(M.yaw)), dm = .15 / (2 * t * (vert ? .34 : .5)), q0 = L.clone().addScaledVector(nM, dm * 1.35).addScaledVector(lM, .16), q1 = L.clone().addScaledVector(nM, dm).addScaledVector(lM, -.10), gM = dm * t * (vert ? .22 : .16);
+    for (const g of PEZZI) { const l = vert ? (g.n === "maglione" ? 2.0 : 1.75) : 2.9; g.scritta.scale.set(l, l, 1); g.scritta.position.set(g.x, .006, g.z).addScaledVector(versore(g), vert ? .22 : 1.2); }
+    a(6, 0, 1.75, 9.5, 0, 1.9, -10); a(15, 0, 1.7, 5.2, -.1, 1.9, -10); a(21, .5, 1.6, 1.4, -.4, 1.8, -10);
+    ferma(A, 30, 36.2, 1); a(40.6, 1.95, 1.58, A.z + .6, B.x - .2, 1.8, B.z);
+    ferma(B, 45, 50, -1); a(53.6, -1.95, 1.58, B.z + .5, M.x + .1, 1.8, M.z);
+    ferma(M, 57.6, 60.6, 1); a(66, q0.x, q0.y + .03, q0.z, L.x, L.y - gM, L.z); a(71.5, q1.x, q1.y - .02, q1.z, L.x, L.y - gM, L.z); strada = curva(K); strada.D = D; strada.t = t;
+  }
+  function misura() {
+    largo = tel.clientWidth || innerWidth; alto = tel.clientHeight || innerHeight; asp = largo / alto; vert = asp < .9; FOV = vert ? 50 : 38; cam.aspect = camP.aspect = asp; cam.fov = FOV; cam.updateProjectionMatrix(); camP.updateProjectionMatrix();
+    r.setPixelRatio(ris); r.setSize(largo, alto, false); const s = (piccolo ? .5 : .55) * Math.min(1, ris / 1.5 + .2); rt.setSize(Math.round(largo * ris * s), Math.round(alto * ris * s)); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); polvere.uniforms.px.value = alto * ris / (2 * Math.tan(FOV * Math.PI / 360)); prepara();
+  }
+  let ris = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, 2);
+
+  // testi: ogni parola sale dalla sua riga
+  const sez = $$("main section").map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2):not(.solo-piatto)", s), v: 0, su: 1 }; });
+  function testi(p, dt) {
+    for (const q of sez) {
+      const dentro = p >= q.da && p < q.a; q.v = clamp(q.v + (dentro ? dt / .95 : -dt / .38)); if (dentro) q.su = 1; else if (p >= q.a) q.su = -1; if (!dentro && p < q.da) q.su = 1;
+      const vis = q.v > .001; if (vis !== q.vis) { q.vis = vis; q.s.style.visibility = vis ? "visible" : ""; q.s.toggleAttribute("inert", !vis); } if (!vis && q.fatto === 0) continue; q.fatto = vis ? 1 : 0;
+      const n = q.parole.length; q.parole.forEach((b, i) => { let t = clamp(q.v * (1 + n * .09) * 1.25 - i * .11); t = 1 - Math.pow(1 - t, 4); b.style.transform = dentro || q.su > 0 ? `translateY(${((1 - t) * 108).toFixed(2)}%)` : `translateY(${(-(1 - q.v) * 112).toFixed(2)}%)`; b.style.opacity = clamp(q.v * 3); });
+      q.altri.forEach((b, i) => { const t = clamp(q.v * 1.7 - .35 - i * .15), e = 1 - Math.pow(1 - t, 3); b.style.opacity = e; b.style.transform = `translateY(${((1 - e) * 16).toFixed(1)}px)`; });
+    }
+  }
+  const tremolo = (x) => x <= 0 ? 0 : x >= 1 ? 1 : [0, .9, .1, .05, .7, .15, .85, .5, 1][Math.floor(x * 8.999)] * (.6 + .4 * x);
+  const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
+  const D0 = () => vert ? Math.max(1.02 / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
+  const segui = { p: 0, mira: 0, ora: 0, nato: 0 };
+
+  function disegna(p, dt) {
+    segui.ora += dt; segui.nato += dt; U.ora.value = segui.ora; const o = segui.ora;
+    dito.x += (dito.tx - dito.x) * Math.min(1, dt * 3.5); dito.y += (dito.ty - dito.y) * Math.min(1, dt * 3.5); dito.f += (dito.tf - dito.f) * Math.min(1, dt * 4); dito.tf *= Math.exp(-dt * 1.2);
+    // porta: entrata (6 → 18) e uscita (91 → 97)
+    const e = liscio(p, 5.5, 18.5), u = liscio(p, 90.5, 96.4), fine = p > 50, k = fine ? 1 - u : e, d0 = D0() * (fine ? (vert ? 1.55 : 1.34) : 1), d1 = .16, dist = d0 * Math.pow(d1 / d0, Math.pow(k, 1.35)), chiusa = k <= 0.0001, aperta = k > .9999;
+    UP.apre.value = fine ? tra(k, .06, .42) : tra(k, .16, .5); UP.bagliore.value = Math.max(tra(k, .02, .22), 0) * (1 - tra(k, .75, .95)); UP.scoppio.value = tra(k, fine ? .02 : .10, .78); UP.forma.value = fine ? 1 : clamp(segui.nato / 3.4); UP.vis.value = 1;
+    const alza = (vert ? .16 : .24) * (1 - k) * (fine ? (vert ? 1.9 : 1.35) : 1), osc = 1 - k; lupo.rotation.y = (Math.sin(o * .45) * .10 + dito.x * .28) * osc; lupo.rotation.x = (Math.sin(o * .37) * .035 - dito.y * .14) * osc;
+    camP.position.set(0, .045 * k - alza, dist); camP.lookAt(0, .045 * k - alza, 0);
+    if (dito.f > .01) { raggio.setFromCamera({ x: dito.x, y: dito.y }, camP); if (raggio.ray.intersectPlane(piano, colpo)) UP.dito.value.set(colpo.x, colpo.y, dito.f); } else UP.dito.value.z = 0;
+
+    // luci della sala
+    const buio = 1 - liscio(p, 70.8, 72.4), acc = PEZZI.map((g, i) => (i ? Math.max(tremolo(tra(p, g.acceso, g.acceso + 2.4)), .045) : 1) * buio);
+    U.on.value.set(...acc); PEZZI.forEach((g, i) => { const v = acc[i]; pannelli[i].uniforms.acc.value = v; pannelli[i].uniforms.cresce.value = i ? liscio(p, g.acceso + .3, g.acceso + 8) : liscio(p, 10, 30); aloni[i].opacity = v * .20; g.terra.uniforms.acc.value = v * (alto / largo < 1.95 && vert ? 1 - .92 * sez[2 + i].v : 1); const w = g.capo.material.uniforms; w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(v); w.cBordo.value.copy(g.bordo).multiplyScalar(v); w.amb.value = .10; g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012; });
+
+    const inSport = p > 75, lx = dito.x * .22, ly = dito.y * .10; r.clear();
+    if (!chiusa && p < 76 && buio > 0) {
+      const c = strada(p), vicino = 1 - .86 * liscio(p, 61.5, 66); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .05) * vicino, c[1] + (ly + Math.sin(o * .43) * .03) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); cam.updateMatrixWorld();
+      rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; }); r.render(scura, cam);
+    } else if (inSport && p < 96.6) sportiva(p, o, lx, ly);
+    if (!aperta || p < 6) { r.clearDepth(); r.render(porta, camP); }
+    document.documentElement.classList.toggle("chiaro", p > 76.4 && p < 92.4); testi(p, dt);
+  }
+  function sportiva(p, o, lx, ly) {
+    const t = strada.t, luce = tremolo(tra(p, 75.4, 77.2)); CH.luce.value = luce; const D = strada.D * (vert ? .94 : 1.0), f = liscio(p, 84, 88.6), sp = fila[3];
+    // telecamera: davanti al capo, poi indietro per vederli tutti
+    const passo = vert ? 1.75 : 2.15, Df = vert ? Math.max(5.9 / (2 * t * .80), 3.9 / (2 * t * asp * .95)) : 8.6 / (2 * t * asp * .90), dd = lerp(D * (1.06 - .10 * tra(p, 76, 84)), Df, f), giro = Math.sin(o * .23) * .03 + lx * .25;
+    const yT = lerp(vert ? (alto / largo < 1.95 ? 1.84 : 1.62) : 1.95, vert ? 2.45 : 1.75, f), xT = vert ? 0 : lerp(-.95, 0, f); cam.position.set(xT + Math.sin(giro) * dd + (vert ? 0 : .3 * (1 - f)), lerp(1.35, vert ? 2.3 : 1.7, f) + ly, SALA_Z + Math.cos(giro) * dd); cam.lookAt(xT, yT, SALA_Z); cam.updateMatrixWorld();
+    const G = vert ? [[-.98, 3.62, -.2], [.98, 3.62, -.2], [-.98, 1.28, .2], [.98, 1.28, .2]] : [[-1.5, 1.9, 0], [-.5, 1.9, 0], [.5, 1.9, 0], [1.5, 1.9, 0]].map(([x, y, z]) => [x * passo, y, z]), sc = vert ? .84 : .80;
+    fila.forEach((c, i) => {
+      const m = i === 3 ? f : liscio(p, 84.6 + i * .5, 88.2 + i * .45), [gx, gy, gz] = G[i], w = c.material.uniforms; c.visible = i === 3 || m > .001;
+      if (i === 3) { const en = 1 - Math.pow(1 - tra(p, 75.6, 80.5), 3); c.position.set(lerp(0, gx, f), lerp(lerp(.2, 2.0, en), gy, f) + Math.sin(o * .8) * .015, SALA_Z + lerp(0, gz, f)); c.rotation.y = lerp(lerp(-1.05, .16, en) - .30 * tra(p, 80.5, 84), 0, f) + Math.sin(o * .55) * .04; c.scale.setScalar(ALTO * lerp(1, sc, f)); }
+      else { c.position.set(gx * (1 + (1 - m) * 1.6) + (vert ? 0 : (1 - m) * -3), gy + (1 - m) * (vert ? 1.2 : 0), SALA_Z + gz - (1 - m) * 2); c.rotation.y = (1 - m) * (i % 2 ? -1 : 1) * 1.1 + Math.sin(o * .5 + i * 1.7) * .05; c.scale.setScalar(ALTO * sc); w.vis.value = tra(m, .02, .35); }
+      w.avanti.value.set(Math.sin(c.rotation.y), 0, Math.cos(c.rotation.y)); w.chiave.value.set(c.position.x + 1.6, 5.2, SALA_Z + 4.2); w.cLuce.value.set(1, 1, 1).multiplyScalar(luce * .92); w.cBordo.value.set(.75, .88, 1).multiplyScalar(luce * .55);
+      ombre[i].set(c.position.x, c.position.z - SALA_Z, .95 * c.scale.x / ALTO, (vert && i < 2 ? .10 : .42) * (i === 3 ? 1 : m) * (vert && i < 2 ? m : 1));
+    });
+    const sL = vert ? 2.62 : 5.6, en = 1 - Math.pow(1 - tra(p, 76.2, 81), 3); sport.scale.setScalar(sL); sport.position.set(xT * .2 + lerp(vert ? 3.2 : 5, 0, en) - (p - 80) * (vert ? .012 : .05) - f * 1.5, vert ? 3.62 : 2.75, SALA_Z - 1.1); mSport.uniforms.vis.value = tra(p, 76.2, 77.4) * (1 - tra(p, 84, 85.8)); mPavC.uniforms.strisce.value = liscio(p, 76, 81); mPavC.uniforms.forza.value = 1 - .8 * f;
+    rifletti(chiara, (n) => { pavC.visible = !n; }); r.render(chiara, cam);
+  }
+
+  // ---------------------------------------------------------------- pagina, dito, qualità
+  const letto = () => { const m = document.documentElement.scrollHeight - innerHeight; return m > 0 ? clamp(scrollY / m) * 100 : 0; };
+  addEventListener("pointermove", (ev) => { dito.tx = ev.clientX / largo * 2 - 1; dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
+  addEventListener("pointerdown", (ev) => { dito.x = dito.tx = ev.clientX / largo * 2 - 1; dito.y = dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
+  if (matchMedia("(pointer: coarse)").matches) addEventListener("pointerup", () => { dito.tx = dito.ty = 0; }, { passive: true });
+  misura(); let vecchia = largo; addEventListener("resize", () => { if (innerWidth !== vecchia || Math.abs((tel.clientHeight || innerHeight) - alto) > 2) { vecchia = innerWidth; misura(); } });
+  { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); $("#velo").style.backgroundImage = `url(${c.toDataURL()})`; }
+  disegna(letto(), 0); // prepara gli shader prima di togliere l'attesa
+  if (!prova) { for (const p of [20, 88]) disegna(p, 0); }
+  segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
+  if (prova) { window.mostra = { disegna, segui, dito, T }; return; }
+  let prima = performance.now(), somma = 0, conta = 0; const minima = 1;
+  r.setAnimationLoop((ora) => {
+    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); segui.mira = letto(); segui.p += (segui.mira - segui.p) * (1 - Math.exp(-dt * 4.6)); if (Math.abs(segui.mira - segui.p) < .002) segui.p = segui.mira; disegna(segui.p, dt);
+    if (ms < 200 && segui.nato > 1) { somma += ms; if (++conta === 45) { const m = somma / conta; somma = conta = 0; if (m > 24 && ris > minima) { ris = Math.max(minima, ris * .8); misura(); } } }
+  });
+}
+if (matchMedia("(prefers-reduced-motion: reduce)").matches && !prova) piatto(); else avvia().catch((e) => { console.error(e); piatto(); });
