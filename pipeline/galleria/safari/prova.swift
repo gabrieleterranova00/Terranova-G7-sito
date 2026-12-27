@@ -16,6 +16,7 @@ let strumenti = """
 })();
 """
 class Prova: NSObject, WKNavigationDelegate { var pronta = false; func webView(_ w: WKWebView, didFinish n: WKNavigation!) { pronta = true }; func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { print("fallita", e); exit(1) }; func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { print("fallita", e); exit(1) } }
+setvbuf(stdout, nil, _IONBF, 0)
 let app = NSApplication.shared; app.setActivationPolicy(.accessory)
 let conf = WKWebViewConfiguration(); conf.websiteDataStore = .nonPersistent(); conf.mediaTypesRequiringUserActionForPlayback = .all
 conf.userContentController.addUserScript(WKUserScript(source: strumenti, injectionTime: .atDocumentStart, forMainFrameOnly: false))
@@ -26,12 +27,13 @@ func attendi(_ s: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: s
 var quadro: WKFrameInfo? = nil
 class Orecchio: NSObject, WKScriptMessageHandler { func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { if m.frameInfo.isMainFrame != cornice { quadro = m.frameInfo } } }
 let orecchio = Orecchio(); conf.userContentController.add(orecchio, name: "eccomi"); conf.userContentController.addUserScript(WKUserScript(source: "webkit.messageHandlers.eccomi.postMessage(1)", injectionTime: .atDocumentEnd, forMainFrameOnly: false))
-@discardableResult func js(_ s: String, _ max: Double = 40) -> String { var r: String? = nil; web.callAsyncJavaScript(s, arguments: [:], in: quadro, in: .page) { x in switch x { case .success(let v): r = "\(v)"; case .failure(let e): r = "ERRORE \(e.localizedDescription) \((e as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? "")" } }; let f = Date(timeIntervalSinceNow: max); while r == nil && Date() < f { attendi(0.02) }; return r ?? "nessuna risposta" }
+@discardableResult func js(_ s: String, _ max: Double = 14) -> String { var r: String? = nil; web.callAsyncJavaScript(s, arguments: [:], in: quadro, in: .page) { x in switch x { case .success(let v): r = "\(v)"; case .failure(let e): r = "ERRORE \(e.localizedDescription) \((e as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? "")" } }; let f = Date(timeIntervalSinceNow: max); while r == nil && Date() < f { attendi(0.02) }; return r ?? "nessuna risposta" }
 func tocca(_ x: Double, _ y: Double) { let p = NSPoint(x: x, y: H - y); for (t, c) in [(NSEvent.EventType.leftMouseDown, 1.0), (.leftMouseUp, 0.0)] { let e = NSEvent.mouseEvent(with: t, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: fin.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: Float(c))!; fin.sendEvent(e); attendi(0.06) } }
 func foto(_ n: String) { var ok = false; web.takeSnapshot(with: nil) { i, _ in if let i, let t = i.tiffRepresentation, let b = NSBitmapImageRep(data: t), let d = b.representation(using: .png, properties: [:]) { try? d.write(to: URL(fileURLWithPath: uscita + "-" + n + ".png")) }; ok = true }; let f = Date(timeIntervalSinceNow: 5); while !ok && Date() < f { attendi(0.02) } }
 web.load(URLRequest(url: URL(string: indirizzo)!)); let limite = Date(timeIntervalSinceNow: 20); while (!prova.pronta || quadro == nil) && Date() < limite { attendi(0.05) }
 print("caricata, cornice:", cornice, "visibile:", js("return document.visibilityState")); let t0 = Date(); while js("return !!document.querySelector('#attesa.via')") != "1" && Date().timeIntervalSince(t0) < 25 { attendi(0.1) }; print("attesa finita dopo", String(format: "%.1f s", Date().timeIntervalSince(t0)))
-attendi(2); print("fermo, prima del tocco:", js("return __m.ritmo(performance.now()-1500)"))
+attendi(2); let giri = js("return __m.rAF.length"); print("fotogrammi in 2 s:", giri, "errori:", js("return JSON.stringify(__m.err.slice(0,8))")); if (Int(giri) ?? 0) < 5 { print("la finestra non disegna: schermo del Mac spento o bloccato?"); foto("0"); exit(2) }
+print("fermo, prima del tocco:", js("return __m.ritmo(performance.now()-1500)"))
 print("scorre 0-12% senza tocco:", js("return await __m.scorri(0,.12,5)")); js("scrollTo(0,0)"); attendi(3.5)
 let dove = js("const r=document.querySelector('.accendi').getBoundingClientRect(); return (r.x+r.width/2)+','+(r.y+r.height/2)").split(separator: ",").compactMap { Double($0) }
 if dove.count == 2 { tocca(dove[0], dove[1]) }; attendi(2.5); print("dopo il tocco: \"\(js("return document.querySelector('.accendi').textContent"))\" ·", js("return __m.livello()")); foto("1"); attendi(2.5); print("lupo:", js("return __m.livello()")); foto("2")
