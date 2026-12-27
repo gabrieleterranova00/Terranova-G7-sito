@@ -2,28 +2,33 @@
 // Ascolta lo stato della visita e fa partire un suono per ogni cosa che succede. Le stesse righe servono al sito (dal vivo) e al video (mescola.cjs):
 // chi chiama passa l'orologio, quindi l'audio cade sempre sul fotogramma giusto. I file li fa pipeline/galleria/suoni/sintesi.py.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), tra = (x, a, b) => clamp((x - a) / (b - a)), db = (v) => Math.pow(10, v / 20);
-const COLPI = ["stelle", "firma", "varco", "frase-e", "frase-s", "schermo-1", "schermo-2", "schermo-3", "schermo-4", "schermo-5", "schermo-6", "spento", "sportiva", "pulsar", "impulso", "schermone", "metallo", "piega", "apre", "sei", "chiude", "ricamo", "finale", "avviso", "tocco", "grano"], STRATI = ["tappeto-e", "tappeto-s", "lupo", "aria"];
 const GIRO = { "tappeto-e": 14, "tappeto-s": 12, lupo: 12, aria: 7 }, MARGINE = .2;   // secondi del giro; margine: l'mp3 aggiunge un po' di silenzio in testa
 // quanto forte, in dB: li calcola sintesi.py perché dall'altoparlante di un telefono ogni suono abbia il suo peso
 const LIV = { apre: 2.3, finale: 0.1, firma: 0.7, schermone: 0.5, metallo: -1.1, varco: -1.4, impulso: -4.5, sportiva: -1.4, piega: -2.1, chiude: -5.5, ricamo: -6.1, stelle: -3.2, avviso: -9.3, sei: -8.1, spento: -11.4, tocco: -4.0, grano: -13.5, pulsar: -3.3, lupo: -12.1, aria: -14.2, "schermo-1": -2.2, "schermo-2": -3.5, "schermo-3": -3.6, "schermo-4": -2.8, "schermo-5": -4.5, "schermo-6": -3.2, "frase-e": -6.3, "frase-s": -5.6, "tappeto-e": -9.1, "tappeto-s": -7.4 };
 const FRASI = { 1: [1, "e"], 2: [.749, "e"], 3: [1.122, "e"], 4: [.89, "e"], 5: [1.26, "e"], 6: [.749, "e"], 7: [1, "s"], 8: [1.122, "s"], 9: [.749, "s"], 10: [1.26, "s"]};   // "Scegli il tuo." non ha un suono suo: si alza mentre si apre SEVENFROST   // altezza della frase: Re, La sotto, Mi, Si, Fa diesis
 const LATO = [-.35, .35, -.33, .35, -.35, .35], NOTE = [1, 1.498, 1.122, 1.26, 1.498, 2];
 
+// prima i suoni dell'ingresso, così si parte subito; gli altri arrivano mentre si cammina, nell'ordine in cui servono. B.resto: finiti tutti
+const PRIMI = ["stelle", "firma", "tappeto-e", "varco", "aria"], POI = ["frase-e", "schermo-1", "grano", "tocco", "spento", "schermo-2", "schermo-3", "sportiva", "tappeto-s", "frase-s", "schermo-4", "schermo-5", "schermo-6", "pulsar", "impulso", "schermone", "metallo", "piega", "sei", "apre", "chiude", "ricamo", "finale", "lupo", "avviso"];
 export async function caricaSuoni(ctx, base = "a/suoni/") {
-  const B = {}; await Promise.all([...COLPI, ...STRATI].map(async (n) => { const r = await fetch(base + n + ".mp3"); if (!r.ok) throw new Error("suono mancante: " + n); const b = await r.arrayBuffer(); B[n] = await new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); if (p) p.catch(no); }); })); return B;
+  const B = {}, uno = async (n) => {
+    for (let prova = 0; ; prova++) try { const r = await fetch(base + n + ".mp3"); if (!r.ok) throw new Error("suono mancante: " + n); const b = await r.arrayBuffer(); B[n] = await new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); if (p) p.catch(no); }); return; } catch (e) { if (prova) throw e; await new Promise((ok) => setTimeout(ok, 500)); }
+  };
+  await Promise.all(PRIMI.map(uno)); const coda = [...POI], fila = async () => { while (coda.length) { const n = coda.shift(); try { await uno(n); } catch (e) { console.warn(e.message); } } };
+  Object.defineProperty(B, "resto", { value: Promise.all([fila(), fila(), fila(), fila()]), enumerable: false }); return B;
 }
 
 export function creaSuoni(ctx, B, uscita = ctx.destination, quando = 0) {
   const master = ctx.createGain(), freno = ctx.createDynamicsCompressor(); freno.threshold.value = -9; freno.knee.value = 8; freno.ratio.value = 6; freno.attack.value = .004; freno.release.value = .28; master.gain.value = .8; master.connect(freno); freno.connect(uscita);
   const bus = ctx.createGain(); bus.connect(master);
   // strati che non finiscono mai: due tappeti (sala elegante, sala sportiva), l'aria, il lupo del finale
-  const strato = (n, dove) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = B[n]; s.loop = true; s.loopStart = MARGINE; s.loopEnd = MARGINE + GIRO[n]; g.gain.value = 0; s.connect(g); g.connect(dove); s.start(quando, MARGINE); return g.gain; };
+  const strato = (n, dove) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.loop = true; s.loopStart = MARGINE; s.loopEnd = MARGINE + GIRO[n]; g.gain.value = 0; s.connect(g); g.connect(dove); const parte = () => { if (B[n]) { s.buffer = B[n]; s.start(quando, MARGINE); } }; if (B[n]) parte(); else B.resto.then(parte); return g.gain; };
   const cala = ctx.createBiquadFilter(); cala.type = "lowpass"; cala.frequency.value = 900; cala.Q.value = .4; cala.connect(bus); const elegante = strato("tappeto-e", cala), sportivo = strato("tappeto-s", cala);
   const soffio = ctx.createBiquadFilter(); soffio.type = "lowpass"; soffio.frequency.value = 600; soffio.Q.value = .5; const corpo = ctx.createBiquadFilter(); corpo.type = "peaking"; corpo.frequency.value = 420; corpo.Q.value = 1.1; corpo.gain.value = 0; corpo.connect(soffio); soffio.connect(bus); const aria = strato("aria", corpo), lupo = strato("lupo", bus);
   const muovi = (q, v, t, tc) => q.setTargetAtTime(v, t, tc); let vive = [], ultimo = {}, prima = null, conto = 0, veloce = 0, battito = 0, filo = 0, sale = 0, sorte = 7; const caso = () => (sorte = (sorte * 16807) % 2147483647) / 2147483647;
   // un suono: quando, quanto (dB in più o in meno), altezza, da che parte
   function suona(n, t, { piu = 0, alt = 1, lato = 0, taci = .25 } = {}) {
-    if (t - (ultimo[n] ?? -9) < taci) return; ultimo[n] = t; vive = vive.filter((q) => q.fine > t); if (vive.length > 13) { const q = vive.shift(); q.g.gain.setTargetAtTime(0, t, .06); }
+    if (!B[n] || t - (ultimo[n] ?? -9) < taci) return; ultimo[n] = t; vive = vive.filter((q) => q.fine > t); if (vive.length > 13) { const q = vive.shift(); q.g.gain.setTargetAtTime(0, t, .06); }
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = B[n]; s.playbackRate.value = alt; g.gain.value = db(LIV[n] + piu); s.connect(g); if (lato && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = lato; g.connect(p); p.connect(bus); } else g.connect(bus); s.start(t); vive.push({ g, n, fine: t + B[n].duration / alt }); return g;
   }
   const smorza = (n, t, tc = .12) => { for (const q of vive) if (q.n === n) q.g.gain.setTargetAtTime(0, t, tc); };
