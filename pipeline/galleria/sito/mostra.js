@@ -561,7 +561,7 @@ async function avvia() {
     for (const p of [20, 60, 95, 150]) disegna(p, 0); r.clear(); disegna(letto(), 0);
   }
   segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
-  if (prova) { window.mostra = { nitido: (v) => { ris = v; scala(); }, stato, scura, porta, rt, get apri() { return apri; }, pronta: async () => { if (senzaFilm || !(apri > 0 && apri < 3.3) || Math.abs(film.currentTime - apri) < .004) return false; await new Promise((ok) => { film.onseeked = ok; film.currentTime = apri; }); dipinto = ""; return true; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
+  if (prova) { window.mostra = { get parete() { return { tela, segniT, pennello, pittore, film, r }; }, nitido: (v) => { ris = v; scala(); }, stato, scura, porta, rt, get apri() { return apri; }, pronta: async () => { if (senzaFilm || !(apri > 0 && apri < 3.3) || Math.abs(film.currentTime - apri) < .004) return false; await new Promise((ok) => { film.onseeked = ok; film.currentTime = apri; }); dipinto = ""; return true; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
   // la telecamera ha peso: parte e si ferma piano, e un colpo di dito non la fa schizzare
   let guida = letto();
   function peso(tempo) {
