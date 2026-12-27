@@ -1,0 +1,10 @@
+const riga = [], attesa = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 60 && !window.mostra; i++) await attesa(250); const m = window.mostra, gl = document.getElementById("scena").getContext("webgl2"), px = new Uint8Array(4), fine = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+const N = 24, tempo = (p) => { let r = 1e9; for (let g = 0; g < 2; g++) { fine(); const a = performance.now(); for (let i = 0; i < N; i++) { m.disegna(p, 0); gl.flush(); } fine(); r = Math.min(r, (performance.now() - a) / N); } return r; };
+let da = 0; m.segui.nato = 9; for (const [p, t] of [[12, 1], [15, 1], [46, 7], [109, 7], [150, 12], [157, 1]]) { for (let i = 1; i <= t * 30; i++) m.orologi(da + (p - da) * i / (t * 30), 1 / 30); da = p; m.disegna(p, 0); const base = tempo(p), R = [];
+  const prova = (nome, via, torna) => { via(); const d = base - tempo(p); torna(); if (Math.abs(d) > .25) R.push([nome, d]); };
+  m.scura.children.forEach((o, i) => { if (!o.visible) return; const L = []; o.traverse((x) => L.push([x, x.layers.mask])); prova(i + ":" + o.type + "/" + (o.geometry ? o.geometry.type + (o.material.length ? "x" + o.material.length : "") : o.children.length) + "@" + o.position.toArray().map((x) => x.toFixed(0)), () => L.forEach(([x]) => { x.layers.mask = 0; }), () => L.forEach(([x, v]) => { x.layers.mask = v; })); });
+  const w = m.rt.width, h = m.rt.height; prova("riflesso", () => m.rt.setSize(8, 8), () => m.rt.setSize(w, h)); prova("mip del riflesso", () => { m.rt.texture.generateMipmaps = false; }, () => { m.rt.texture.generateMipmaps = true; });
+  for (const [i, o] of m.porta.children[0].children.entries()) prova("porta" + i, () => { o.layers.mask = 0; }, () => { o.layers.mask = 1; });
+  riga.push(`${p}: ${base.toFixed(1)} ms · ` + R.sort((a, b) => b[1] - a[1]).slice(0, 9).map(([n, d]) => n + " " + d.toFixed(1)).join(" | ")); await attesa(5); }
+if (m.nitido) for (const k of [2.5, 2, 1.5, 1]) { m.nitido(k); m.disegna(46, 0); riga.push("nitidezza " + k + ": a 46 " + tempo(46).toFixed(1) + " ms, a 15 " + tempo(15).toFixed(1)); }
+return riga.join("\n");
