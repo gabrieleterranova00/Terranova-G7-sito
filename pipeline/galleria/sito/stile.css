@@ -88,3 +88,7 @@ section p { font-size: 19px; color: var(--ghiaccio); }
   .fine .bottone { margin-top: 12px; padding: 12px 40px; }
   .fine .nota { margin-top: 8px; }
 }
+/* telefono in verticale con poco spazio (barre del browser visibili) */
+@media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 9/10) {
+  .apre { bottom: calc(5vh + env(safe-area-inset-bottom)); }
+}

@@ -257,7 +257,7 @@ async function avvia() {
   }
   const tremolo = (x) => x <= 0 ? 0 : x >= 1 ? 1 : [0, .9, .1, .05, .7, .15, .85, .5, 1][Math.floor(x * 8.999)] * (.6 + .4 * x);
   const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
-  const D0 = () => vert ? Math.max(1.02 / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
+  const D0 = () => vert ? Math.max(1.02 * Math.max(1, 2.12 * asp) / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
   const segui = { p: 0, mira: 0, ora: 0, nato: 0 };
 
   function disegna(p, dt) {
