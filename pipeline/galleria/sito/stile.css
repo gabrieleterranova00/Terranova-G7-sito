@@ -90,7 +90,7 @@ html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; 
   .scorri span { display: none; }
   .fine { bottom: 3vh; }
   .bottone { margin-top: 12px; padding: 12px 40px; }
-  .macro { bottom: 5vh; }
+  .macro { bottom: 3vh; }
   .fine .nota { margin-top: 8px; }
 }
 /* telefono in verticale con poco spazio (barre del browser visibili) */
