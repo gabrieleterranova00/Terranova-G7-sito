@@ -3,7 +3,7 @@
 import * as T from "./lib/three.module.js";
 import { ingresso, misure, TEMPI, lontano } from "./entrata.js";
 import { DATI } from "./entrata-dati.js";
-import { creaSuoni, caricaSuoni } from "./suoni.js";
+import { creaSuoni, caricaSuoni, anticipa } from "./suoni.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const prova = window.__prova || null;                       // solo per i controlli automatici
@@ -581,13 +581,16 @@ async function avvia() {
     }
     if (Math.abs(segui.mira - segui.p) < .002 && Math.abs(segui.v) < .01) { segui.p = guida = segui.mira; segui.v = 0; }
   }
-  // suoni: solo se li chiedi, e i file si scaricano solo allora
-  const Audio3 = window.AudioContext || window.webkitAudioContext, tasto = $(".suono"), entra = $(".accendi"), apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1); let audio = null, suoni = null, arrivano = null, muto = null, vuole = false, rinasce = false;
-  // sempre dentro a un tocco. Sull'iPhone deve sentirsi anche con la levetta su silenzioso, l'ha chiesto chi guarda; se la pagina sta dentro un'altra Safari ignora la richiesta, e allora un file muto porta il telefono in modalità musica
+  // suoni: partono da soli al primo tocco, dovunque sia. Prima di un tocco nessun browser del telefono li lascia partire, e lo scorrimento non vale. Chi li spegne li ritrova spenti
+  const Audio3 = window.AudioContext || window.webkitAudioContext, tasto = $(".suono"), entra = $(".accendi"), apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1); let audio = null, suoni = null, arrivano = null, muto = null, vuole = false, rinasce = false, spento = !Audio3;
+  try { if (localStorage.getItem("sf-suono") === "no") spento = true; } catch {}
+  const ricorda = () => { try { if (spento) localStorage.setItem("sf-suono", "no"); else localStorage.removeItem("sf-suono"); } catch {} };
+  // sempre dentro a un tocco. Sull'iPhone deve sentirsi anche con la levetta su silenzioso; se la pagina sta dentro un'altra Safari ignora la richiesta, e allora un file muto porta il telefono in modalità musica
   function sveglia() {
-    audio = audio || new Audio3({ latencyHint: "interactive" }); audio.resume().catch(() => {});
+    audio = audio || new Audio3({ latencyHint: "interactive" }); const p = audio.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
     if (apple && navigator.audioSession?.type !== "playback") { muto = muto || Object.assign(new Audio("a/suoni/muto.mp3"), { loop: true }); muto.play().catch(() => {}); }
+    return p.catch(() => {});
   }
   async function suono(si) {
     vuole = si; const segna = (a) => { document.documentElement.classList.toggle("suona", a); tasto.setAttribute("aria-pressed", a); }; segna(si);
@@ -597,23 +600,34 @@ async function avvia() {
       if (vuole) { suoni.scorda(); suoni.master.gain.setTargetAtTime(.8, audio.currentTime, .35); }
     } catch (e) { console.warn("suoni non disponibili:", e.message); arrivano = suoni = null; vuole = false; segna(false); }
   }
-  const daCapo = () => { if (segui.p < 1.2) { rinasce = true; segui.nato = Math.min(segui.nato, 4.9); } };   // davanti al lupo: i puntini si spargono e lo riformano, stavolta con il suono
-  // "Entra con il suono": il lupo si riforma, poi la telecamera cammina da sola fin dentro la sala. Appena si tocca o si scorre, torna a comandare il dito
-  let cammino = null; const ferma = () => { cammino = null; }, invito = $(".continua"); for (const n of ["touchstart", "wheel", "keydown", "pointerdown"]) addEventListener(n, ferma, { passive: true });
+  // prova a far partire i suoni; se il browser non vuole ancora, non succede niente e si riprova al prossimo tocco
+  const tenta = () => { if (vuole || spento || document.hidden) return; sveglia().then(() => { if (!vuole && !spento && audio.state === "running") suono(true); }); };
+  const daCapo = () => { if (segui.p < 1.2 && segui.nato > .5) { rinasce = true; segui.nato = Math.min(segui.nato, 4.9); } };   // davanti al lupo: i puntini si spargono e lo riformano, stavolta con il suono
+  // un tocco davanti al lupo: si riforma con il suono, poi la telecamera cammina da sola fin dentro la sala. Appena si tocca o si scorre, torna a comandare il dito
+  let cammino = null, entrando = false; const invito = $(".continua"), ferma = () => { cammino = null; entrando = false; }; for (const n of ["touchmove", "wheel", "keydown"]) addEventListener(n, ferma, { passive: true }); for (const n of ["touchstart", "pointerdown"]) addEventListener(n, () => { if (cammino?.t > 0) ferma(); }, { passive: true });
   const altezza = (p) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (corsa(m) < p) a = m; else b = m; } return a * (document.documentElement.scrollHeight - innerHeight); };
   function cammina(dt) {
-    if (!cammino || rinasce || segui.nato < 4.1) return; const c = cammino; c.t += dt; const u = Math.min(1, c.t / c.secondi), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; scrollTo({ top: altezza(c.da + (c.a - c.da) * (.35 * u * u * (3 - 2 * u) + .65 * k)), behavior: "instant" });
+    if (!cammino || rinasce || segui.nato < 4.1) return; const c = cammino; c.t += dt; const u = Math.min(1, c.t / c.secondi), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; scrollTo({ top: altezza(c.a * (.35 * u * u * (3 - 2 * u) + .65 * k)), behavior: "instant" });
     if (u === 1) { cammino = null; setTimeout(() => { if (Math.abs(segui.mira - c.a) < .4) invito.classList.add("si"); }, 2600); }
   }
   addEventListener("scroll", () => { if (!cammino && invito.classList.contains("si")) invito.classList.remove("si"); }, { passive: true });
+  async function entraDentro() {
+    if (cammino || entrando) return; entrando = true; if (!spento) await Promise.race([suono(true), new Promise((ok) => setTimeout(ok, 4000))]);
+    if (!entrando || segui.p > 1.2) { entrando = false; return; } entrando = false; if (vuole) daCapo(); cammino = { t: 0, a: 18.6, secondi: 9.5 };
+  }
+  // un tocco secco, dovunque: davanti al lupo fa entrare, più avanti accende solo i suoni. I link e il tasto del suono fanno il loro
+  let giu = null; const toccata = (dove) => { if (dove.closest?.("a, .suono")) return; if (letto() < 1.2) entraDentro(); else tenta(); };
+  addEventListener("touchstart", (e) => { const q = e.touches[0]; giu = e.touches.length === 1 ? [q.clientX, q.clientY, performance.now()] : null; }, { passive: true });
+  addEventListener("touchend", (e) => { const q = e.changedTouches[0]; if (giu && Math.hypot(q.clientX - giu[0], q.clientY - giu[1]) < 12 && performance.now() - giu[2] < 700) toccata(e.target); else if (!e.target.closest?.("a, .suono")) tenta(); giu = null; }, { passive: true });
+  addEventListener("click", (e) => toccata(e.target)); entra.hidden = false;
   if (Audio3) {
-    tasto.hidden = entra.hidden = false; tasto.addEventListener("click", () => { suono(!vuole).then(() => { if (vuole) daCapo(); }); });
-    entra.addEventListener("click", async () => { if (entra.ariaBusy === "true") return; const dice = entra.textContent, giro = setTimeout(() => { entra.textContent = "Un attimo…"; }, 250); entra.ariaBusy = "true"; await Promise.race([suono(true), new Promise((ok) => setTimeout(ok, 7000))]); clearTimeout(giro); entra.textContent = dice; entra.ariaBusy = "false"; if (segui.p > 1.2) return; daCapo(); cammino = { t: 0, da: 0, a: 18.6, secondi: 9.5 }; });
+    tasto.hidden = false; tasto.addEventListener("click", () => { spento = vuole; ricorda(); suono(!vuole); }); if (!spento && !navigator.connection?.saveData) anticipa();
     for (const n of ["touchend", "click"]) addEventListener(n, () => { if (vuole && audio && audio.state !== "running" && !document.hidden) sveglia(); }, { passive: true, capture: true });   // dopo una telefonata o lo schermo bloccato
     addEventListener("pointerdown", (e) => { if (vuole && suoni && e.target.closest("a, button")) suoni.suona("tocco", audio.currentTime); }, { passive: true });
     document.addEventListener("visibilitychange", () => { if (!audio || !vuole) return; if (document.hidden) { audio.suspend(); muto?.pause(); } else { audio.resume().catch(() => {}); if (muto) muto.play().catch(() => {}); suoni?.scorda(); } });
+    if (navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.("audiocontext") === "allowed") tenta();   // dove il browser lo permette, subito
   }
-  let prima = performance.now();
+  let prima = performance.now(), dentroSala = false;
   // nitidezza: si abbassa mentre si scorre solo se il telefono fatica, mai sotto 1,5; se abbassarla non aiuta torna piena. Da fermi è sempre piena
   ascolta = false; battiti.sort((a, b) => a - b); let passo = battiti.length > 7 ? battiti[Math.floor(battiti.length * .3)] : 17, minima = Math.min(piena, 1.5); let soglia = Math.max(19.5, Math.min(passo, 40) * 1.22), buona = piena, tempi = [], eraM = 0, inutili = 0, salite = 0, quieto = 0, libera = false;
   const metti = (v) => { if (Math.abs(v - ris) > .01) { ris = v; scala(); tempi = []; } };
@@ -629,7 +643,7 @@ async function avvia() {
   r.setAnimationLoop((ora) => {
     const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); cammina(dt); segui.mira = letto(); peso(ms / 1000);
     if (rinasce) { segui.nato = Math.max(-dt, segui.nato - dt * 7); if (segui.nato <= 0 || segui.p > 3) { rinasce = false; if (segui.p > 3) segui.nato = 4.9; else segui.nato = -dt; } }
-    disegna(segui.p, dt); if (vuole && suoni && audio.state === "running") suoni.passo(stato(segui.p), audio.currentTime, dt);
+    disegna(segui.p, dt); if (dentroSala !== segui.p > 6) { dentroSala = !dentroSala; document.documentElement.classList.toggle("dentro", dentroSala); } if (vuole && suoni && audio.state === "running") suoni.passo(stato(segui.p), audio.currentTime, dt);
     qualita(ms, dt);
   });
 }

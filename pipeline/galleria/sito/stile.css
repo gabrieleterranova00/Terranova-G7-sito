@@ -9,7 +9,7 @@
 html { background: var(--notte); }
 body { color: var(--avorio); font: 400 17px/1.5 "DM Sans", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 #scena, #velo { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
-#scena { display: block; touch-action: pan-y; }
+#scena { display: block; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 #velo { pointer-events: none; opacity: .035; background-repeat: repeat; }
 header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; transition: opacity .5s; }
 header::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; background: linear-gradient(rgb(4 6 10 / .62), transparent); transition: opacity .4s; }
@@ -32,18 +32,20 @@ section p { font-size: 19px; color: var(--ghiaccio); }
 .sotto { margin-top: 12px; }
 /* una riga sola: il lupo ha il suo spazio */
 @media (max-width: 480px) { .apre .sotto { font-size: min(17px, 4.15vw); } }
-.scorri { margin-top: 8px; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 15px; }
-.scorri span, .continua span { width: 5px; height: 22px; border: solid var(--ghiaccio); border-width: 0 1px; animation: goccia 2s cubic-bezier(.6, 0, .2, 1) infinite; transform-origin: top; }
+.continua span { width: 5px; height: 22px; border: solid var(--ghiaccio); border-width: 0 1px; animation: goccia 2s cubic-bezier(.6, 0, .2, 1) infinite; transform-origin: top; }
 @keyframes goccia { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); transform-origin: top; } 56% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-/* suono: spento finché non lo si chiede */
+/* suono: parte da solo al primo tocco; il tasto serve a spegnerlo e compare quando suona o quando si è dentro */
 [hidden] { display: none !important; }
-.accendi { display: block; margin: 12px auto 0; min-height: 46px; padding: 11px 28px; pointer-events: auto; border: 0; border-radius: 99px; background: var(--avorio); color: var(--inchiostro); font: 500 16px/1.3 "DM Sans", system-ui, sans-serif; cursor: pointer; }
+.accendi { display: block; margin: 16px auto 14px; min-height: 46px; padding: 11px 28px; pointer-events: auto; border: 0; border-radius: 99px; background: var(--avorio); color: var(--inchiostro); font: 500 16px/1.3 "DM Sans", system-ui, sans-serif; cursor: pointer; }
 .accendi:hover { background: #fff; }
 /* dopo che la telecamera è entrata da sola */
 .continua { position: fixed; left: 0; right: 0; bottom: calc(2.4vh + env(safe-area-inset-bottom)); z-index: 3; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 15px; color: var(--ghiaccio); opacity: 0; transition: opacity .5s; pointer-events: none; }
 .continua.si { opacity: 1; }
-.suono { display: flex; align-items: center; justify-content: center; gap: 3px; width: 44px; height: 44px; margin: 0 6px 0 auto; padding: 0; border: 0; background: none; cursor: pointer; }
-.suono i { width: 2px; height: 18px; border-radius: 2px; background: var(--avorio); opacity: .6; transform: scaleY(.17); transition: transform .4s, opacity .4s; }
+.suono { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; width: 44px; height: 44px; margin: 0 6px 0 auto; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
+.suona .suono, .dentro .suono { opacity: 1; visibility: visible; }
+.suono::after { content: ""; position: absolute; width: 28px; height: 1.5px; border-radius: 2px; background: var(--avorio); box-shadow: 0 0 0 2px rgb(4 6 10 / .8); transform: rotate(-45deg); transition: opacity .3s; }
+.suona .suono::after { opacity: 0; }
+.suono i { width: 2px; height: 18px; border-radius: 2px; background: var(--avorio); opacity: .7; transform: scaleY(.45); transition: transform .4s, opacity .4s; }
 .suona .suono i { opacity: 1; animation: onda 1.5s ease-in-out infinite alternate; }
 .suona .suono i:nth-child(1) { animation-delay: -.3s; } .suona .suono i:nth-child(2) { animation-delay: -1.1s; } .suona .suono i:nth-child(3) { animation-delay: -.7s; } .suona .suono i:nth-child(4) { animation-delay: -1.9s; }
 @keyframes onda { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
@@ -80,7 +82,6 @@ html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; 
   section { padding: 0 6vw; }
   .apre { bottom: 5vh; }
   .apre h1 img { width: min(34vw, 48vh); }
-  .scorri span { height: 26px; }
   .grande h2 { max-width: 5.2em; font-size: clamp(44px, 5.2vw, 96px); }
   .capo { bottom: 14vh; }
   .capo h2 { max-width: 3.6em; font-size: clamp(56px, 7.2vw, 130px); }
@@ -89,7 +90,7 @@ html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; 
   .sport { bottom: 12vh; }
 }
 /* senza 3D, o con «riduci movimento»: la stessa storia, ferma */
-.piatto #scena, .piatto #velo, .piatto #attesa, .piatto .scorri { display: none; }
+.piatto #scena, .piatto #velo, .piatto #attesa { display: none; }
 .piatto main { height: auto; padding: 110px 0 60px; display: grid; gap: 96px; max-width: 760px; margin: auto; }
 .piatto section { position: static; visibility: visible; transform: none; text-align: center; color: var(--avorio); }
 .piatto h2 { max-width: none !important; }
@@ -104,8 +105,6 @@ html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; 
   .apre h1 img { width: 170px; }
   .apre { bottom: 2vh; }
   .sotto { font-size: 14px; margin-top: 4px; }
-  .scorri { margin-top: 2px; font-size: 13px; }
-  .scorri span { display: none; }
   .fine { bottom: 3vh; }
   .bottone { margin-top: 12px; padding: 12px 40px; }
   .scegli { bottom: 2vh; }

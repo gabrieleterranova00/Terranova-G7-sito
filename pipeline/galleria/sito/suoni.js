@@ -10,9 +10,11 @@ const LATO = [-.35, .35, -.33, .35, -.35, .35], NOTE = [1, 1.498, 1.122, 1.26, 1
 
 // prima i suoni dell'ingresso, così si parte subito; gli altri arrivano mentre si cammina, nell'ordine in cui servono. B.resto: finiti tutti
 const PRIMI = ["stelle", "firma", "tappeto-e", "varco", "aria"], POI = ["frase-e", "schermo-1", "grano", "tocco", "spento", "schermo-2", "schermo-3", "sportiva", "tappeto-s", "frase-s", "schermo-4", "schermo-5", "schermo-6", "pulsar", "impulso", "schermone", "metallo", "piega", "sei", "apre", "chiude", "ricamo", "finale", "lupo", "avviso"];
+const pronti = {}, scarica = async (u) => { const x = await fetch(u); if (!x.ok) throw new Error("suono mancante: " + u); return x.arrayBuffer(); };
+export const anticipa = (base = "a/suoni/") => { for (const n of PRIMI) { pronti[n] = scarica(base + n + ".mp3"); pronti[n].catch(() => { delete pronti[n]; }); } };   // solo i file: per aprirli serve il tocco
 export async function caricaSuoni(ctx, base = "a/suoni/") {
   const B = {}, uno = async (n) => {
-    for (let prova = 0; ; prova++) try { const r = await fetch(base + n + ".mp3"); if (!r.ok) throw new Error("suono mancante: " + n); const b = await r.arrayBuffer(); B[n] = await new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); if (p) p.catch(no); }); return; } catch (e) { if (prova) throw e; await new Promise((ok) => setTimeout(ok, 500)); }
+    for (let prova = 0; ; prova++) try { const gia = pronti[n]; delete pronti[n]; const b = await (gia || scarica(base + n + ".mp3")); B[n] = await new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); if (p) p.catch(no); }); return; } catch (e) { if (prova) throw e; await new Promise((ok) => setTimeout(ok, 500)); }
   };
   await Promise.all(PRIMI.map(uno)); const coda = [...POI], fila = async () => { while (coda.length) { const n = coda.shift(); try { await uno(n); } catch (e) { console.warn(e.message); } } };
   Object.defineProperty(B, "resto", { value: Promise.all([fila(), fila(), fila(), fila()]), enumerable: false }); return B;

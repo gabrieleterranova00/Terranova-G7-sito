@@ -39,10 +39,11 @@ Tocchi: nella fila finale ogni capo è un link (`.tocca`) che segue la posizione
 
 ## Suoni
 - Tutti di sintesi (`suoni/sintesi.py`), nessun campione: whistler, coro dell'alba, pulsar, plasma e scafo, intonati su Re La Mi Fa#. `python3 suoni/sintesi.py <cartella>` scrive i wav e stampa i livelli (`LIV`), `suoni/livelli.py` li riporta in `sito/suoni.js`; poi si comprimono in `sito/a/suoni/*.mp3` (112k, strati continui 96k, tocco e grano 64k).
-- `sito/suoni.js` riceve lo stato della visita e l'ora, e fa partire i suoni: la stessa cosa serve al sito e al video. Sul sito i file si scaricano solo se si tocca "Entra con il suono" o le stanghette in alto: prima quelli dell'ingresso, gli altri mentre si cammina.
-- "Entra con il suono" riforma il lupo e poi accompagna la telecamera dentro la sala; appena si tocca o si scorre, comanda il dito.
+- `sito/suoni.js` riceve lo stato della visita e l'ora, e fa partire i suoni: la stessa cosa serve al sito e al video. Sul sito partono da soli al primo tocco, dovunque sia: prima nessun browser del telefono li lascia partire, e lo scorrimento non vale. I cinque suoni dell'ingresso si scaricano durante l'attesa, gli altri dopo il tocco. Chi li spegne dal tasto in alto li ritrova spenti.
+- Quando la galleria andrà sul sito: aprirla dentro la stessa pagina della home, così il tocco su "Entra nella galleria" vale già per l'audio.
+- Un tocco davanti al lupo lo riforma il lupo e poi accompagna la telecamera dentro la sala; appena si tocca o si scorre, comanda il dito.
 - iPhone con la levetta su silenzioso: `navigator.audioSession` basta se la pagina è da sola; dentro un'altra pagina (link di anteprima) Safari lo ignora, e allora `a/suoni/muto.mp3` in riproduzione porta il telefono in modalità musica.
-- Prove: `suona.cjs` (dal vivo), `suoni/peso.py` (quanto ogni suono esce dal fondo su un telefono), `suoni/guarda.py` (spettro con i nomi).
+- Prove: `suona.cjs` (dal vivo), `dita.cjs` (dita vere, dove il browser nega l'audio fino al tocco), `suoni/peso.py` (quanto ogni suono esce dal fondo su un telefono), `suoni/guarda.py` (spettro con i nomi).
 
 ## Fluidità
 - Frasi, luci e programmi grafici si caricano tutti durante l'attesa: mentre si scorre non si carica più niente.
