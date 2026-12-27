@@ -21,7 +21,7 @@ let app = NSApplication.shared; app.setActivationPolicy(.accessory)
 let conf = WKWebViewConfiguration(); conf.websiteDataStore = .nonPersistent(); conf.mediaTypesRequiringUserActionForPlayback = .all
 conf.userContentController.addUserScript(WKUserScript(source: strumenti, injectionTime: .atDocumentStart, forMainFrameOnly: false))
 let fin = NSWindow(contentRect: NSRect(x: 60, y: 60, width: W, height: H), styleMask: [.titled], backing: .buffered, defer: false); fin.title = "Prova SEVENFROST"; fin.level = .floating
-let web = WKWebView(frame: NSRect(x: 0, y: 0, width: W, height: H), configuration: conf), prova = Prova(); web.navigationDelegate = prova; fin.contentView = web; fin.orderFrontRegardless()
+let web = WKWebView(frame: NSRect(x: 0, y: 0, width: W, height: H), configuration: conf), prova = Prova(); web.navigationDelegate = prova; web.setValue(false, forKey: "windowOcclusionDetectionEnabled"); fin.contentView = web; fin.orderFrontRegardless()
 func attendi(_ s: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: s)) }
 // la pagina può stare dentro un'altra (come nel link di Claude): si parla con la cornice giusta
 var quadro: WKFrameInfo? = nil
