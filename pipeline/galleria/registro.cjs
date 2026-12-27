@@ -1,0 +1,6 @@
+// node registro.cjs <uscita.json> [fps] : ripercorre la visita del video senza disegnarla e annota, fotogramma per fotogramma, lo stato che serve ai suoni
+const { chromium } = require("playwright"), fs = require("fs"), { strada, DURATA } = require("./percorso.cjs");
+(async () => { const FPS = +(process.argv[3] || 60), N = Math.round(DURATA * FPS), s = require("./servi.cjs")(__dirname + "/sito"), b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), g = await b.newPage({ viewport: { width: 432, height: 768 } });
+  await g.addInitScript("window.__prova={ris:.3}"); await g.goto(`http://127.0.0.1:${s.address().port}/`); await g.waitForFunction("window.mostra", null, { timeout: 90000 });
+  const R = await g.evaluate(([P, dt]) => { mostra.segui.ora = mostra.segui.nato = 0; const f = (x) => +x.toFixed(4); return P.map((p, i) => { mostra.orologi(p, dt); mostra.segui.nato = mostra.segui.ora = (i + 1) * dt; return Object.fromEntries(Object.entries(mostra.stato(p)).map(([k, v]) => [k, Array.isArray(v) ? v.map(f) : f(v)])); }); }, [Array.from({ length: N }, (_, i) => strada(i / FPS)), 1 / FPS]);
+  fs.writeFileSync(process.argv[2], JSON.stringify({ fps: FPS, durata: DURATA, stati: R })); console.log(R.length, JSON.stringify(R[600])); await b.close(); s.close(); })();

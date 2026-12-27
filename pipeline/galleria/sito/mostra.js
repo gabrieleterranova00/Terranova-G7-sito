@@ -3,6 +3,7 @@
 import * as T from "./lib/three.module.js";
 import { ingresso, misure, TEMPI } from "./entrata.js";
 import { DATI } from "./entrata-dati.js";
+import { creaSuoni, caricaSuoni } from "./suoni.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const prova = window.__prova || null;                       // solo per i controlli automatici
@@ -113,7 +114,7 @@ async function avvia() {
       float tono=.86+.28*fract(sin(dot(floor(las),vec2(12.7,78.2)))*437.5); vec2 on=(vec2(a.b,b.b)-.5)*.016/(1.+d*.14); float ruv=(.42+.45*b.r+.25*a.r);
       vec3 luce=cotta(vLuce,vP.z); vec3 c=vec3(.052,.056,.063)*tono*(.55+.95*b.r)*luce*1.3*(1.-g*.6)+specchio(vR.xy/vR.w,ruv,on)*fr*(.82+.3*b.r)*(1.-g*.55);
       gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
-  const corpo = new T.Mesh(sala, [mPav, mMuri]); corpo.frustumCulled = false; scura.add(corpo);
+  const corpo = new T.Mesh(sala, [mPav, mMuri]); corpo.frustumCulled = false; corpo.renderOrder = 5; scura.add(corpo);   // per ultima tra le cose piene: dove c'è già una maglia o uno schermo il telefono non la ricalcola
 
   // linee di luce sul soffitto: si accendono davanti a chi entra
   const mLed = new T.ShaderMaterial({ uniforms: U, vertexShader: VSEMPLICE, fragmentShader: `varying vec3 vP; ${NEBBIA} uniform float led,fronte,polso,polsoF; void main(){ float d=(vP.z-polso)/1.9, a=led*smoothstep(fronte-.6,fronte+.2,vP.z)+polsoF*1.1*exp(-d*d); gl_FragColor=vec4(conNebbia(mix(vec3(.012,.018,.028),vec3(2.1,2.7,3.3),a),distance(vP,cameraPosition)*.6),1.); ${USCITA} }` });
@@ -147,7 +148,7 @@ async function avvia() {
   PEZZI.forEach((g, i) => pannello(V(g.x, PN.y, g.z).addScaledVector(versore(g), -PN.dietro), g.yaw, PN.w, PN.h, g.centro, g.orlo, g.luce, i, g));
   // ---------------------------------------------------------------- lo schermo in fondo, largo quanto la sala: orizzonte di ghiaccio e, sopra, l'apertura del sito
   const PARETE = { z: PAD.z1 + .35, w: 8.7, h: 4.16, y: 2.14 }, PEDANA = { h: .15, p: .62, z: PARETE.z + 2.05 };
-  const tela = document.createElement("canvas"), segniT = new T.CanvasTexture(tela); segniT.premultiplyAlpha = true; segniT.minFilter = T.LinearMipmapLinearFilter; segniT.anisotropy = aniso; let pittore = null, dipinto = "";
+  const tela = document.createElement("canvas"), segniT = new T.CanvasTexture(tela); segniT.premultiplyAlpha = true; segniT.minFilter = T.LinearMipmapLinearFilter; segniT.anisotropy = aniso; let pittore = null, dipinto = "", dipintoOra = -1;
   // il G7 di metallo è un filmato di tre secondi; se il telefono non lo fa partire, il G7 si disegna a linee
   const film = document.createElement("video"); film.muted = film.playsInline = true; film.preload = "auto"; film.src = "a/g7-metallo.mp4"; film.ariaHidden = "true"; film.tabIndex = -1; film.className = "film"; document.body.append(film); let senzaFilm = false, scaldato = false; film.onerror = () => { senzaFilm = true; };
   // l'iPhone scarica un filmato solo quando parte: lo si fa partire e fermare prima di arrivare allo schermo
@@ -334,8 +335,8 @@ async function avvia() {
       gl_FragColor=vec4(c,a); ${USCITA} }` })); buco.renderOrder = 0; lupo.add(buco);
   const nP = piccolo ? 19000 : 30000, dP = new Float32Array(puntiLupo).subarray(0, nP * 4), gP = new T.BufferGeometry(), caso = new Float32Array(nP * 4); { let s = 77; const c = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < nP * 4; i++) caso[i] = c(); }
   gP.setAttribute("position", new T.BufferAttribute(new Float32Array(nP * 3), 3)); gP.setAttribute("d", new T.BufferAttribute(dP, 4)); gP.setAttribute("k", new T.BufferAttribute(caso, 4));
-  const mP = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...UP, acceso: { value: 0 }, linea: { value: V(0, 0, 0) } }, vertexShader: `
-    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis,acceso; uniform vec3 dito,linea;
+  const mP = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...UP, acceso: { value: 0 }, sale: { value: 0 }, linea: { value: V(0, 0, 0) } }, vertexShader: `
+    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis,acceso,sale; uniform vec3 dito,linea;
     vec3 onda(vec3 p){ return vec3(sin(p.y*3.1+ora*.35)+sin(p.z*5.3-ora*.21),sin(p.z*2.7+ora*.28)+sin(p.x*4.9+ora*.17),sin(p.x*3.3-ora*.31)+sin(p.y*5.7+ora*.24)); }
     void main(){ vec3 f=d.xyz; float an=k.x*6.2832, z=k.y*2.-1., rr=sqrt(1.-z*z), R=.35+1.25*pow(k.z,.6); vec3 sf=vec3(cos(an)*rr*1.15,z*1.1,sin(an)*rr*.9)*R;
       float q=clamp(forma*1.55-k.w*.55,0.,1.); q=q*q*q*(q*(q*6.-15.)+10.); float giro=(1.-q)*2.6; mat2 m=mat2(cos(giro),-sin(giro),sin(giro),cos(giro)); sf.xz=m*sf.xz; sf+=onda(sf*1.4)*.10;
@@ -344,8 +345,10 @@ async function avvia() {
       vec3 p=mix(sf,f,q); p+=onda(f*6.+k.x*4.)*.0022*q; p.z+=sin(q*3.1416)*.25*(k.z-.5); if(linea.z>.5){ float ar=sin(q*3.1416); p.x+=ar*(.30*sin(k.y*6.2832+q*3.)+.22*(k.x*2.-1.)); p.z+=ar*.35*k.y; }
       vec2 g=p.xy-dito.xy; float v=exp(-dot(g,g)*26.)*dito.z*q; p.xy+=normalize(g+1e-4)*v*.075*(.4+k.y); p.z+=v*.16*k.z;
       float e=scoppio*scoppio, st=smoothstep(.62,1.,k.w)*acceso; vec3 via=normalize(vec3(f.xy*1.6+(k.xy-.5)*.9,.5+k.z)); p+=via*(e*(.12+.8*k.w)+st*(.03+.16*k.y))+onda(f*3.+k.y+ora*.05)*(e*.12+st*.06)+vec3(0.,st*.05,0.);
+      // nel finale salgono piano attorno al lupo, si perdono in alto e ricominciano dal basso
+      float giroS=fract(ora*(.045+.03*k.y)+k.x*7.), su=sale*st; p.y+=su*(giroS-.35)*.62; p.x+=su*sin(giroS*5.+k.z*6.2832)*.035; float vive=mix(1.,smoothstep(0.,.18,giroS)*(1.-smoothstep(.62,1.,giroS))*1.35,sale);
       vec4 w=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*w; float zz=-w.z; float gr=.0032+.0040*k.z*k.z; gl_PointSize=clamp(px*gr/zz,1.,px*.008);
-      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*mix(1.,smoothstep(0.,.10,q)*(1.+1.2*sin(q*3.1416)),linea.z)*luccica*(1.-smoothstep(.15,.85,scoppio))*smoothstep(.02,.12,zz)*vis*mix(1.,mix(0.,.62,st),acceso); vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
+      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*mix(1.,smoothstep(0.,.10,q)*(1.+1.2*sin(q*3.1416)),linea.z)*luccica*(1.-smoothstep(.15,.85,scoppio))*smoothstep(.02,.12,zz)*vis*mix(1.,mix(0.,.62,st)*vive,acceso); vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
     fragmentShader: `varying float vL; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vL*(smoothstep(.5,.12,r)*.85+.5*smoothstep(.2,.0,r)),1.); ${USCITA} }` });
   const punti = new T.Points(gP, mP); punti.frustumCulled = false; punti.renderOrder = 1; lupo.add(punti);
 
@@ -446,6 +449,8 @@ async function avvia() {
     }
   }
   const tocco = $$(".tocca").map((e) => { const q = { e, su: 0, k: 0 }; for (const n of ["pointerenter", "pointerdown", "focus"]) e.addEventListener(n, () => { q.su = 1; }); for (const n of ["pointerleave", "pointercancel", "blur"]) e.addEventListener(n, () => { q.su = 0; }); return q; });
+  // quello che i suoni devono sapere, fotogramma per fotogramma
+  const stato = (p) => ({ p, nato: segui.nato, apri, su: lumi.map((q) => q.su), giu: lumi.map((q) => q.giu), frasi: sez.map((q) => q.v), scelto: tocco.map((q) => q.su) });
   // passaggio di luce tra un capo e l'altro: parte da un punto dello scorrimento, poi va avanti da solo nel tempo (secondi, livello)
   const LUME = 1.15, sale = (...K) => { const c = curva(K.map(([t, v]) => [t * LUME, [v]])); return (t) => c(t)[0]; };
   // lo schermo si sveglia come quello di un telefono: dal nero, tutto insieme, prima un po' sfocato e poi nitido; le luci del capo arrivano subito dopo
@@ -470,6 +475,7 @@ async function avvia() {
       lustro = apri === SOSTA || apri >= TEMPI.fineDiretto ? lustro + dt : 0;
     }
   }
+  const BIANCO = C("#ffffff");
   const accensione = (x) => .26 * liscio(x, 0, .28) - .10 * liscio(x, .28, .42) + .84 * liscio(x, .40, 1);   // a tutto schermo: un respiro e poi piena, mai lampi ripetuti
   const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
   const D0 = () => vert ? Math.max(1.02 * Math.max(1, 2.12 * asp) / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
@@ -484,15 +490,15 @@ async function avvia() {
     // porta: entrata (5 → 20)
     const dolce = (a, b) => { const t = clamp((p - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .4); }, fine = p > 90, k = fine ? 1 : dolce(5, 20), d0 = D0(), dist = d0 * Math.pow(.16 / d0, Math.pow(k, 2.3)), chiusa = fine ? p >= 160.8 : k <= .0001, aperta = fine ? apri < 5.6 && p < 153.4 : k > .9999, W = mP.uniforms;
     if (!fine) {
-      UP.acceso.value = W.acceso.value = Math.max(accensione(tra(segui.nato, 3.2, 4.9)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - tra(k, .13, .60); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = clamp(segui.nato / 3.4); UP.vis.value = UP.luceSu.value = 1; UP.copre.value = 9; W.linea.value.z = 0;
-      const alza = (vert ? .16 : .24) * (1 - k); lupo.rotation.y = dito.x * .12 * (1 - k); lupo.rotation.x = -dito.y * .07 * (1 - k);   // sempre di fronte: si muove solo se lo tocchi
+      UP.acceso.value = W.acceso.value = Math.max(accensione(tra(segui.nato, 3.2, 4.9)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - tra(k, .13, .60); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = clamp(segui.nato / 3.4); UP.vis.value = UP.luceSu.value = 1; UP.copre.value = 9; W.linea.value.z = W.sale.value = 0; buco.visible = true;
+      const alza = (vert ? (alto / largo < 1.95 ? .295 : .16) : .24) * (1 - k); lupo.rotation.y = dito.x * .12 * (1 - k); lupo.rotation.x = -dito.y * .07 * (1 - k);   // sempre di fronte: si muove solo se lo tocchi
       if (camP.fov !== 40) { camP.fov = 40; camP.updateProjectionMatrix(); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); }
       camP.position.set(0, .045 * k - alza, dist); camP.lookAt(0, .045 * k - alza, 0);
     } else if (!aperta) {
       // finale: un lupo solo. I puntini si alzano dalla linea e lo formano mentre si ricama sullo schermo, poi gli restano attorno;
       // la sala si spegne, il ricamo si riempie di luce e la pietra copre lo schermo. La telecamera è sempre quella della sala, nelle misure del lupo
       const s = LP.s, su = liscio(p, 153.8, 156.6), f = Math.max(tra(apri, 5.62, 7.25), tra(p, 154, 156));
-      UP.acceso.value = UP.velo.value = 1; UP.ritira.value = UP.apre.value = UP.scoppio.value = 0; UP.luceSu.value = su; UP.copre.value = 3.9 * Math.pow(tra(p, 155.2, 160.6), 1.3); UP.forma.value = f; W.acceso.value = Math.max(liscio(apri, 6.95, 7.7), su); UP.vis.value = lerp(.85, 1, su); W.linea.value.set(LP.lunga, LP.linea, 1);
+      UP.acceso.value = UP.velo.value = 1; UP.ritira.value = UP.apre.value = UP.scoppio.value = 0; UP.luceSu.value = su; UP.copre.value = 3.9 * Math.pow(tra(p, 155.2, 160.6), 1.3); UP.forma.value = f; W.acceso.value = Math.max(liscio(apri, 6.95, 7.7), su); UP.vis.value = lerp(.85, 1, su); W.sale.value = liscio(p, 156.5, 160.8); buco.visible = su > 0; W.linea.value.set(LP.lunga, LP.linea, 1);
       const giu = liscio(p, 159, 161.5); lupo.rotation.y = dito.x * .12 * giu; lupo.rotation.x = -dito.y * .07 * giu;
       camP.position.set(cam.position.x / s, (cam.position.y - LP.y) / s, (cam.position.z - PARETE.z) / s); camP.quaternion.copy(cam.quaternion); if (camP.fov !== cam.fov) { camP.fov = cam.fov; camP.updateProjectionMatrix(); UP.px.value = alto * ris / (2 * Math.tan(cam.fov * Math.PI / 360)); }
     }
@@ -504,7 +510,7 @@ async function avvia() {
     let linea = 1; const acceso = PEZZI.map((g, i) => {
       const q = lumi[i], via = lLascia(q.giu), sch = lSchermo(q.su) * lBuio(q.giu), fr = lFronte(q.su) * via, co = lContro(q.su) * via, al = lAlone(q.su) * via, w = g.capo.material.uniforms, s = pannelli[i].uniforms; if (i) linea *= lLinee(q.su);
       s.acc.value = sch; s.fuoco.value = lFuoco(q.su);
-      w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(Math.max(fr, .030)); w.cBordo.value.copy(g.bordo).multiplyScalar(Math.max(co, .045)); w.amb.value = .10;   // da spento resta una sagoma appena leggibile
+      w.cLuce.value.copy(g.luce).lerp(BIANCO, .55).multiplyScalar(Math.max(fr, .030)); w.cBordo.value.copy(g.bordo).multiplyScalar(Math.max(co, .045)); w.amb.value = .10;   // da spento resta una sagoma appena leggibile
       aloni[i].opacity = al * .12; tutteT[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(sch * 1.2); g.targa.m.uniforms.vis.value = lNome(q.su) * via * (corto ? 1 - liscio(p, sez[g.sez].da - 2.6, sez[g.sez].da - .2) : 1); g.scritta.visible = g.targa.m.uniforms.vis.value > .002;
       { const f = i === 2 ? vicino : 1, m = molle[i], giu = 1 - m.x, lato = Math.sign(g.yaw); g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035 * f + lato * (.26 * giu - .055 * m.y); g.capo.rotation.x = .085 * giu; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012 * f - .24 * giu + .030 * m.y; } return al; });
     acceso.forEach((v, i) => { U.on.value[i] = v; });
@@ -512,7 +518,7 @@ async function avvia() {
       const su = lumi[N].su, x = tra(su, 0, 1.15), sv = Math.max(0, su - 1.05), v = lSchermo(sv), w = mParete.uniforms, sette = tra(apri, 3.55, 4.75), apre = sette * sette * (3 - 2 * sette), respiro = (1 + .05 * Math.sin(o * .9) * apre) * (1 - spegne); linea *= (1 - .30 * liscio(su, 0, .5) * (1 - liscio(su, 1.2, 2.6))) * (1 - spegne);
       U.polso.value = lerp(-52, PAD.z1 - 2, x * x * (3 - 2 * x) * .5 + x * .5); U.polsoF.value = .9 * liscio(su, 0, .30) * (1 - liscio(su, .95, 1.35)); mLati.uniforms.scende.value = tra(su, .85, 1.75); mLati.uniforms.resta.value = liscio(su, 1.5, 3);
       w.acc.value = v * respiro; w.fuoco.value = lFuoco(sv); w.apre.value = apre; w.metallo.value = apri < 3.26 && !senzaFilm ? 1 : 0; U.parete.value = v * lerp(.55, 1, apre) * respiro * (1 - spegne); tutteT[N].set(.10, .26, .46).multiplyScalar(v * lerp(.5, 1, apre) * (1 - spegne));
-      const giro = lustro > 1 ? ((lustro - 1) % 5) / 1.6 : 9; w.giro.value = giro < 1 ? lerp(-3.6, 3.6, giro * giro * (3 - 2 * giro)) : -9; const chiave = v > 0 && apri > 0 ? apri.toFixed(3) : v > 0 ? "vuoto" : ""; if (chiave && chiave !== dipinto && !chiusa) { dipinto = chiave; pittore(pennello, apri, film.readyState > 1 ? film : null); segniT.needsUpdate = true; } }
+      const giro = lustro > 1 ? ((lustro - 1) % 5) / 1.6 : 9; w.giro.value = giro < 1 ? lerp(-3.6, 3.6, giro * giro * (3 - 2 * giro)) : -9; const chiave = v > 0 && apri > 0 ? apri.toFixed(3) : v > 0 ? "vuoto" : ""; if (chiave && chiave !== dipinto && !chiusa && (prova || segui.ora - dipintoOra > .030)) { dipinto = chiave; dipintoOra = segui.ora; pittore(pennello, apri, film.readyState > 1 ? film : null); segniT.needsUpdate = true; } }
     U.led.value = linea; U.fronte.value = lerp(13, -37, liscio(p, 7, 22)) - 50 * liscio(p, 73.6, 84); mVetro.uniforms.gelo.value = tra(p, 9, 34);   // le linee dello sport si accendono quando ci si arriva
 
     r.clear();
@@ -547,28 +553,54 @@ async function avvia() {
   misura(); let vecchia = largo; addEventListener("resize", () => { if (innerWidth !== vecchia || Math.abs((tel.clientHeight || innerHeight) - alto) > 2) { vecchia = innerWidth; misura(); } });
   { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); $("#velo").style.backgroundImage = `url(${c.toDataURL()})`; $("#velo").style.backgroundSize = 160 / Math.min(devicePixelRatio || 1, 2) + "px"; }
   disegna(letto(), 0); // prepara gli shader prima di togliere l'attesa
-  if (!prova) { for (const p of [20, 60, 95, 150]) disegna(p, 0); }
-  segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
-  if (prova) { window.mostra = { get apri() { return apri; }, pronta: async () => { if (senzaFilm || !(apri > 0 && apri < 3.3) || Math.abs(film.currentTime - apri) < .004) return false; await new Promise((ok) => { film.onseeked = ok; film.currentTime = apri; }); dipinto = ""; return true; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
-  // la telecamera ha peso: parte e si ferma piano, e un colpo di dito non la fa schizzare
-  function peso(tempo) {
-    for (let resta = Math.min(.4, tempo); resta > 1e-4; resta -= .02) { const dt = Math.min(.02, resta), w = 5, d = segui.mira - segui.p, m = 7 + .6 * Math.abs(d); segui.v = clamp(segui.v + (w * w * d - 2 * w * segui.v) * dt, -m, m); segui.p = clamp(segui.p + segui.v * dt, 0, FINE); }
-    if (Math.abs(segui.mira - segui.p) < .003 && Math.abs(segui.v) < .02) { segui.p = segui.mira; segui.v = 0; }
+  if (!prova || prova.scalda) {   // frasi, luci e programmi vanno nella scheda grafica adesso: caricarli alla prima comparsa farebbe perdere un colpo alla telecamera
+    const visti = new Set(), carica = (v) => { if (v && v.isTexture && !v.isRenderTargetTexture && !visti.has(v)) { visti.add(v); if (v.image) r.initTexture(v); } };
+    for (const S of [scura, porta]) S.traverse((o) => { for (const m of [o.material].flat()) if (m) { carica(m.map); for (const k in m.uniforms || {}) [m.uniforms[k].value].flat().forEach(carica); } });
+    const spenti = []; for (const S of [scura, porta]) S.traverse((o) => { if (!o.visible || o.frustumCulled) { spenti.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
+    rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; }); r.render(scura, cam); r.render(porta, camP); for (const [o, v, f] of spenti) { o.visible = v; o.frustumCulled = f; }
+    for (const p of [20, 60, 95, 150]) disegna(p, 0); r.clear(); disegna(letto(), 0);
   }
+  segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
+  if (prova) { window.mostra = { stato, scura, porta, rt, get apri() { return apri; }, pronta: async () => { if (senzaFilm || !(apri > 0 && apri < 3.3) || Math.abs(film.currentTime - apri) < .004) return false; await new Promise((ok) => { film.onseeked = ok; film.currentTime = apri; }); dipinto = ""; return true; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
+  // la telecamera ha peso: parte e si ferma piano, e un colpo di dito non la fa schizzare
+  let guida = letto();
+  function peso(tempo) {
+    const t = Math.min(.4, tempo), n = Math.max(1, Math.ceil(t / .004)), dt = t / n, w = 5.2;
+    for (let i = 0; i < n; i++) {
+      guida += (segui.mira - guida) * (1 - Math.exp(-dt * 16)); const d = guida - segui.p, m = 7 + .6 * Math.abs(d), L = 2 * m / w;   // guida: il dito, senza i suoi scattini; L: la spinta cresce sempre meno, così la velocità massima arriva senza spigolo
+      segui.v += (w * w * L * Math.tanh(d / L) - 2 * w * segui.v) * dt; segui.p = clamp(segui.p + segui.v * dt, 0, FINE);
+    }
+    if (Math.abs(segui.mira - segui.p) < .002 && Math.abs(segui.v) < .01) { segui.p = guida = segui.mira; segui.v = 0; }
+  }
+  // suoni: solo se li chiedi, e i file si scaricano solo allora
+  const Audio3 = window.AudioContext || window.webkitAudioContext, tasti = $$(".suono, .accendi"); let audio = null, suoni = null, vuole = false, rinasce = false;
+  async function suono(si) {
+    vuole = si; const segna = (a) => { document.documentElement.classList.toggle("suona", a); tasti.forEach((b) => b.setAttribute("aria-pressed", a)); $(".accendi").textContent = a ? "Suono acceso" : "Accendi il suono"; };
+    if (!si) { segna(false); if (suoni) suoni.master.gain.setTargetAtTime(0, audio.currentTime, .12); setTimeout(() => { if (!vuole && audio) audio.suspend(); }, 700); return; }
+    try {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}   // iPhone: si sente anche con la levetta su silenzioso, l'ha chiesto chi guarda
+      audio = audio || new Audio3({ latencyHint: "interactive" }); const pronto = audio.resume(); segna(true); if (!suoni) { $(".accendi").textContent = "Un attimo…"; suoni = creaSuoni(audio, await caricaSuoni(audio), audio.destination, audio.currentTime + .05); suoni.master.gain.value = 0; }
+      await pronto; if (!vuole) return; segna(true); suoni.scorda(); suoni.master.gain.setTargetAtTime(.8, audio.currentTime, .35);
+      if (segui.p < 1.2) { rinasce = true; segui.nato = Math.min(segui.nato, 4.9); }   // davanti al lupo: i puntini si spargono e lo riformano, stavolta con il suono
+    } catch (e) { console.warn("suoni non disponibili:", e.message); vuole = false; suoni = null; segna(false); }
+  }
+  if (Audio3) { tasti.forEach((b) => { b.hidden = false; b.addEventListener("click", () => suono(!vuole)); }); addEventListener("pointerdown", (e) => { if (vuole && suoni && e.target.closest("a, button")) suoni.suona("tocco", audio.currentTime); }, { passive: true }); document.addEventListener("visibilitychange", () => { if (audio && vuole) { if (document.hidden) audio.suspend(); else { audio.resume(); suoni?.scorda(); } } }); }
   let prima = performance.now();
   // nitidezza: si abbassa mentre si scorre solo se il telefono fatica, mai sotto 1,5; se abbassarla non aiuta torna piena. Da fermi è sempre piena
-  ascolta = false; battiti.sort((a, b) => a - b); const passo = battiti.length > 7 ? battiti[Math.floor(battiti.length * .3)] : 17, soglia = Math.max(24, Math.min(passo, 40) * 1.4), minima = Math.min(piena, 1.5); let buona = piena, tempi = [], eraM = 0, inutili = 0, salite = 0, quieto = 0, libera = false;
+  ascolta = false; battiti.sort((a, b) => a - b); const passo = battiti.length > 7 ? battiti[Math.floor(battiti.length * .3)] : 17, soglia = Math.max(19.5, Math.min(passo, 40) * 1.22), minima = Math.min(piena, 1.5); let buona = piena, tempi = [], eraM = 0, inutili = 0, salite = 0, quieto = 0, libera = false;
   const metti = (v) => { if (Math.abs(v - ris) > .01) { ris = v; scala(); tempi = []; } };
   function qualita(ms, dt) {
     quieto = Math.abs(segui.mira - segui.p) < .02 && Math.abs(segui.v) < .06 ? quieto + dt : 0; if (libera) return;
-    if (quieto > .35) return metti(piena); metti(buona);
-    if (ms > 200 || segui.nato < 1.5) return; tempi.push(ms); if (tempi.length < 40) return; const m = tempi.sort((a, b) => a - b)[20]; tempi = [];
+    if (quieto > .8) return metti(piena); metti(buona);
+    if (ms > 200 || segui.nato < 1.5) return; tempi.push(ms); if (tempi.length < 40) return; const m = tempi.sort((a, b) => a - b).slice(4, 36).reduce((a, b) => a + b, 0) / 32; tempi = [];
     if (eraM && m > eraM * .88) inutili++; else if (eraM) inutili = 0;
     if (inutili > 1) { buona = piena; libera = true; return metti(piena); }   // non è colpa della nitidezza
     eraM = 0; if (m > soglia && buona > minima + .01) { eraM = m; buona = Math.max(minima, buona * .82); } else if (m < soglia * .74 && buona < piena && salite < 2) { salite++; buona = Math.min(piena, buona * 1.15); }
   }
   r.setAnimationLoop((ora) => {
-    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); segui.mira = letto(); peso(ms / 1000); disegna(segui.p, dt);
+    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); segui.mira = letto(); peso(ms / 1000);
+    if (rinasce) { segui.nato = Math.max(-dt, segui.nato - dt * 7); if (segui.nato <= 0 || segui.p > 3) { rinasce = false; if (segui.p > 3) segui.nato = 4.9; else segui.nato = -dt; } }
+    disegna(segui.p, dt); if (vuole && suoni && audio.state === "running") suoni.passo(stato(segui.p), audio.currentTime, dt);
     qualita(ms, dt);
   });
 }

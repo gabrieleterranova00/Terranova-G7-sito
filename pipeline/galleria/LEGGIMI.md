@@ -36,3 +36,16 @@ Schermo in fondo: lo sfondo è un lago ghiacciato di notte (`parete/orizzonte-0.
 Un lupo solo: quando resta la linea, i puntini si alzano da lì e formano il lupo mentre si ricama sullo schermo, poi gli restano attorno. Scorrendo, la sala si spegne, la luce sale dentro al ricamo dal mento, la pietra dell'ingresso si allarga dal lupo e copre lo schermo, e la telecamera arriva alla distanza del finale: è lo stesso lupo, senza stacco. Funziona perché la telecamera della porta (`camP`) è quella della sala nelle misure del lupo sullo schermo (`LP`). Il finale precedente, in cui si usciva dal taglio a forma di lupo, è nel commit f6f8193.
 
 Tocchi: nella fila finale ogni capo è un link (`.tocca`) che segue la posizione del capo sullo schermo. Sotto, «Scopri la collezione completa» porta a https://sevenfrost.it/#collezione-elegante. `CORSA` in `mostra.js` dà più scorrimento ai punti con bottoni o testo.
+
+## Suoni
+- Tutti di sintesi (`suoni/sintesi.py`), nessun campione: whistler, coro dell'alba, pulsar, plasma e scafo, intonati su Re La Mi Fa#. `python3 suoni/sintesi.py <cartella>` scrive i wav e stampa i livelli (`LIV`), `suoni/livelli.py` li riporta in `sito/suoni.js`; poi si comprimono in `sito/a/suoni/*.mp3` (112k, strati continui 96k, tocco e grano 64k).
+- `sito/suoni.js` riceve lo stato della visita e l'ora, e fa partire i suoni: la stessa cosa serve al sito e al video. Sul sito i file si scaricano solo se si tocca "Accendi il suono".
+- Prove: `suona.cjs` (dal vivo), `suoni/peso.py` (quanto ogni suono esce dal fondo su un telefono), `suoni/guarda.py` (spettro con i nomi).
+
+## Fluidità
+- Frasi, luci e programmi grafici si caricano tutti durante l'attesa: mentre si scorre non si carica più niente.
+- La parete in fondo si ridipinge al massimo 30 volte al secondo, la telecamera va alla velocità dello schermo. Il G7 di metallo è a 60 (`../ingresso/sessanta.py`).
+- `lentezza.cjs` misura il costo di un fotogramma in ogni punto (solo per confronti prima/dopo).
+
+## Video
+`percorso.cjs` è la camminata. `for q in 0 1 2 3; do node registra.cjs <cartella> $q 4 & done` (circa 20 minuti, 5.640 fotogrammi a 60/s), poi `registro.cjs` e `mescola.cjs` per l'audio, e ffmpeg per unirli.
