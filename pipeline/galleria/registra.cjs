@@ -6,7 +6,7 @@ const { strada: p, DURATA } = require("./percorso.cjs"), FPS = +(process.env.FPS
 (async () => {
   fs.mkdirSync(out, { recursive: true }); const s = require("./servi.cjs")(R);
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), g = await b.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 });
-  await g.addInitScript("window.__prova={ris:2.5}"); await g.goto(`http://127.0.0.1:${s.address().port}/`); await g.waitForFunction("window.mostra", null, { timeout: 90000 }); await g.addStyleTag({ content: ".suono,.accendi{display:none!important}*{transition:none!important}.scorri span{animation:none!important}" }); await g.evaluate("mostra.segui.ora=0;mostra.segui.nato=0");
+  await g.addInitScript("window.__prova={ris:2.5}"); await g.goto(`http://127.0.0.1:${s.address().port}/`); await g.waitForFunction("window.mostra", null, { timeout: 90000 }); await g.addStyleTag({ content: ".suono{display:none!important}*{transition:none!important}" }); await g.evaluate("document.querySelector('.accendi').hidden=false;mostra.segui.ora=0;mostra.segui.nato=0");
   let T = process.argv[5] && process.argv[5].split("-").map(Number), inizio = T ? T[0] : Math.floor(N * a / n), fino = T ? T[1] : Math.floor(N * (a + 1) / n);   // quinto argomento facoltativo: rifà solo i fotogrammi da-a
   let da = inizio; const nome = (i) => `${out}/${String(i).padStart(4, "0")}.jpg`; if (!T) while (da < fino && fs.existsSync(nome(da))) da++; if (da > inizio && !T) da--; if (da >= fino - 1 && !T) { await b.close(); s.close(); return; }
   // chi parte a metà ripercorre tempi e testi senza disegnare
