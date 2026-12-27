@@ -39,12 +39,16 @@ Tocchi: nella fila finale ogni capo è un link (`.tocca`) che segue la posizione
 
 ## Suoni
 - Tutti di sintesi (`suoni/sintesi.py`), nessun campione: whistler, coro dell'alba, pulsar, plasma e scafo, intonati su Re La Mi Fa#. `python3 suoni/sintesi.py <cartella>` scrive i wav e stampa i livelli (`LIV`), `suoni/livelli.py` li riporta in `sito/suoni.js`; poi si comprimono in `sito/a/suoni/*.mp3` (112k, strati continui 96k, tocco e grano 64k).
-- `sito/suoni.js` riceve lo stato della visita e l'ora, e fa partire i suoni: la stessa cosa serve al sito e al video. Sul sito i file si scaricano solo se si tocca "Accendi il suono".
+- `sito/suoni.js` riceve lo stato della visita e l'ora, e fa partire i suoni: la stessa cosa serve al sito e al video. Sul sito i file si scaricano solo se si tocca "Entra con il suono" o le stanghette in alto: prima quelli dell'ingresso, gli altri mentre si cammina.
+- "Entra con il suono" riforma il lupo e poi accompagna la telecamera dentro la sala; appena si tocca o si scorre, comanda il dito.
+- iPhone con la levetta su silenzioso: `navigator.audioSession` basta se la pagina è da sola; dentro un'altra pagina (link di anteprima) Safari lo ignora, e allora `a/suoni/muto.mp3` in riproduzione porta il telefono in modalità musica.
 - Prove: `suona.cjs` (dal vivo), `suoni/peso.py` (quanto ogni suono esce dal fondo su un telefono), `suoni/guarda.py` (spettro con i nomi).
 
 ## Fluidità
 - Frasi, luci e programmi grafici si caricano tutti durante l'attesa: mentre si scorre non si carica più niente.
-- La parete in fondo si ridipinge al massimo 30 volte al secondo, la telecamera va alla velocità dello schermo. Il G7 di metallo è a 60 (`../ingresso/sessanta.py`).
+- La parete in fondo si ridipinge al massimo 30 volte al secondo, disegno e caricamento su due fotogrammi diversi; il filmato del G7 va dritto nella scena (`filmato.cjs` controlla che sia uguale a prima). Il filmato è largo 1024 e non 1080: si dimezza senza resti, e l'alone resta morbido. La telecamera va alla velocità dello schermo. Il G7 di metallo è a 60 (`../ingresso/sessanta.py`).
+- Dentro un'altra pagina Safari va a 30 finché non la si tocca (scorrere non conta); da sola va subito a 60. Non dipende da noi: si vede con `safari/cornice.sh`.
+- Cartella `safari/`, da usare su un Mac: `prova.sh <uscita>` fa la visita intera nel motore di Safari, da sola e dentro una cornice, e misura fotogrammi e audio; `motore.sh <script>` misura i costi sulla scheda grafica (`costo.js`, `profilo.js`, `carico.js`, `parete.js`, `tela.js`). Attenzione: i comandi dati da fuori valgono come un tocco.
 - `lentezza.cjs` misura il costo di un fotogramma in ogni punto (solo per confronti prima/dopo).
 
 ## Video
