@@ -1,0 +1,5 @@
+# sh prova.sh <uscita> [scala] : sul Mac. Apre una finestrella per circa un minuto, prima da sola e poi dentro una cornice di un altro indirizzo, come nel link
+cd "$(dirname "$0")" && swiftc -O prova.swift -o prova 2>&1 | grep error; node -e '
+const s=require("../servi.cjs")(__dirname+"/../sito",{},8811), h=require("http").createServer((q,r)=>{r.setHeader("content-type","text/html");r.end("<style>*{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe src=http://127.0.0.1:8811/></iframe>")}).listen(8812,"127.0.0.1");
+const {spawn}=require("child_process"),[u,k]=process.argv.slice(1),f=(...a)=>new Promise(o=>spawn("./prova",a,{stdio:"inherit"}).on("exit",o));
+(async()=>{ if(process.env.SOLO!=="cornice"){console.log("— pagina da sola");await f("http://127.0.0.1:8811/","390","700",k,"no",u+"-sola");} if(process.env.SOLO!=="sola"){console.log("— dentro una cornice");await f("http://localhost:8812/","390","700",k,"si",u+"-cornice");} process.exit(); })()' "$1" "${2:-3}"
