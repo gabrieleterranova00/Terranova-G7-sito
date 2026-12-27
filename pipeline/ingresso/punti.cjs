@@ -1,0 +1,2 @@
+const { chromium } = require("playwright"), fs = require("fs"); const D = JSON.parse(fs.readFileSync("D.json"));
+(async () => { const b = await chromium.launch(), p = await b.newPage(); D.punti = await p.evaluate((d) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", d); const n = e.getTotalLength(), r = []; for (let i = 0; i < 240; i++) { const q = e.getPointAtLength(n * i / 240); r.push(Math.round(q.x), Math.round(q.y)); } return r; }, D.testa); fs.writeFileSync("D.json", JSON.stringify(D)); await b.close(); })();

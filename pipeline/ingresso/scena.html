@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:DM;src:url(/font/dm-sans-400.woff2)}@font-face{font-family:DM;font-weight:500;src:url(/font/dm-sans-700.woff2)}
+html,body{margin:0;background:#05080f;overflow:hidden}#s{position:relative;width:1080px;height:1920px}canvas{position:absolute;inset:0}
+.k{position:absolute;left:0;width:1080px;top:905px;text-align:center;font:400 34px/38px DM;letter-spacing:.232em;color:#c3c7d1;text-indent:.232em}
+.r{position:absolute;top:917px;height:15px;border-top:2px solid;border-bottom:2px solid;width:112px;opacity:.75}.r1{left:191px;border-image:linear-gradient(90deg,transparent,#aeb3c0) 1}.r2{left:786px;border-image:linear-gradient(270deg,transparent,#aeb3c0) 1}
+.b{position:absolute;left:81px;width:918px;top:1346px;height:127px;background:#ece9e6;display:grid;place-items:center;font:500 33px DM;letter-spacing:.142em;color:#0b1020;text-transform:uppercase}
+.b span{display:block;transform:translateY(-3px)}
+.m{position:absolute;left:923px;width:67px;top:73px;height:44px;border-top:2.6px solid #e6e8ee;border-bottom:2.6px solid #e6e8ee}.m:after{content:"";position:absolute;left:0;right:0;top:20.7px;height:2.6px;background:#e6e8ee}
+.l{position:absolute;left:67px;top:64px;width:407px}
+</style><div id=s><canvas id=c width=1080 height=1920></canvas><img class=l src="/logo/scritta-elegante-lupo.svg"><i class=m></i><div class=k>LINEA ELEGANTE</div><i class="r r1"></i><i class="r r2"></i><div class=b><span>Scopri la collezione</span></div></div>
+<script type=module>
+import { ingresso, misure } from "/js/entrata.js"; const im = (u) => new Promise((r, n) => { const i = new Image; i.onload = () => r(i); i.onerror = n; i.src = u; });
+import { DATI as D } from "/js/entrata-dati.js"; const IM = {}; for (const k of ["orlo", "segni", "luce", "filo", "alone"]) IM[k] = await im(`/entrata/lupo-${k}.webp`);
+const F = await Promise.all([...Array(80)].map((_, i) => im(`/f/${String(i + 1).padStart(4, "0")}.jpg`))); await document.fonts.load("400 20px DM"); await document.fonts.load("500 20px DM");
+const M = misure(1080, 1920, { x: 101.3, y: 981, k: 1.0336 }, { x: 379.3, y: 418.7, k: .6645 }), q = ingresso(D, IM, M), x = document.getElementById("c").getContext("2d");
+const clamp = (v) => Math.max(0, Math.min(1, v)), e = (t, a, b) => { const v = clamp((t - a) / (b - a)); return v * v * (3 - 2 * v); }, fuori = (t, a, b) => 1 - Math.pow(1 - clamp((t - a) / (b - a)), 3), $ = (s) => document.querySelector(s);
+window.vai = (t) => { q(x, t, F[Math.min(79, Math.floor(t * 24 + 1e-6))]); $(".l").style.opacity = $(".m").style.opacity = e(t, 9.25, 9.85);
+  const k = e(t, 9.18, 9.7); $(".k").style.opacity = k; $(".k").style.letterSpacing = (.232 + .09 * (1 - fuori(t, 9.18, 9.95))) + "em"; $(".k").style.textIndent = $(".k").style.letterSpacing; for (const [s, o] of [[".r1", "100% 0"], [".r2", "0 0"]]) { $(s).style.transformOrigin = o; $(s).style.transform = `scaleX(${fuori(t, 9.3, 9.95)})`; $(s).style.opacity = .75 * e(t, 9.3, 9.6); }
+  const b = fuori(t, 9.5, 10.05); $(".b").style.clipPath = `inset(0 ${50 * (1 - b)}% 0 ${50 * (1 - b)}%)`; $(".b").style.opacity = e(t, 9.5, 9.56); $(".b span").style.opacity = e(t, 9.78, 10.15); };
+window.pronto = 1;
+</script>
