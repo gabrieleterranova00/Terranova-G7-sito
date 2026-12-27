@@ -14,16 +14,16 @@ const PEZZI = [
   { n: "tshirt", x: 1.7, z: -18.4, yaw: -.20, nome: "T-SHIRT", logo: "g7-filo", petto: [.642, .265], alto: 30, px: 1004, guadagno: 2.1, luce: C("#cfe2ee"), centro: C("#f4faff"), orlo: C("#c3dcee"), bordo: C("#eef8ff"), acceso: 36.9, spento: 999, chi: 1.5, sez: 3 },
   { n: "maglione", x: -1.62, z: -27.8, yaw: .17, nome: "MAGLIONE", logo: "lupo-filo", petto: [.649, .282], alto: 29, px: 1030, guadagno: 2.1, luce: C("#8fbbe0"), centro: C("#b4d8f2"), orlo: C("#5f9ccd"), bordo: C("#d3ecfb"), acceso: 51.6, spento: 74, chi: 1.2, sez: 4 },
   // linea sport: fuoco = dove guarda la telecamera da vicino (nella foto), vista = quanti metri si vedono in altezza (telefono, computer)
-  { n: "oro", x: 1.7, z: -46.6, yaw: -.20, nome: "G7 ORO", sport: true, fuoco: [.502, .302], vista: [1.95, 1.30], px: 1046, guadagno: 1.18, luce: C("#fff8f0"), centro: C("#f0b56a"), orlo: C("#8a4b1c"), bordo: C("#ffe9cc"), acceso: 86.5, spento: 999, chi: 1.2, sez: 8 },
+  { n: "oro", x: 1.7, z: -46.6, yaw: -.20, nome: "G7 ORO", sport: true, fuoco: [.502, .302], vista: [1.95, 1.30], px: 1046, guadagno: 1.18, luce: C("#fff6ea"), centro: C("#c98f45"), orlo: C("#5a3512"), bordo: C("#b9a07c"), acceso: 86.5, spento: 999, chi: 1.2, sez: 8 },
   { n: "spalle", x: -1.7, z: -56, yaw: .20, nome: "SPALLE", sport: true, fuoco: [.463, .307], vista: [2.45, 1.45], px: 1020, guadagno: .95, luce: C("#a9cdf0"), centro: C("#5c9bdc"), orlo: C("#0f2c55"), bordo: C("#bfe0ff"), acceso: 98.8, spento: 999, chi: 1.1, sez: 9 },
-  { n: "verticale", x: 1.7, z: -65.4, yaw: -.20, nome: "VERTICALE", sport: true, fuoco: [.288, .735], vista: [1.75, 1.50], px: 1056, guadagno: .82, luce: C("#c3d6ee"), centro: C("#4f7fc0"), orlo: C("#0d2346"), bordo: C("#ffe1b4"), acceso: 114, spento: 999, chi: 1.1, sez: 10 },
+  { n: "verticale", x: 1.7, z: -65.4, yaw: -.20, nome: "VERTICALE", sport: true, fuoco: [.288, .735], vista: [1.75, 1.50], px: 1056, guadagno: .82, luce: C("#e9e2d8"), centro: C("#b98a4e"), orlo: C("#2a2018"), bordo: C("#ffdca6"), acceso: 114, spento: 999, chi: 1.1, sez: 10 },
 ];
 const PAD = { x: 4.6, h: 4.4, z0: 12.15, z1: -81.85, passo: 4.7, led: 2.85 };   // il padiglione, in metri
 const ALTO = 2.6, YC = 2.12, FINE = 155, N = PEZZI.length;    // FINE: ultimo valore di p; N: quanti capi
 const versore = (g) => V(Math.sin(g.yaw), 0, Math.cos(g.yaw));
 
 // ------------------------------------------------------------------ caricamento, con avanzamento vero
-const PESO = 6.2e6; let presi = 0;
+const PESO = 6.5e6; let presi = 0;
 const avanza = (n) => { presi += n; $("#attesa").style.setProperty("--p", clamp(presi / PESO, .02, 1)); };
 async function prendi(u) {
   const r = await fetch(u); if (!r.ok) throw new Error(u);
@@ -123,7 +123,7 @@ async function avvia() {
   const mRetro = new T.MeshBasicMaterial({ color: 0x030507 });
   const alone = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const t = i / 12; g.addColorStop(t, `rgba(255,255,255,${(Math.pow(1 - t, 2.6)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
   // ogni capo ha il suo luogo: x, y = vento dei fiocchi; z = quanti; w = foschia; orizzonte in altezza (0 = basso)
-  const LUOGHI = { polo: { vento: [.03, -.10, .55, .25], oriz: .425, forza: 1.55 }, tshirt: { vento: [.42, -.07, .80, .55], oriz: .43, forza: 1.22, cupo: 2.1 }, maglione: { vento: [-.04, -.13, .75, .90], oriz: .475, forza: 1.38 }, oro: { vento: [.10, -.05, .45, .55], oriz: .43, forza: 1.35 }, spalle: { vento: [-.12, -.16, .80, .60], oriz: .43, forza: 1.40 }, verticale: { vento: [.04, -.12, .65, .45], oriz: .43, forza: 1.40 } };
+  const LUOGHI = { polo: { vento: [.03, -.10, .55, .25], oriz: .425, forza: 1.55 }, tshirt: { vento: [.42, -.07, .80, .55], oriz: .43, forza: 1.22, cupo: 2.1 }, maglione: { vento: [-.04, -.13, .75, .90], oriz: .475, forza: 1.38 }, oro: { vento: [.03, .035, .20, .08], oriz: .704, forza: 1.75 }, spalle: { vento: [-.12, -.16, .80, .60], oriz: .43, forza: 1.40 }, verticale: { vento: [.02, -.05, .55, .22], oriz: .29, forza: 1.30 } };
   function pannello(q, yaw, w, h, centro, orlo, luce, i, g) {
     const grp = new T.Group(); grp.position.copy(q); grp.rotation.y = yaw; const S = g && LUOGHI[g.n];
     const m = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, cresce: { value: 0 }, tono: { value: 1 }, centro: { value: centro }, orlo: { value: orlo }, scena: { value: S ? tr["scena-" + g.n] : VUOTO }, vento: { value: S ? new T.Vector4(...S.vento) : new T.Vector4() }, oriz: { value: S ? S.oriz : 0 }, cupo: { value: S && S.cupo || 1 }, forza: { value: S ? S.forza : 1 } }, vertexShader: VSEMPLICE.replace("varying vec3 vP,vN;", "varying vec3 vP,vN,vO;").replace("vP=w.xyz;", "vP=w.xyz;vO=(cameraPosition-modelMatrix[3].xyz)*mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));"), fragmentShader: `
@@ -412,19 +412,20 @@ async function avvia() {
 
     // luci della sala
     orologi(p, dt); const corto = vert && alto / largo < 1.95; alzate(p); PEZZI[2].capo.material.uniforms.kProi.value = 1 - Math.pow(1 - sez[5].v, 2);
+    const vicino = 1 - .86 * (liscio(p, 61.5, 66) - liscio(p, 72.5, 76));   // nel primo piano del lupo tutto sta quasi fermo
     let linea = 1; const acceso = PEZZI.map((g, i) => {
       const q = lumi[i], via = lLascia(q.giu), sch = lSchermo(q.su) * via, fr = lFronte(q.su) * via, co = lContro(q.su) * via, al = lAlone(q.su) * via, w = g.capo.material.uniforms, s = pannelli[i].uniforms; if (i) linea *= lLinee(q.su);
       s.acc.value = sch > 0 ? (.16 + .84 * lSchermo(q.su)) * via : 0; s.cresce.value = lSchermo(q.su); s.tono.value = tra(q.su, .45 * LUME, 2.5 * LUME) * .85 + .15;
       w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(Math.max(fr, .030)); w.cBordo.value.copy(g.bordo).multiplyScalar(Math.max(co, .045)); w.amb.value = .10;   // da spento resta una sagoma appena leggibile
       aloni[i].opacity = al * .12; tutteT[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(sch * 1.2); g.targa.m.uniforms.vis.value = lNome(q.su) * via * (corto ? 1 - liscio(p, sez[g.sez].da - 2.6, sez[g.sez].da - .2) : 1); g.scritta.visible = g.targa.m.uniforms.vis.value > .002;
-      g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012; return al; });
+      { const f = i === 2 ? vicino : 1; g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035 * f; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012 * f; } return al; });
     acceso.forEach((v, i) => { U.on.value[i] = v; });
     { const q = lumi[N], v = lSchermo(q.su), s = pannelli[N].uniforms, al = lAlone(q.su); linea *= lLinee(q.su); s.acc.value = v > 0 ? .16 + .84 * v : 0; s.cresce.value = v; s.tono.value = tra(q.su, .45 * LUME, 2.5 * LUME) * .85 + .15; aloni[N].opacity = al * .10; U.parete.value = al; tutteT[N].set(.45, .66, .90).multiplyScalar(v); }
     U.led.value = linea; U.fronte.value = lerp(13, -37, liscio(p, 7, 22)) - 50 * liscio(p, 76, 88); mVetro.uniforms.gelo.value = tra(p, 9, 34);   // le linee dello sport si accendono quando ci si arriva
 
     const lx = dito.x * .22, ly = dito.y * .10; r.clear();
     if (!chiusa) {
-      const c = strada(p), vicino = 1 - .86 * (liscio(p, 61.5, 66) - liscio(p, 72.5, 76)); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .025) * vicino, c[1] + (ly + Math.sin(o * .43) * .015) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
+      const c = strada(p); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .025) * vicino, c[1] + (ly + Math.sin(o * .43) * .015) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
       volta.position.set(cam.position.x, 0, cam.position.z);
       const z = cam.position.z + 3; let k = tuttiQ.findIndex((q) => q.z < z); k = clamp(k < 0 ? N - 3 : k, 0, N - 3); for (let i = 0; i < 4; i++) { quadri[i] = tuttiQ[k + i]; tinte[i] = tutteT[k + i]; }
       let u0 = 0; lumi.forEach((q, i) => { if (i < N && q.su > 0) u0 = i; }); u0 = clamp(u0 - 1, 0, N - 3); for (let i = 0; i < 3; i++) { const g = PEZZI[u0 + i]; U.faro.value[i] = g.z + 1; U.faroC.value[i].set(g.luce.r, g.luce.g, g.luce.b).multiplyScalar(U.on.value[u0 + i] * g.chi); }
