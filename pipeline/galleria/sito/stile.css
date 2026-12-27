@@ -13,16 +13,12 @@ body { color: var(--avorio); font: 400 17px/1.5 "DM Sans", system-ui, sans-serif
 #velo { pointer-events: none; opacity: .035; background-repeat: repeat; }
 header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; transition: opacity .5s; }
 header::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; background: linear-gradient(rgb(4 6 10 / .62), transparent); transition: opacity .4s; }
-.chiaro header::before { opacity: 0; }
 .marchio img { display: block; height: 17px; width: auto; transition: filter .4s; }
 .marchio { padding: 14px 0; }
 .avviso { color: var(--inchiostro); text-decoration: none; font-weight: 500; font-size: 15px; padding: 11px 20px; border: 1px solid var(--avorio); border-radius: 99px; background: var(--avorio); transition: background .3s, color .3s, border-color .3s; }
 .avviso:hover, .avviso:focus-visible { background: var(--ghiaccio); border-color: var(--ghiaccio); }
-.chiaro header .marchio img { filter: brightness(0); }
-.chiaro .avviso { color: var(--avorio); border-color: var(--inchiostro); background: var(--inchiostro); }
 :focus-visible { outline: 2px solid var(--ghiaccio); outline-offset: 4px; }
-.chiaro :focus-visible { outline-color: var(--inchiostro); }
-main { height: 1480vh; }
+main { height: 2040vh; }
 section { position: fixed; z-index: 3; left: 0; right: 0; padding: 0 24px; visibility: hidden; pointer-events: none; text-wrap: balance; }
 h2 { font: 600 clamp(40px, 11.6vw, 88px)/1.02 "Crimson Text", Georgia, serif; letter-spacing: -.01em; }
 h2 .p { display: inline-block; white-space: nowrap; }
@@ -40,23 +36,20 @@ section p { font-size: 19px; color: var(--ghiaccio); }
 .grande { bottom: 13vh; }
 .capo { bottom: 4.5vh; }
 .macro, .fine { text-align: center; }
-.macro { bottom: 10vh; }
-.buio { top: 50%; transform: translateY(-50%); text-align: center; }
-.buio h2 { font-size: clamp(36px, 9.6vw, 76px); }
-html:not(.piatto) .buio { top: auto; bottom: 15vh; transform: none; }
-html:not(.piatto) .buio h2, html:not(.piatto) .scegli h2 { position: absolute; left: 0; right: 0; bottom: 100%; }
-.sport { bottom: 7vh; color: var(--inchiostro); }
+.macro { bottom: calc(8vh + env(safe-area-inset-bottom)); }
+html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; left: 0; right: 0; bottom: 100%; }
+.sport { bottom: 7vh; }
 .sport h2 { font: italic 900 clamp(34px, 9.6vw, 84px)/.98 Montserrat, "Arial Black", sans-serif; letter-spacing: -.02em; }
 .tocca { position: fixed; pointer-events: auto; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
-.scegli .invito { font-size: 16px; color: var(--inchiostro); }
-.scegli { bottom: calc(5vh + env(safe-area-inset-bottom)); color: var(--inchiostro); text-align: center; }
+.scegli .invito { font-size: 16px; }
+.scegli { bottom: calc(5vh + env(safe-area-inset-bottom)); text-align: center; }
 .fine { bottom: 7vh; }
 .fine h2 { font-size: clamp(36px, 9.8vw, 72px); }
 .bottone { display: inline-block; pointer-events: auto; margin-top: 26px; padding: 17px 46px; border-radius: 99px; background: var(--avorio); color: var(--inchiostro); font-weight: 500; font-size: 18px; text-decoration: none; }
 .bottone:hover { background: var(--ghiaccio); }
 .fine .nota { margin-top: 24px; font-size: 13px; color: rgb(243 241 236 / .62); }
 .solo-piatto { display: none; }
-.piatto .tocca, .piatto .invito, .piatto .buio .bottone { display: none; }
+.piatto .tocca, .piatto .scegli, .piatto .macro .bottone { display: none; }
 #attesa { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 24px; background: var(--notte); transition: opacity .7s, visibility .7s; }
 #attesa img { width: min(56vw, 300px); }
 #attesa.via { opacity: 0; visibility: hidden; }
@@ -74,6 +67,7 @@ html:not(.piatto) .buio h2, html:not(.piatto) .scegli h2 { position: absolute; l
   .capo { bottom: 14vh; }
   .capo h2 { max-width: 3.6em; font-size: clamp(56px, 7.2vw, 130px); }
   .sport h2 { max-width: 6.2em; }
+  .macro { bottom: 4.5vh; }
   .sport { bottom: 12vh; }
 }
 /* senza 3D, o con «riduci movimento»: la stessa storia, ferma */
@@ -82,12 +76,12 @@ html:not(.piatto) .buio h2, html:not(.piatto) .scegli h2 { position: absolute; l
 .piatto section { position: static; visibility: visible; transform: none; text-align: center; color: var(--avorio); }
 .piatto h2 { max-width: none !important; }
 .piatto .solo-piatto { display: block; width: min(78%, 420px); height: auto; margin: 28px auto 0; }
-.piatto section[class~=capo], .piatto section[class~=sport] { background: linear-gradient(#0b1424, #5f7f97); padding: 44px 24px 0; overflow: hidden; }
+.piatto section[class~=capo] { background: linear-gradient(#0b1424, #5f7f97); padding: 44px 24px 0; overflow: hidden; }
 /* telefono girato: poco spazio in altezza */
 @media (max-height: 480px) and (min-aspect-ratio: 9/10) {
   header { padding: 12px 24px; }
   h2, .grande h2, .capo h2 { font-size: 40px; }
-  .buio h2, .fine h2, .scegli h2, .macro h2 { font-size: 34px; }
+  .fine h2, .scegli h2, .macro h2 { font-size: 34px; }
   .sport h2 { font-size: 38px; }
   .apre h1 img { width: 170px; }
   .apre { bottom: 2vh; }
@@ -96,7 +90,7 @@ html:not(.piatto) .buio h2, html:not(.piatto) .scegli h2 { position: absolute; l
   .scorri span { display: none; }
   .fine { bottom: 3vh; }
   .bottone { margin-top: 12px; padding: 12px 40px; }
-  html:not(.piatto) .buio { bottom: 8vh; }
+  .macro { bottom: 5vh; }
   .fine .nota { margin-top: 8px; }
 }
 /* telefono in verticale con poco spazio (barre del browser visibili) */

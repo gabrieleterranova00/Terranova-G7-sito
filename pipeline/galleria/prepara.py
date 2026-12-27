@@ -15,10 +15,11 @@ def sbava(im):
     a = im[..., 3]; d, i = nd.distance_transform_edt(a < 250, return_indices=True); c = im[..., :3][i[0], i[1]]; return np.dstack([c, a])
 def capi():
     info = {}
-    for n in ("polo", "tshirt", "maglione", "spalle"):
-        im = sbava(leggi(n)); H, W = im.shape[:2]; h = 1280; w = round(W * h / H / 2) * 2
+    for n in ("oro", "spalle", "verticale") if "sport" in sys.argv else ("polo", "tshirt", "maglione"):
+        im = cv2.imread({"oro": "../v5/capi/g7oro.png", "verticale": "sport/verticale.png"}.get(n, A + n + ".png"), -1); ys, xs = np.nonzero(im[..., 3] > 12); im = sbava(im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]); H, W = im.shape[:2]; h = 1280; w = round(W * h / H / 2) * 2
         m = 6; q = cv2.resize(im, (w - 2 * m, h - 2 * m), interpolation=cv2.INTER_AREA); q = cv2.copyMakeBorder(q, m, m, m, m, cv2.BORDER_REPLICATE); q[:m, :, 3] = q[-m:, :, 3] = 0; q[:, :m, 3] = q[:, -m:, 3] = 0
-        webp(n, q, 92)
+        if "sport" in sys.argv: t7 = cv2.resize(im, (round((w - 12) * 7 / 6), 1479), interpolation=cv2.INTER_AREA); t7 = cv2.copyMakeBorder(t7, 7, 7, 7, 7, cv2.BORDER_REPLICATE); t7[:7, :, 3] = t7[-7:, :, 3] = 0; t7[:, :7, 3] = t7[:, -7:, 3] = 0; webp(n, t7, 88)   # stampe grandi: più pixel
+        else: webp(n, q, 92)
         a = q[..., 3] > 128; g_ = np.vstack([a, np.zeros((260, w), bool)])   # l'orlo in fondo non si arrotola: il busto continua oltre
         fondo = np.array([np.flatnonzero(c)[-1] if c.any() else 0 for c in a.T]); tronco = fondo > .93 * h
         for x in np.flatnonzero(tronco): g_[fondo[x]:, x] = True
@@ -27,7 +28,7 @@ def capi():
         X = (np.arange(w) - w / 2) / w; z = z - .30 * X[None] ** 2                       # busto curvo
         L = cv2.cvtColor(q[..., :3], cv2.COLOR_BGR2GRAY).astype(float); L = np.where(a, L, L[a].mean())
         pieghe = nd.gaussian_filter(L, 9) - nd.gaussian_filter(L, 38); z += np.clip(pieghe / (L[a].std() + 6), -1.5, 1.5) * .006   # pieghe lette dalla foto
-        z = nd.gaussian_filter(z, 9, mode='nearest'); gx, gy = 128, round(128 * h / w); 
+        z = nd.gaussian_filter(z, 9, mode='nearest'); gx = 96 if "sport" in sys.argv else 128; gy = round(gx * h / w); 
         ix = np.linspace(0, w - 1, gx + 1).round().astype(int); iy = np.linspace(0, h - 1, gy + 1).round().astype(int)
         ny_, nx_ = np.gradient(z * w); G = lambda M: M[np.ix_(iy, ix)]
         N = np.dstack([-G(nx_), G(ny_), np.ones((gy + 1, gx + 1))]); N /= np.linalg.norm(N, axis=2, keepdims=True)
@@ -41,7 +42,8 @@ def capi():
             f.write(q16(P.reshape(-1, 3))); f.write(q16(N.reshape(-1, 3))); f.write(np.round(np.dstack([U, V]).reshape(-1, 2)[us] * 65535).astype("<u2").tobytes())
             f.write(inv.astype("<u2" if len(us) < 65536 else "<u4").tobytes())
         info[n] = {"w": w / h, "vertici": len(us)}
-    print(info); json.dump(info, open("capi.json", "w"))
+    print(info); json.dump(info, open("capi-sport.json" if "sport" in sys.argv else "capi.json", "w"))
+def sport(): pass
 def loghi():
     for n in ("lupo-filo", "g7-filo", "g7-filo-blu"):
         im = leggi(n); al = im[..., 3:] / 255; H, W = im.shape[:2]; L = 640; s = (L - 60) / max(H, W); q = cv2.resize(sbava(im), (round(W * s), round(H * s)), interpolation=cv2.INTER_AREA)
