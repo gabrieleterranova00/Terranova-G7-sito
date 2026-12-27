@@ -285,7 +285,7 @@ async function avvia() {
       // faccia davanti: la luce striscia sul cemento
       vec2 h=vec2(.012,0.); vec2 v=vec2(bordo(q+h.xy)-s0,bordo(q+h.yx)-s0); v/=length(v)+1e-4; vec3 m=pietra(q); float d=max(-s0-LAB,0.);
       float cade=1.05*exp(-d/.022)+.42*exp(-d/.085)+.15*exp(-d/.26), rilievo=clamp(1.+dot((m.gb-.5)*2.,v)*2.6,.0,2.6), tono=m.r*m.r*2.3;
-      vec3 c=mix(gh,chiaro,.65*exp(-d/.028))*tono*rilievo*cade*.60*acceso+vec3(.0022,.0032,.0052)*tono;
+      vec3 c=mix(gh,chiaro,.65*exp(-d/.028))*tono*rilievo*cade*.60*acceso+vec3(.0022,.0032,.0052)*tono*(.35+.65*acceso);
       float a=1.;
       if(s0+LAB>-aa){
         float z=0., zp=0., hp=s0+LAB, k=1.; bool preso=false;
@@ -300,7 +300,7 @@ async function avvia() {
         float x=1.-velo, pieno=clamp(1.-x*(.95+3.2*max(sB-apre,0.)),0.,1.); pieno*=pieno*(3.-2.*pieno);
         vec3 lampo=mix(vec3(.42,.86,1.7),vec3(1.75,2.05,2.4),clamp(cuore*1.55-.18,0.,1.))*(.8+.35*cuore)*acceso*mix(vec3(.10,.26,.62),vec3(1.),pieno);
         float orla=exp(-max(sB,0.)/mix(.009,.028,velo))*.5*acceso; float pietraT=1.-aperto;
-        vec3 fondo=mix(vec3(.010,.016,.028)+lampo*exp(min(tr,0.)/.0035)*.16,lampo,aperto); float af=mix(pieno,1.,pietraT*(1.-smoothstep(.56,.84,ritira))); vec3 oltre=fondo*af+mix(gh,chiaro,.4)*orla*(1.-af);
+        vec3 fondo=mix(vec3(.010,.016,.028)*acceso+lampo*exp(min(tr,0.)/.0035)*.16,lampo,aperto); float af=mix(pieno,1.,pietraT*(1.-smoothstep(.42,.64,ritira))); vec3 oltre=fondo*af+mix(gh,chiaro,.4)*orla*(1.-af);
         float passa=preso?0.:smoothstep(-aa,aa*1.5,sB); vec3 dentro=mix(lato,oltre,passa); float ad=mix(1.,af,passa);
         float e=smoothstep(-aa,aa,s0+LAB); c=mix(c,dentro,e); a=mix(1.,ad,e);
       }
@@ -386,6 +386,7 @@ async function avvia() {
       q.altri.forEach((b, i) => { const t = clamp(q.v * 1.7 - .35 - i * .15), e = 1 - Math.pow(1 - t, 3); b.style.opacity = e; b.style.transform = `translateY(${((1 - e) * 16).toFixed(1)}px)`; });
     }
   }
+  const accensione = (x) => .26 * liscio(x, 0, .28) - .10 * liscio(x, .28, .42) + .84 * liscio(x, .40, 1);   // a tutto schermo: un respiro e poi piena, mai lampi ripetuti
   const tremolo = (x) => x <= 0 ? 0 : x >= 1 ? 1 : [0, .9, .1, .05, .7, .15, .85, .5, 1][Math.floor(x * 8.999)] * (.6 + .4 * x);
   const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
   const D0 = () => vert ? Math.max(1.02 * Math.max(1, 2.12 * asp) / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
@@ -396,7 +397,7 @@ async function avvia() {
     dito.x += (dito.tx - dito.x) * Math.min(1, dt * 3.5); dito.y += (dito.ty - dito.y) * Math.min(1, dt * 3.5); dito.f += (dito.tf - dito.f) * Math.min(1, dt * 4); dito.tf *= Math.exp(-dt * 1.2);
     // porta: entrata (6 → 18) e uscita (91 → 97)
     const dolce = (a, b) => { const t = clamp((p - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .4); }, e = dolce(5, 20), u = dolce(90.2, 96.6), fine = p > 50, k = fine ? 1 - u : e, d0 = D0() * (fine ? (vert ? 1.55 : 1.34) : 1), d1 = .16, dist = d0 * Math.pow(d1 / d0, Math.pow(k, 2.3)), chiusa = k <= 0.0001, aperta = k > .9999;
-    UP.acceso.value = fine ? 1 : Math.max(tremolo(tra(segui.nato, 3.3, 4.5)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - (fine ? tra(k, .36, .66) : tra(k, .17, .46)); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = fine ? 1 : clamp(segui.nato / 3.4); UP.vis.value = 1;
+    UP.acceso.value = fine ? 1 : Math.max(accensione(tra(segui.nato, 3.2, 4.9)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - (fine ? liscio(k, .30, .74) : tra(k, .17, .46)); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = fine ? 1 : clamp(segui.nato / 3.4); UP.vis.value = 1;
     const alza = (vert ? .16 : .24) * (1 - k) * (fine ? (vert ? 1.9 : 1.35) : 1), osc = 1 - k; lupo.rotation.y = dito.x * .12 * osc; lupo.rotation.x = -dito.y * .07 * osc;   // sempre di fronte: si muove solo se lo tocchi
    
     camP.position.set(0, .045 * k - alza, dist); camP.lookAt(0, .045 * k - alza, 0);
