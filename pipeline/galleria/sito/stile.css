@@ -45,6 +45,7 @@ html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; 
 .collezione { display: inline-block; pointer-events: auto; padding: 13px 28px; border: 1px solid rgb(243 241 236 / .7); border-radius: 99px; background: rgb(6 14 28 / .55); color: var(--avorio); font-weight: 500; font-size: 17px; text-decoration: none; }
 .collezione:hover, .collezione:focus-visible { background: var(--avorio); color: var(--inchiostro); }
 .scegli { bottom: calc(3.4vh + env(safe-area-inset-bottom)); text-align: center; }
+@media (min-aspect-ratio: 9/10) { .scegli { bottom: 1.8vh; } }
 .fine { bottom: 7vh; }
 .fine h2 { font-size: clamp(36px, 9.8vw, 72px); }
 .bottone { display: inline-block; pointer-events: auto; margin-top: 26px; padding: 17px 46px; border-radius: 99px; background: var(--avorio); color: var(--inchiostro); font-weight: 500; font-size: 18px; text-decoration: none; }
@@ -102,3 +103,6 @@ html:not(.piatto) .macro h2, html:not(.piatto) .scegli h2 { position: absolute; 
 @media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 9/10) {
   .apre { bottom: calc(5vh + env(safe-area-inset-bottom)); }
 }
+/* il filmato del G7 si vede sullo schermo in fondo alla sala, non qui */
+.film { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.piatto .film { display: none; }

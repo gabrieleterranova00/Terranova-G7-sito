@@ -1,7 +1,8 @@
-// SEVENFROST · la galleria. Una sola idea: si entra dal lupo, si esce dal lupo.
+// SEVENFROST · la galleria. Una sola idea: si entra dal lupo e si torna al lupo, quello dello schermo in fondo.
 // La posizione della pagina (p, da 0 a FINE) decide tutto: telecamera, luci, testi. Nessun video.
 import * as T from "./lib/three.module.js";
-import { apertura, TEMPI } from "./apertura.js";
+import { ingresso, misure, TEMPI } from "./entrata.js";
+import { DATI } from "./entrata-dati.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const prova = window.__prova || null;                       // solo per i controlli automatici
@@ -82,11 +83,11 @@ async function avvia() {
 
   // ogni quanto il browser concede un fotogramma, misurato a vuoto durante l'attesa (dentro altre pagine spesso sono 30 al secondo: non è lentezza)
   const battiti = []; let ascolta = true; { let x = 0; const b = (t) => { if (x) battiti.push(t - x); x = t; if (ascolta) requestAnimationFrame(b); }; requestAnimationFrame(b); }
-  const [sala, puntiLupo, geo, tr, largaB, segniD] = await (async () => {
-    const G = PEZZI.map((g) => g.n), imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciB: trama("luci-sport.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), fessura: trama("fessura.webp", { mip: false }), chiarore: trama("chiarore.webp", { mip: false }), muro: trama("muro.webp", { ripeti: true, aniso }), parete: trama("parete.webp", { colore: true, aniso }) };
+  const [sala, puntiLupo, geo, tr, largaB] = await (async () => {
+    const G = PEZZI.map((g) => g.n), imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciB: trama("luci-sport.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), fessura: trama("fessura.webp", { mip: false }), chiarore: trama("chiarore.webp", { mip: false }), muro: trama("muro.webp", { ripeti: true, aniso }), parete: trama("parete.webp", { colore: true, aniso }), ricamo: trama("ricamo.webp", { capovolta: false, mip: false }) };
     for (const n of G) imm[n] = trama(n + ".webp", { colore: true, aniso }); for (const n of G) imm["scena-" + n] = trama("scena-" + n + ".webp", { colore: true, aniso }); for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
-    const k = Object.keys(imm), [s, l, gg, tt, lar, sd] = await Promise.all([dati("padiglione"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), dati("fessura-larga"), prendi("a/apertura.json").then((b) => JSON.parse(new TextDecoder().decode(b))), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
-    return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]])), lar, sd];
+    const k = Object.keys(imm), [s, l, gg, tt, lar] = await Promise.all([dati("padiglione"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), dati("fessura-larga"), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
+    return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]])), lar];
   })();
 
   // ---------------------------------------------------------------- scena scura
@@ -147,8 +148,12 @@ async function avvia() {
   // ---------------------------------------------------------------- lo schermo in fondo, largo quanto la sala: orizzonte di ghiaccio e, sopra, l'apertura del sito
   const PARETE = { z: PAD.z1 + .35, w: 8.7, h: 4.16, y: 2.14 }, PEDANA = { h: .15, p: .62, z: PARETE.z + 2.05 };
   const tela = document.createElement("canvas"), segniT = new T.CanvasTexture(tela); segniT.premultiplyAlpha = true; segniT.minFilter = T.LinearMipmapLinearFilter; segniT.anisotropy = aniso; let pittore = null, dipinto = "";
-  const mParete = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, fuoco: { value: 0 }, apre: { value: 0 }, mis: { value: new T.Vector2(8.7, 4.16) }, dove: { value: new T.Vector4(0, 0, 1, 1) }, sfondo: { value: tr.parete }, segni: { value: segniT } }, vertexShader: VSEMPLICE.replace("varying vec3 vP,vN;", "varying vec3 vP,vN,vO;").replace("vP=w.xyz;", "vP=w.xyz;vO=(cameraPosition-modelMatrix[3].xyz)*mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));"), fragmentShader: `
-    varying vec2 vUv; varying vec3 vP,vO; uniform float acc,fuoco,apre,ora; uniform vec2 mis; uniform vec4 dove; uniform sampler2D sfondo,segni; ${NEBBIA}${RUMORE}
+  // il G7 di metallo è un filmato di tre secondi; se il telefono non lo fa partire, il G7 si disegna a linee
+  const film = document.createElement("video"); film.muted = film.playsInline = true; film.preload = "auto"; film.src = "a/g7-metallo.mp4"; film.ariaHidden = "true"; film.tabIndex = -1; film.className = "film"; document.body.append(film); let senzaFilm = false, scaldato = false; film.onerror = () => { senzaFilm = true; };
+  // l'iPhone scarica un filmato solo quando parte: lo si fa partire e fermare prima di arrivare allo schermo
+  const scalda = () => { scaldato = true; film.play().then(() => { if (!apri) { film.pause(); film.currentTime = 0; } }).catch(() => {}); };
+  const mParete = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, fuoco: { value: 0 }, apre: { value: 0 }, mis: { value: new T.Vector2(8.7, 4.16) }, dove: { value: new T.Vector4(0, 0, 1, 1) }, metallo: { value: 0 }, giro: { value: -1 }, sfondo: { value: tr.parete }, segni: { value: segniT } }, vertexShader: VSEMPLICE.replace("varying vec3 vP,vN;", "varying vec3 vP,vN,vO;").replace("vP=w.xyz;", "vP=w.xyz;vO=(cameraPosition-modelMatrix[3].xyz)*mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));"), fragmentShader: `
+    varying vec2 vUv; varying vec3 vP,vO; uniform float acc,fuoco,apre,ora,metallo,giro; uniform vec2 mis; uniform vec4 dove; uniform sampler2D sfondo,segni; ${NEBBIA}${RUMORE}
     vec2 molle(vec2 x,vec2 l){ return l*x/(l+abs(x)); }
     float neve(vec2 p,float n,float t){ p*=n; p-=vec2(-.10,-.13)*n*t; vec2 i=floor(p),f=fract(p)-.5; float c=caso(i+n), e=caso(i.yx+n*1.7); vec2 o=vec2(c-.5,e-.5)*.62+vec2(sin(ora*.9+c*40.),0.)*.10; return smoothstep(.055+.05*e,.0,length(f-o))*step(.62,c); }
     void main(){ vec2 q=(vUv-.5)*mis, occhio=(q-vO.xy)/max(vO.z,1.); float sf=1.-fuoco, o=min(min(vUv.x,1.-vUv.x)*mis.x,min(vUv.y,1.-vUv.y)*mis.y), vetro=smoothstep(0.,.02,o);
@@ -157,8 +162,11 @@ async function avvia() {
       float larga=smoothstep(apre*1.7+.42,apre*1.7-.22,abs(q.x)/(mis.x*.5)), banda=exp(-su*su/.55); float fo=vago(vec2(u.x*5.-ora*.05,u.y*6.+ora*.015))*.65+vago(vec2(u.x*12.+ora*.07,u.y*13.))*.35;
       vec3 gh=vec3(.10,.34,.60); c=c*c*.55+c*1.05; c*=mix(1.,mix(.42,1.55,larga),banda); c+=gh*banda*larga*smoothstep(.30,.80,fo)*.22*exp(-pow(q.x/(mis.x*.42),2.));
       float t=ora; vec2 a=q+occhio*.5; float fi=neve(a,4.6,t*.6)*.4+neve(a+7.,2.7,t*.9)*.6; c+=vec3(.10,.17,.25)*fi*(.35+banda)*fuoco;
-      vec2 s=(q-dove.xy)/dove.zw+.5; vec2 lim=smoothstep(vec2(0.),vec2(.03),s)*smoothstep(vec2(0.),vec2(.03),1.-s); float li=lim.x*lim.y;
-      if(li>0.){ vec4 t0=texture2D(segni,s,sf*4.-.35), t1=textureLod(segni,s,3.4), t2=textureLod(segni,s,5.3); vec3 col=pow(clamp(t0.rgb/max(t0.a,.004),0.,1.),vec3(2.2)); c*=1.-.20*t2.a*li; c+=(t1.rgb*vec3(.30,.55,.85)*.30+t2.rgb*vec3(.20,.46,.85)*.42)*li; c=mix(c,col*mix(1.0,1.5,smoothstep(-.12,.0,col.r-col.b)),pow(t0.a,1.7)*li); }
+      vec2 s=(q-dove.xy)/dove.zw+.5; vec2 mo=mix(vec2(.03),vec2(.05,.14),metallo), lim=smoothstep(vec2(0.),mo,s)*smoothstep(vec2(0.),mo,1.-s); float li=lim.x*lim.y;
+      if(li>0.){ vec4 t0=texture2D(segni,s,sf*4.-.35), t1=textureLod(segni,s,3.4), t2=textureLod(segni,s,5.3);
+        // il filmato del G7 ha il suo buio attorno, che è blu: qui resta solo il metallo, che è grigio anche in ombra
+        if(metallo>.5){ vec3 k=textureLod(segni,s,1.2).rgb; t0.a*=max(smoothstep(.15,.30,k.r),smoothstep(.045,.085,k.r)*(1.-smoothstep(.22,.42,(k.b-k.r)/(k.b+.02)))); t0.rgb*=step(.001,t0.a); t1.rgb*=smoothstep(.10,.34,t1.r); t2*=vec4(vec3(smoothstep(.12,.40,t2.r)),0.); }
+        vec3 col=pow(clamp(t0.rgb/max(t0.a,.004),0.,1.),vec3(2.2)); c*=1.-.20*t2.a*li; c+=(t1.rgb*vec3(.30,.55,.85)*.30+t2.rgb*vec3(.20,.46,.85)*.42)*li; vec3 segno=col*mix(1.0,1.5,smoothstep(-.12,.0,col.r-col.b)); c=mix(c,segno,pow(t0.a,1.7)*li); float pg=(s.x-.5)*dove.z-(s.y-.5)*dove.w*.35-giro; c+=vec3(1.,1.08,1.2)*exp(-pg*pg/.05)*.75*pow(t0.a,1.7)*li; }
       c=c*acc*vetro+vec3(.0030,.0052,.0092)*(.5+.9*vUv.y)*vetro; gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)*.5),1.); ${USCITA} }` });
   const parete = new T.Mesh(gPan, mParete), retro = new T.Mesh(new T.BoxGeometry(1, 1, .09), mRetro); parete.position.set(0, PARETE.y, PARETE.z); retro.position.set(0, PARETE.y, PARETE.z - .055); scura.add(parete, retro); tuttiQ[N].set(0, PARETE.y, PARETE.z, PARETE.w / 2);
   // due coppie di linee verticali ai lati dello schermo: la luce scende dal soffitto e lo sveglia
@@ -286,10 +294,10 @@ async function avvia() {
   // ---------------------------------------------------------------- il lupo di punti e la porta a forma di lupo
   const porta = new T.Scene(), camP = new T.PerspectiveCamera(40, 1, .004, 30), lupo = new T.Group(); porta.add(lupo);
   const largaT = new T.DataTexture(Uint16Array.from(new Int16Array(largaB), (x) => T.DataUtils.toHalfFloat(x / 65534)), 192, 192, T.RedFormat, T.HalfFloatType); largaT.minFilter = largaT.magFilter = T.LinearFilter; largaT.needsUpdate = true;
-  const UP = { larga: { value: largaT }, ora: U.ora, apre: { value: 0 }, acceso: { value: 0 }, velo: { value: 1 }, ritira: { value: 0 }, fessura: { value: tr.fessura }, chiarore: { value: tr.chiarore }, muro: { value: tr.muro }, forma: { value: 0 }, scoppio: { value: 0 }, px: { value: 1 }, dito: { value: V(9, 9, 0) }, vis: { value: 1 } };
+  const UP = { larga: { value: largaT }, ora: U.ora, apre: { value: 0 }, acceso: { value: 0 }, velo: { value: 1 }, ritira: { value: 0 }, fessura: { value: tr.fessura }, chiarore: { value: tr.chiarore }, muro: { value: tr.muro }, forma: { value: 0 }, scoppio: { value: 0 }, px: { value: 1 }, dito: { value: V(9, 9, 0) }, vis: { value: 1 }, luceSu: { value: 1 }, copre: { value: 9 } };
   // una parete di cemento con spessore, tagliata a forma di lupo: dietro c'è la luce, poi la sala
   const buco = new T.Mesh(new T.PlaneGeometry(24, 24), new T.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, uniforms: UP, vertexShader: `varying vec2 vQ; varying vec3 vC; void main(){vQ=position.xy;vC=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `
-    varying vec2 vQ; varying vec3 vC; uniform sampler2D fessura,larga,chiarore,muro; uniform float apre,acceso,velo,ritira,ora; ${RUMORE}
+    varying vec2 vQ; varying vec3 vC; uniform sampler2D fessura,larga,chiarore,muro; uniform float apre,acceso,velo,ritira,ora,luceSu,copre; ${RUMORE}
     const float SP=.20; float LAB;
     float bordo(vec2 p){ vec2 u=p/1.33473+.5, uc=clamp(u,0.,1.); float w=texture2D(larga,uc).r, s=mix((texture2D(fessura,uc).g-.5)*.10,w,smoothstep(.034,.046,abs(w))); return s-length(max(abs(u-.5)-.5,0.))*1.33+apre; }
     float smusso(float z){ float k=1.-min(z/LAB,1.); return LAB*(1.-sqrt(max(0.,1.-k*k))); }
@@ -320,20 +328,24 @@ async function avvia() {
         float passa=preso?0.:smoothstep(-aa,aa*1.5,sB); vec3 dentro=mix(lato,oltre,passa); float ad=mix(1.,af,passa);
         float e=smoothstep(-aa,aa,s0+LAB); c=mix(c,dentro,e); a=mix(1.,ad,e);
       }
-      c+=gh*mix(.26,R,a)*polv*.70*acceso*mix(velo*.3,.18+.82*velo,a);      // raggi nell'aria
+      // nel finale: la luce sale dentro al lupo dal mento, poi la pietra si allarga da lui e copre lo schermo
+      float cop=mix(1.-smoothstep(copre-.7,copre,-s0),smoothstep(q.y-.05,q.y+.30,luceSu*1.45-.60),smoothstep(-aa,aa,s0+LAB)), a0=a; c*=cop; a*=cop;
+      c+=gh*mix(.26,R,a0)*polv*.70*acceso*mix(velo*.3,.18+.82*velo,a0)*luceSu*mix(exp(min(s0,0.)*3.5),1.,cop);      // raggi nell'aria
       gl_FragColor=vec4(c,a); ${USCITA} }` })); buco.renderOrder = 0; lupo.add(buco);
   const nP = piccolo ? 19000 : 30000, dP = new Float32Array(puntiLupo).subarray(0, nP * 4), gP = new T.BufferGeometry(), caso = new Float32Array(nP * 4); { let s = 77; const c = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < nP * 4; i++) caso[i] = c(); }
   gP.setAttribute("position", new T.BufferAttribute(new Float32Array(nP * 3), 3)); gP.setAttribute("d", new T.BufferAttribute(dP, 4)); gP.setAttribute("k", new T.BufferAttribute(caso, 4));
-  const mP = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: UP, vertexShader: `
-    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis,acceso; uniform vec3 dito;
+  const mP = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...UP, acceso: { value: 0 }, linea: { value: V(0, 0, 0) } }, vertexShader: `
+    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis,acceso; uniform vec3 dito,linea;
     vec3 onda(vec3 p){ return vec3(sin(p.y*3.1+ora*.35)+sin(p.z*5.3-ora*.21),sin(p.z*2.7+ora*.28)+sin(p.x*4.9+ora*.17),sin(p.x*3.3-ora*.31)+sin(p.y*5.7+ora*.24)); }
     void main(){ vec3 f=d.xyz; float an=k.x*6.2832, z=k.y*2.-1., rr=sqrt(1.-z*z), R=.35+1.25*pow(k.z,.6); vec3 sf=vec3(cos(an)*rr*1.15,z*1.1,sin(an)*rr*.9)*R;
       float q=clamp(forma*1.55-k.w*.55,0.,1.); q=q*q*q*(q*(q*6.-15.)+10.); float giro=(1.-q)*2.6; mat2 m=mat2(cos(giro),-sin(giro),sin(giro),cos(giro)); sf.xz=m*sf.xz; sf+=onda(sf*1.4)*.10;
-      vec3 p=mix(sf,f,q); p+=onda(f*6.+k.x*4.)*.0022*q; p.z+=sin(q*3.1416)*.25*(k.z-.5);
+      // sullo schermo in fondo non arrivano dall'aria: si alzano dalla doppia linea (x = metà lunghezza, y = altezza)
+      if(linea.z>.5) sf=vec3((k.x*2.-1.)*linea.x*(.35+.65*k.y),linea.y+(k.z-.5)*.03,0.);
+      vec3 p=mix(sf,f,q); p+=onda(f*6.+k.x*4.)*.0022*q; p.z+=sin(q*3.1416)*.25*(k.z-.5); if(linea.z>.5){ float ar=sin(q*3.1416); p.x+=ar*(.30*sin(k.y*6.2832+q*3.)+.22*(k.x*2.-1.)); p.z+=ar*.35*k.y; }
       vec2 g=p.xy-dito.xy; float v=exp(-dot(g,g)*26.)*dito.z*q; p.xy+=normalize(g+1e-4)*v*.075*(.4+k.y); p.z+=v*.16*k.z;
       float e=scoppio*scoppio, st=smoothstep(.62,1.,k.w)*acceso; vec3 via=normalize(vec3(f.xy*1.6+(k.xy-.5)*.9,.5+k.z)); p+=via*(e*(.12+.8*k.w)+st*(.03+.16*k.y))+onda(f*3.+k.y+ora*.05)*(e*.12+st*.06)+vec3(0.,st*.05,0.);
       vec4 w=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*w; float zz=-w.z; float gr=.0032+.0040*k.z*k.z; gl_PointSize=clamp(px*gr/zz,1.,px*.008);
-      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*luccica*(1.-smoothstep(.15,.85,scoppio))*smoothstep(.02,.12,zz)*vis*mix(1.,mix(0.,.62,st),acceso); vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
+      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*mix(1.,smoothstep(0.,.10,q)*(1.+1.2*sin(q*3.1416)),linea.z)*luccica*(1.-smoothstep(.15,.85,scoppio))*smoothstep(.02,.12,zz)*vis*mix(1.,mix(0.,.62,st),acceso); vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
     fragmentShader: `varying float vL; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vL*(smoothstep(.5,.12,r)*.85+.5*smoothstep(.2,.0,r)),1.); ${USCITA} }` });
   const punti = new T.Points(gP, mP); punti.frustumCulled = false; punti.renderOrder = 1; lupo.add(punti);
 
@@ -350,7 +362,7 @@ async function avvia() {
   const matsSala = [mPav, mMuri], mNullo = new T.MeshBasicMaterial({ visible: false });
 
   // ---------------------------------------------------------------- regia
-  let largo = 1, alto = 1, asp = 1, vert = true, FOV = 50, strada = null;
+  let largo = 1, alto = 1, asp = 1, vert = true, FOV = 50, strada = null; const LP = { y: 3, s: 1.7, linea: 0, lunga: 1 };   // LP: il lupo sullo schermo in fondo (centro e altezza in metri), e la linea da cui salgono i puntini
   // curva dolce per ogni numero: passa dai punti senza superarli
   function curva(K) {
     const n = K.length, X = K.map((k) => k[0]), D = K[0][1].length, M = [];
@@ -383,7 +395,9 @@ async function avvia() {
     ferma(D2, 106.7, 109.3, 1, 112.5, 113.9); a(118.7, .42, 1.62, D2.z, vert ? 1.15 : .9, 1.80, D3.z + .8, 8);
     ferma(D3, 121.9, 124.5, -1, 127.7, 129.1); const F0 = finale(), RG = riga(), mezza = RG.passo * 2.5, dv = vert ? 2.80 : 3.9, yC = vert ? .98 : 1.02, yT = vert ? 1.84 : 2.02, zT = PARETE.z;
     // l'arrivo: si sfila lungo la fila con il G7 dietro, poi si indietreggia e si vede tutto
-    a(133.8, -.62, 1.62, D3.z - 1.4, -.35, 1.55, PARETE.z, 5); a(138.4, -mezza * .90, yC, PEDANA.z + dv, -mezza * .16, yT, zT); a(143.6, mezza * .78, yC + .06, PEDANA.z + dv * 1.04, mezza * .14, yT, zT); const yF = vert ? 1.62 : 1.50; const yG = vert ? 1.42 : 1.50; a(149.5, 0, yF, F0.z, 0, yG, PARETE.z); a(156, 0, yF, F0.z - .30, 0, yG, PARETE.z);
+    a(133.8, -.62, 1.62, D3.z - 1.4, -.35, 1.55, PARETE.z, 5); a(138.4, -mezza * .90, yC, PEDANA.z + dv, -mezza * .16, yT, zT); a(143.6, mezza * .78, yC + .06, PEDANA.z + dv * 1.04, mezza * .14, yT, zT); const yF = vert ? 1.62 : 1.50; const yG = vert ? 1.42 : 1.50; a(149.5, 0, yF, F0.z, 0, yG, PARETE.z); a(153.2, 0, yF, F0.z - .18, 0, yG, PARETE.z);
+    // e poi si va verso il lupo dello schermo, fino alla distanza del finale (quella dell'ingresso, vista da più lontano)
+    { const y = LP.y - LP.s * (vert ? .16 * 1.9 : .24 * 1.35), z = PARETE.z + LP.s * D0() * (vert ? 1.55 : 1.34); a(161.2, 0, y, z, 0, y, PARETE.z, (40 - FOV) / (vert ? 1 : .3)); a(164, 0, y, z, 0, y, PARETE.z, (40 - FOV) / (vert ? 1 : .3)); }
     strada = binario(K, 1.25); strada.D = D; strada.t = t; strada.fila = Dv;
     // il capo dopo si accende appena la telecamera si muove verso di lui e il suo schermo buio entra nell'inquadratura
     const occhio = new T.PerspectiveCamera(50, asp, .05, 90); [[B, A, 36.9], [M, B, 51.6], [D1, null, 86.2], [D2, D1, 98.8], [D3, D2, 114]].forEach(([g, prima, da]) => {
@@ -394,7 +408,7 @@ async function avvia() {
     S(FR.grande, 21.5, vert ? -.62 : -.70, vert ? .68 : .28); S(FR.polo, 31.6, vert ? -.82 : -.93, vert ? .74 : .24); S(FR.tshirt, 46.7, vert ? -.82 : -.93, vert ? .40 : .13); S(FR.maglione, 60, vert ? -.82 : -.93, vert ? .58 : .19);
     const cT = vert ? INCH : AVORIO; FR.tshirt.R[0].m.uniforms.fronte.value = cT[0]; FR.tshirt.R[0].m.uniforms.fianco.value = cT[1];   // sul telefono il pavimento lì è chiaro, sul computer è scuro
     S(FR.gridare, 79.4, vert ? -.56 : -.66, vert ? .74 : .30); S(FR.sport, 85.6, vert ? -.62 : -.70, vert ? .80 : .34); for (const [F, q] of [[FR.oro, 93.5], [FR.spalle, 108.7], [FR.verticale, 123.9]]) S(F, q, vert ? -.82 : -.93, vert ? .80 : .27);
-    S(FR.scegli, 152, vert ? (corto ? -.60 : -.58) : alto < 480 ? -.70 : -.70, vert ? .56 : .17);
+    S(FR.scegli, 152, vert ? (corto ? -.60 : -.58) : alto < 480 ? -.69 : -.68, vert ? .56 : .145);
     // nel primo piano non c'è pavimento: la frase è luce proiettata sulla maglia
     const M0 = M.capo.material.uniforms, vH = 2 * dm * t, wP = (vert ? .74 : .26) * vH * asp / ALTO; M0.dProi.value.set(M0.dove.value.x, M0.dove.value.y - (gM + (vert ? (corto ? .40 : .46) : alto < 480 ? .43 : .485) * vH / 2) / ALTO, wP, wP / proiezione[1]);
   }
@@ -411,8 +425,12 @@ async function avvia() {
   function allestisci(larga) {
     const w = PARETE.w * larga, { s, passo } = riga(), wp = passo * 5 + ALTO * s * .95; parete.scale.set(w, PARETE.h, 1); retro.scale.set(w + .05, PARETE.h + .05, 1); tuttiQ[N].w = w / 2; mParete.uniforms.mis.value.set(w, PARETE.h); lati.forEach((o) => { const [l, k] = o.userData; o.position.x = l * (w / 2 + .055 + k * .055 * larga); });
     pedana.scale.set(wp, PEDANA.h, PEDANA.p); mPedana.uniforms.mis.value.set(wp, passo); mPedana.uniforms.posti.value.forEach((q, i) => { q.x = (i - 2.5) * passo; });
-    const R = vert ? { w: 5.0, h: 3.0, y: 2.62, W: 1280, scritta: Math.min(3.95, 7.9 * asp), lupo: 1.72, g: 2.05 } : { w: 6.0, h: 2.44, y: 2.86, W: 1536, scritta: 4.1, lupo: 1.34, g: 1.75 }, k = R.W / R.w, H = Math.round(R.h * k), lt = R.scritta * k, lh = R.lupo * k, lw = lh * 484 / 574, su = .06 * k, sotto = su + lh + (vert ? .16 : .10) * k;
-    mParete.uniforms.dove.value.set(0, R.y - PARETE.y, R.w, R.h); if (tela.width !== R.W || tela.height !== H || pittore?.lt !== lt) { tela.width = R.W; tela.height = H; segniT.dispose(); pittore = apertura(segniD, { W: R.W, H, pag: { left: (R.W - lt) / 2, top: sotto, width: lt }, lup: { left: (R.W - lw) / 2, top: su, width: lw }, altoG7: R.g * k, ricamo: { im: tr["lupo-filo"].image, x: -69.3, y: -23.07, l: 622.3 } }); pittore.lt = lt; dipinto = ""; }
+    const R = vert ? { w: 5.0, h: 3.0, y: 2.62, W: 1280, scritta: Math.min(3.95, 7.9 * asp), lupo: 1.72, g: 1.95 } : { w: 6.0, h: 2.44, y: 2.86, W: 1536, scritta: 4.1, lupo: 1.30, g: 1.70 }, k = R.W / R.w, H = Math.round(R.h * k), kS = R.scritta * k / 871.1, lh = R.lupo * k, su = .06 * k, chi = `${vert}/${kS.toFixed(3)}/${senzaFilm}`;
+    mParete.uniforms.dove.value.set(0, R.y - PARETE.y, R.w, R.h); LP.s = R.lupo; LP.y = R.y + R.h / 2 - .06 - R.lupo / 2;
+    if (pittore?.chi !== chi) {
+      tela.width = R.W; tela.height = H; segniT.dispose(); const M = misure(R.W, H, { x: R.W / 2 - 435.55 * kS, y: su + lh + (vert ? .06 : .02) * k, k: kS }, { x: (R.W - lh * 484 / 574) / 2, y: su, k: lh / 574 }, vert); M.sF = R.g * k / 815; M.yC = H / 2 + 10 * M.sF;
+      pittore = ingresso(DATI, { filo: tr.ricamo.image }, M, { fondo: false, disegnato: senzaFilm, diretto: true }); pittore.chi = chi; dipinto = ""; LP.linea = (R.y + R.h / 2 - M.yC / k - LP.y) / LP.s; LP.lunga = (vert ? 938.8 : 1146.7) * kS / k / 2 / LP.s;
+    }
   }
   const pennello = tela.getContext("2d");
   const piena = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, piccolo ? 2.5 : 2); let ris = piena;   // nitidezza piena; si abbassa solo se serve davvero (vedi in fondo)
@@ -434,15 +452,23 @@ async function avvia() {
   const lSchermo = (t) => Math.pow(liscio(t, 0, .85), 1.5), lFuoco = (t) => 1 - Math.pow(1 - tra(t, .10, 1.45), 3), lBuio = (t) => Math.pow(1 - liscio(t, 0, .60), 1.5);
   const lContro = sale([.20, 0], [.75, .66], [1.35, 1]), lFronte = sale([.45, 0], [1.1, .6], [1.8, 1]), lAlone = sale([.15, 0], [.9, .6], [1.6, 1]), lNome = sale([1.1, 0], [1.55, .4], [2.05, 1]), lLascia = sale([0, 1], [.8, .25], [1.4, .07]), lLinee = sale([0, 1], [.45, .74], [1.8, 1]);
   const lumi = [...PEZZI, 0].map(() => ({ su: 0, giu: 0 }));   // l'ultimo è la parete in fondo
-  const LARGA = 5.2; let apri = 0, lustro = 0;   // apri: millesimi dell'apertura sullo schermo in fondo; lustro: da quanto è tutto fermo
+  const LARGA = 5.2; const SOSTA = 3.02; let apri = 0, lustro = 0, fermo = 0;   // apri: secondi dell'entrata sullo schermo in fondo, SOSTA: il G7 di fronte che aspetta; lustro: da quanto è tutto fermo
   // i capi arrivano leggermente più bassi e girati, e si sollevano al loro posto mentre la telecamera si avvicina; da vicino ancora un soffio
   const SOSTE = [[24.4, 30.6], [39.2, 45.8], [52.6, 59.2], [85.4, 92.6], [101.0, 107.8], [116.2, 123.0]], VICINO = [0, 0, 0, [94.1, 98.4], [109.3, 113.6], [124.5, 128.8]], molle = PEZZI.map(() => ({ x: 0, v: 0, y: 0, w: 0 }));
   function solleva(p, dt) { for (let resta = Math.min(dt, 3); resta > 1e-5; resta -= .02) { const h = Math.min(.02, resta); molle.forEach((m, i) => { const a = liscio(p, ...SOSTE[i]), b = VICINO[i] ? liscio(p, ...VICINO[i]) : 0; m.v += (30 * (a - m.x) - 8.2 * m.v) * h; m.x += m.v * h; m.w += (30 * (b - m.y) - 9.5 * m.w) * h; m.y += m.w * h; }); } }
   function orologi(p, dt) {
     testi(p, dt); solleva(p, dt); const L = 2.7 * LUME;
     [...PEZZI, { acceso: 130.4, spento: 999 }].forEach((g, i) => { const q = lumi[i], l = i < N ? L : LARGA; q.su = clamp(q.su + (p > g.acceso ? dt : -dt * 1.7), 0, l); q.giu = clamp(q.giu + (p > g.spento ? dt : -dt * 1.7), 0, l); });
-    // l'apertura: il G7 si disegna quando lo schermo è sveglio e aspetta; la scritta e il lupo quando la telecamera indietreggia
-    if (lumi[N].su <= 0) { apri = 0; lustro = 0; } else if (lumi[N].su > 1.75) { apri = Math.min(apri + dt * 1000, p > 146.4 || apri > TEMPI.sosta ? TEMPI.fine + 1200 : TEMPI.sosta); if (apri >= TEMPI.sosta) lustro += dt; if (apri > TEMPI.sosta && apri < TEMPI.fine) lustro = 0; }
+    // l'entrata del sito: il G7 di metallo arriva quando la telecamera guarda lo schermo, e aspetta; la scritta e il lupo quando si indietreggia
+    if (p > 112 && !scaldato && !prova) scalda();
+    if (lumi[N].su <= 0) { if (apri && !prova) { film.pause(); film.currentTime = 0; } apri = 0; lustro = 0; }
+    else if (lumi[N].su > 1.75 && (apri > 0 || p > 133.6)) {
+      if (senzaFilm && apri < 1.5) { allestisci(vert ? .76 : 1.16); apri = 1.5; }
+      if (apri < SOSTA && !prova && !senzaFilm) {   // l'orologio è il filmato
+        if (film.paused) film.play().catch((e) => { if (e.name !== "AbortError") senzaFilm = true; }); fermo = film.currentTime > apri + .001 ? 0 : fermo + dt; apri = Math.min(SOSTA, Math.max(apri, film.currentTime)); if (fermo > 2) senzaFilm = true; if (apri >= SOSTA) film.pause();
+      } else apri = Math.min(apri + dt * (apri > SOSTA ? 1 + 2.5 * tra(p, 152.6, 155.5) : 1), p > 146.4 || apri > SOSTA ? TEMPI.fineDiretto : SOSTA);
+      lustro = apri === SOSTA || apri >= TEMPI.fineDiretto ? lustro + dt : 0;
+    }
   }
   const accensione = (x) => .26 * liscio(x, 0, .28) - .10 * liscio(x, .28, .42) + .84 * liscio(x, .40, 1);   // a tutto schermo: un respiro e poi piena, mai lampi ripetuti
   const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
@@ -452,17 +478,29 @@ async function avvia() {
   function disegna(p, dt) {
     segui.ora += dt; segui.nato += dt; U.ora.value = segui.ora; const o = segui.ora;
     dito.x += (dito.tx - dito.x) * Math.min(1, dt * 3.5); dito.y += (dito.ty - dito.y) * Math.min(1, dt * 3.5); dito.f += (dito.tf - dito.f) * Math.min(1, dt * 4); dito.tf *= Math.exp(-dt * 1.2);
-    // porta: entrata (5 → 20) e uscita (153 → 160)
-    const dolce = (a, b) => { const t = clamp((p - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .4); }, e = dolce(5, 20), u = dolce(153.4, 160.4), fine = p > 90, k = fine ? 1 - u : e, d0 = D0() * (fine ? (vert ? 1.55 : 1.34) : 1), d1 = .16, dist = d0 * Math.pow(d1 / d0, Math.pow(k, 2.3)), chiusa = k <= 0.0001, aperta = k > .9999;
-    UP.acceso.value = fine ? 1 : Math.max(accensione(tra(segui.nato, 3.2, 4.9)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - (fine ? liscio(k, .30, .74) : tra(k, .13, .60)); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = fine ? 1 : clamp(segui.nato / 3.4); UP.vis.value = 1;
-    const alza = (vert ? .16 : .24) * (1 - k) * (fine ? (vert ? 1.9 : 1.35) : 1), osc = 1 - k; lupo.rotation.y = dito.x * .12 * osc; lupo.rotation.x = -dito.y * .07 * osc;   // sempre di fronte: si muove solo se lo tocchi
-   
-    camP.position.set(0, .045 * k - alza, dist); camP.lookAt(0, .045 * k - alza, 0);
-    if (dito.f > .01) { raggio.setFromCamera({ x: dito.x, y: dito.y }, camP); if (raggio.ray.intersectPlane(piano, colpo)) UP.dito.value.set(colpo.x, colpo.y, dito.f); } else UP.dito.value.z = 0;
+    const lx = dito.x * .22, ly = dito.y * .10, vicino = 1 - .86 * (liscio(p, 61.5, 66) - liscio(p, 72.5, 76)), c = strada(p);   // vicino: nel primo piano del lupo tutto sta quasi fermo
+    cam.position.set(c[0] + (lx + Math.sin(o * .31) * .025) * vicino, c[1] + (ly + Math.sin(o * .43) * .015) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
+    orologi(p, dt);
+    // porta: entrata (5 → 20)
+    const dolce = (a, b) => { const t = clamp((p - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .4); }, fine = p > 90, k = fine ? 1 : dolce(5, 20), d0 = D0(), dist = d0 * Math.pow(.16 / d0, Math.pow(k, 2.3)), chiusa = fine ? p >= 160.8 : k <= .0001, aperta = fine ? apri < 5.6 && p < 153.4 : k > .9999, W = mP.uniforms;
+    if (!fine) {
+      UP.acceso.value = W.acceso.value = Math.max(accensione(tra(segui.nato, 3.2, 4.9)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - tra(k, .13, .60); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = clamp(segui.nato / 3.4); UP.vis.value = UP.luceSu.value = 1; UP.copre.value = 9; W.linea.value.z = 0;
+      const alza = (vert ? .16 : .24) * (1 - k); lupo.rotation.y = dito.x * .12 * (1 - k); lupo.rotation.x = -dito.y * .07 * (1 - k);   // sempre di fronte: si muove solo se lo tocchi
+      if (camP.fov !== 40) { camP.fov = 40; camP.updateProjectionMatrix(); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); }
+      camP.position.set(0, .045 * k - alza, dist); camP.lookAt(0, .045 * k - alza, 0);
+    } else if (!aperta) {
+      // finale: un lupo solo. I puntini si alzano dalla linea e lo formano mentre si ricama sullo schermo, poi gli restano attorno;
+      // la sala si spegne, il ricamo si riempie di luce e la pietra copre lo schermo. La telecamera è sempre quella della sala, nelle misure del lupo
+      const s = LP.s, su = liscio(p, 153.8, 156.6), f = Math.max(tra(apri, 5.62, 7.25), tra(p, 154, 156));
+      UP.acceso.value = UP.velo.value = 1; UP.ritira.value = UP.apre.value = UP.scoppio.value = 0; UP.luceSu.value = su; UP.copre.value = 3.9 * Math.pow(tra(p, 155.2, 160.6), 1.3); UP.forma.value = f; W.acceso.value = Math.max(liscio(apri, 6.95, 7.7), su); UP.vis.value = lerp(.85, 1, su); W.linea.value.set(LP.lunga, LP.linea, 1);
+      const giu = liscio(p, 159, 161.5); lupo.rotation.y = dito.x * .12 * giu; lupo.rotation.x = -dito.y * .07 * giu;
+      camP.position.set(cam.position.x / s, (cam.position.y - LP.y) / s, (cam.position.z - PARETE.z) / s); camP.quaternion.copy(cam.quaternion); if (camP.fov !== cam.fov) { camP.fov = cam.fov; camP.updateProjectionMatrix(); UP.px.value = alto * ris / (2 * Math.tan(cam.fov * Math.PI / 360)); }
+    }
+    camP.updateMatrixWorld();
+    if (dito.f > .01) { raggio.setFromCamera({ x: dito.x, y: dito.y }, camP); if (raggio.ray.intersectPlane(piano, colpo)) UP.dito.value.set(colpo.x, colpo.y, dito.f * (fine ? liscio(p, 158, 161) : 1)); } else UP.dito.value.z = 0;
 
     // luci della sala
-    orologi(p, dt); const corto = vert && alto / largo < 1.95; alzate(p); PEZZI[2].capo.material.uniforms.kProi.value = 1 - Math.pow(1 - sez[5].v, 2);
-    const vicino = 1 - .86 * (liscio(p, 61.5, 66) - liscio(p, 72.5, 76));   // nel primo piano del lupo tutto sta quasi fermo
+    const spegne = liscio(p, 154, 157.6), corto = vert && alto / largo < 1.95; alzate(p); PEZZI[2].capo.material.uniforms.kProi.value = 1 - Math.pow(1 - sez[5].v, 2);
     let linea = 1; const acceso = PEZZI.map((g, i) => {
       const q = lumi[i], via = lLascia(q.giu), sch = lSchermo(q.su) * lBuio(q.giu), fr = lFronte(q.su) * via, co = lContro(q.su) * via, al = lAlone(q.su) * via, w = g.capo.material.uniforms, s = pannelli[i].uniforms; if (i) linea *= lLinee(q.su);
       s.acc.value = sch; s.fuoco.value = lFuoco(q.su);
@@ -471,31 +509,30 @@ async function avvia() {
       { const f = i === 2 ? vicino : 1, m = molle[i], giu = 1 - m.x, lato = Math.sign(g.yaw); g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035 * f + lato * (.26 * giu - .055 * m.y); g.capo.rotation.x = .085 * giu; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012 * f - .24 * giu + .030 * m.y; } return al; });
     acceso.forEach((v, i) => { U.on.value[i] = v; });
     { // fondo della sala: un impulso corre sulle linee del soffitto, scende ai lati dello schermo, e lo schermo si sveglia
-      const su = lumi[N].su, x = tra(su, 0, 1.15), sv = Math.max(0, su - 1.05), v = lSchermo(sv), w = mParete.uniforms, sette = tra(apri, 2400, 3900), apre = sette * sette * (3 - 2 * sette), respiro = 1 + .05 * Math.sin(o * .9) * apre; linea *= 1 - .30 * liscio(su, 0, .5) * (1 - liscio(su, 1.2, 2.6));
+      const su = lumi[N].su, x = tra(su, 0, 1.15), sv = Math.max(0, su - 1.05), v = lSchermo(sv), w = mParete.uniforms, sette = tra(apri, 3.55, 4.75), apre = sette * sette * (3 - 2 * sette), respiro = (1 + .05 * Math.sin(o * .9) * apre) * (1 - spegne); linea *= (1 - .30 * liscio(su, 0, .5) * (1 - liscio(su, 1.2, 2.6))) * (1 - spegne);
       U.polso.value = lerp(-52, PAD.z1 - 2, x * x * (3 - 2 * x) * .5 + x * .5); U.polsoF.value = .9 * liscio(su, 0, .30) * (1 - liscio(su, .95, 1.35)); mLati.uniforms.scende.value = tra(su, .85, 1.75); mLati.uniforms.resta.value = liscio(su, 1.5, 3);
-      w.acc.value = v * respiro; w.fuoco.value = lFuoco(sv); w.apre.value = apre; U.parete.value = v * lerp(.55, 1, apre) * respiro; tutteT[N].set(.10, .26, .46).multiplyScalar(v * lerp(.5, 1, apre));
-      const giro = lustro > 1 ? ((lustro - 1) % 5) / 1.6 : 0, chiave = v > 0 ? `${apri.toFixed(1)}/${giro < 1 ? giro.toFixed(3) : 0}` : ""; if (chiave && chiave !== dipinto && !chiusa) { dipinto = chiave; pittore(pennello, apri, giro < 1 ? giro : 0); segniT.needsUpdate = true; } }
+      w.acc.value = v * respiro; w.fuoco.value = lFuoco(sv); w.apre.value = apre; w.metallo.value = apri < 3.26 && !senzaFilm ? 1 : 0; U.parete.value = v * lerp(.55, 1, apre) * respiro * (1 - spegne); tutteT[N].set(.10, .26, .46).multiplyScalar(v * lerp(.5, 1, apre) * (1 - spegne));
+      const giro = lustro > 1 ? ((lustro - 1) % 5) / 1.6 : 9; w.giro.value = giro < 1 ? lerp(-3.6, 3.6, giro * giro * (3 - 2 * giro)) : -9; const chiave = v > 0 && apri > 0 ? apri.toFixed(3) : v > 0 ? "vuoto" : ""; if (chiave && chiave !== dipinto && !chiusa) { dipinto = chiave; pittore(pennello, apri, film.readyState > 1 ? film : null); segniT.needsUpdate = true; } }
     U.led.value = linea; U.fronte.value = lerp(13, -37, liscio(p, 7, 22)) - 50 * liscio(p, 73.6, 84); mVetro.uniforms.gelo.value = tra(p, 9, 34);   // le linee dello sport si accendono quando ci si arriva
 
-    const lx = dito.x * .22, ly = dito.y * .10; r.clear();
+    r.clear();
     if (!chiusa) {
-      const c = strada(p); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .025) * vicino, c[1] + (ly + Math.sin(o * .43) * .015) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
       volta.position.set(cam.position.x, 0, cam.position.z);
       const z = cam.position.z + 3; let k = tuttiQ.findIndex((q) => q.z < z); k = clamp(k < 0 ? N - 3 : k, 0, N - 3); for (let i = 0; i < 4; i++) { quadri[i] = tuttiQ[k + i]; tinte[i] = tutteT[k + i]; }
       let u0 = 0; lumi.forEach((q, i) => { if (i < N && q.su > 0) u0 = i; }); u0 = clamp(u0 - 1, 0, N - 3); for (let i = 0; i < 3; i++) { const g = PEZZI[u0 + i]; U.faro.value[i] = g.z + 1; U.faroC.value[i].set(g.luce.r, g.luce.g, g.luce.b).multiplyScalar(U.on.value[u0 + i] * g.chi); }
-      insieme(p, o, dt);
+      insieme(p, o, dt, 1 - spegne);
       rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; fiocchi.visible = !n; }); r.render(scura, cam);
     }
     if (!aperta || p < 6) { r.clearDepth(); r.render(porta, camP); }
   }
   // tutti i capi in fila: prima in controluce, poi il 7 che scorre sullo schermo li accende uno dopo l'altro
-  function insieme(p, o, dt) {
-    const q = lumi[N], c0 = p > 130 || q.su > 0, { s, passo } = riga(), sv = Math.max(0, q.su - 1.05), corre = tra(apri, 2450, 3950), arrivo = 1 - Math.pow(1 - tra(sv, .2, 2.6), 3); pedana.visible = c0; mPedana.uniforms.corre.value = corre;
+  function insieme(p, o, dt, luce) {
+    const q = lumi[N], c0 = p > 130 || q.su > 0, { s, passo } = riga(), sv = Math.max(0, q.su - 1.05), corre = tra(apri, 3.6, 4.9), arrivo = 1 - Math.pow(1 - tra(sv, .2, 2.6), 3); pedana.visible = c0; mPedana.uniforms.corre.value = corre * luce;
     fila.forEach((c, i) => {
-      const f = fasci[i]; c.visible = f.visible = c0; if (!c0) return; const g = PEZZI[i], w = c.material.uniforms, x = (i - 2.5) * passo, m = ALTO * s, su = liscio(corre, i / 6 * .82, i / 6 * .82 + .34), fr = lFronte(sv - .1) * lerp(.40, 1, su), co = lContro(sv); tocco[i].k += (tocco[i].su - tocco[i].k) * Math.min(1, dt * 9); const k = tocco[i].k;
+      const f = fasci[i]; c.visible = f.visible = c0; if (!c0) return; const g = PEZZI[i], w = c.material.uniforms, x = (i - 2.5) * passo, m = ALTO * s, su = liscio(corre, i / 6 * .82, i / 6 * .82 + .34), fr = lFronte(sv - .1) * lerp(.40, 1, su) * luce, co = lContro(sv) * luce; tocco[i].k += (tocco[i].su - tocco[i].k) * Math.min(1, dt * 9); const k = tocco[i].k;
       const y = PEDANA.h + .10 + m * .47 - .07 * (1 - arrivo) + .035 * su; c.position.set(x, y + Math.sin(o * .7 + i * 1.3) * .008, PEDANA.z + .10 * k); c.rotation.y = Math.sin(o * .5 + i * 1.7) * .06 + (1 - su) * .16; c.scale.setScalar(m * (1 + .04 * k)); w.avanti.value.set(Math.sin(c.rotation.y), 0, Math.cos(c.rotation.y)); w.chiave.value.set(x + .8, y + 1.5, PEDANA.z + 2.6);
-      w.cLuce.value.set(.88, .94, 1).multiplyScalar(Math.max(.03, fr * 1.05 + .15 * k)); w.cBordo.value.set(.62, .82, 1).multiplyScalar(Math.max(.045, co)); w.amb.value = .16;
-      f.position.set(x, PEDANA.h + m * .62, PEDANA.z - .20); f.scale.set(passo * 1.5, m * 1.24, 1); f.material.opacity = .42 * su + .18 * k; mPedana.uniforms.posti.value[i].y = su;
+      w.cLuce.value.set(.88, .94, 1).multiplyScalar(Math.max(.03 * luce, fr * 1.05 + .15 * k)); w.cBordo.value.set(.62, .82, 1).multiplyScalar(Math.max(.045 * luce, co)); w.amb.value = .16 * luce;
+      f.position.set(x, PEDANA.h + m * .62, PEDANA.z - .20); f.scale.set(passo * 1.5, m * 1.24, 1); f.material.opacity = (.42 * su + .18 * k) * luce; mPedana.uniforms.posti.value[i].y = su * luce;
       if (!sez[11].vis) return; const B = [-1, 1].map((l) => V(x + l * Math.min(.40 * m, passo * .5), y + l * .52 * m, PEDANA.z + .05).project(cam)), e = tocco[i].e.style; e.left = ((B[0].x + 1) / 2 * largo).toFixed(1) + "px"; e.width = ((B[1].x - B[0].x) / 2 * largo).toFixed(1) + "px"; e.top = ((1 - B[1].y) / 2 * alto).toFixed(1) + "px"; e.height = ((B[1].y - B[0].y) / 2 * alto).toFixed(1) + "px";
     });
   }
@@ -512,7 +549,7 @@ async function avvia() {
   disegna(letto(), 0); // prepara gli shader prima di togliere l'attesa
   if (!prova) { for (const p of [20, 60, 95, 150]) disegna(p, 0); }
   segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
-  if (prova) { window.mostra = { get apri() { return apri; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
+  if (prova) { window.mostra = { get apri() { return apri; }, pronta: async () => { if (senzaFilm || !(apri > 0 && apri < 3.3) || Math.abs(film.currentTime - apri) < .004) return false; await new Promise((ok) => { film.onseeked = ok; film.currentTime = apri; }); dipinto = ""; return true; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
   // la telecamera ha peso: parte e si ferma piano, e un colpo di dito non la fa schizzare
   function peso(tempo) {
     for (let resta = Math.min(.4, tempo); resta > 1e-4; resta -= .02) { const dt = Math.min(.02, resta), w = 5, d = segui.mira - segui.p, m = 7 + .6 * Math.abs(d); segui.v = clamp(segui.v + (w * w * d - 2 * w * segui.v) * dt, -m, m); segui.p = clamp(segui.p + segui.v * dt, 0, FINE); }
