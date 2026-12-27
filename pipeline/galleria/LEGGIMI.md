@@ -13,7 +13,7 @@ Le frasi sono lettere 3D che si alzano dal pavimento (`frase`, `posa`, `alzate` 
 - `luce/padiglione.py` e `luce/unisci.py`: costruiscono il padiglione, calcolano la luce con Blender e la uniscono in `sito/a/luci.webp` e `sito/a/luci-led.webp`.
 - `bosco/abeti.py`: i quattro abeti innevati (Blender); `bosco/unisci.py` li unisce in `sito/a/abeti.webp`.
 - `piume.py`: la brina sui vetri (`sito/a/piume.webp`).
-- `scatta.cjs`: immagini di controllo. `vivo.cjs`: prova con scorrimento vero e versione ferma. `registra.cjs`: fotogrammi per il video verticale (con un quinto argomento, per esempio `520-530`, rifà solo quelli).
+- `scatta.cjs`: immagini di controllo. `tempo.cjs`: immagini ai secondi del video, con gli orologi delle luci al punto giusto. `vivo.cjs`: prova con scorrimento vero e versione ferma. `registra.cjs`: fotogrammi per il video verticale (con un quinto argomento, per esempio `520-530`, rifà solo quelli).
 
 La versione precedente, con la sala in cemento, è nel commit 61505d7.
 
@@ -24,3 +24,7 @@ Telecamera: `binario` in `sito/mostra.js` liscia il percorso, così velocità, r
 Nitidezza: `qualita` la abbassa solo mentre si scorre e solo se il telefono fatica, mai sotto 1,5. Da fermi è sempre piena. Se il browser concede 30 fotogrammi al secondo non lo scambia per lentezza. `prova-nitidezza.cjs` simula otto casi.
 
 Il pulsante Avvisami apre https://sevenfrost.it/.
+
+Luci: ogni capo dopo la polo parte spento (sagoma nera su schermo nero). Si accende da solo, in circa 3 secondi, quando la telecamera va verso di lui e il suo schermo entra nell'inquadratura (`acceso` calcolato in `prepara()` per ogni formato, tempi in `lSchermo`, `lContro`, `lFronte`, `lAlone`, `lNome`). La prima luce nasce dall'orizzonte del paesaggio. Niente tremolii né lampi. Tornando indietro la sequenza si riavvolge.
+
+Tocchi: nella griglia finale ogni capo è un link (`.tocca`) che segue la posizione del capo sullo schermo. `CORSA` in `mostra.js` dà più scorrimento ai punti con bottoni o testo.
