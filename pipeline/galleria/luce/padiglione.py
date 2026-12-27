@@ -94,7 +94,9 @@ if GR == "6":
         for k in (-1, 1): ogg("led", [np.array(v) for v in ((k * LED - .02, H - .03, z - .12), (k * LED + .02, H - .03, z - .12), (k * LED + .02, H - .03, z - PS + .12), (k * LED - .02, H - .03, z - PS + .12))][::-1], [(0, 1, 2, 3)], mat("led", 1, 26))
         z -= PS
 if GR == "7":
-    W = C["fondo"]; o = np.array([0, W["y"], Z1 + W["avanti"]]); a, b = W["w"] / 2, W["h"] / 2; ogg("fondo", [o + np.array(v) for v in ((-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0))], [(0, 1, 2, 3)], mat("fondo", 1, 3))
+    W = C["fondo"]; o = np.array([0, W["y"], Z1 + W["avanti"]]); a, b = W["w"] / 2, W["h"] / 2; # schermo largo quanto la sala: cielo scuro in alto, luce forte sulla fascia dell'orizzonte, più viva al centro
+    for x0, x1, y0, y1, e in ((-a, a, W["y"] - b, W["y"] + b, .55), (-a, a, .75, 1.75, 2.2), (-2.6, 2.6, .85, 1.65, 5.5)):
+        k = {.55: 0, 2.2: .01, 5.5: .02}[e]; ogg("fondo", [np.array(v) for v in ((x0, y0, o[2] + k), (x1, y0, o[2] + k), (x1, y1, o[2] + k), (x0, y1, o[2] + k))], [(0, 1, 2, 3)], mat("fondo", 1, e))
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
 sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = SPP; cy.max_bounces = cy.diffuse_bounces = 5; cy.sample_clamp_indirect = 4; cy.use_adaptive_sampling = False
 b = sc.render.bake; b.use_pass_direct = b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 3

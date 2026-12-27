@@ -2,7 +2,7 @@
 
 Pagina separata dal sito: non sta in `public/`, quindi non va online con Netlify.
 
-Ambientazione: padiglione di vetro nella neve, scelto tra le tre immagini di `riferimenti/` (la numero 2, create con Grok). Le immagini 1, 2 e 3 servono solo da riferimento: la sala è tutta ricostruita in 3D. È un'unica sala: tre capi eleganti (polo, T-shirt, maglione), poi tre capi sport (G7 oro, Spalle, Verticale), e in fondo una parete luminosa con tutti e sei.
+Ambientazione: padiglione di vetro nella neve, scelto tra le tre immagini di `riferimenti/` (la numero 2, create con Grok). Le immagini 1, 2 e 3 servono solo da riferimento: la sala è tutta ricostruita in 3D. È un'unica sala: tre capi eleganti (polo, T-shirt, maglione), poi tre capi sport (G7 oro, Spalle, Verticale), e in fondo uno schermo largo quanto la sala con i sei capi in fila davanti.
 
 Le immagini 4, 5 e 6 (sempre Grok) sono i luoghi dentro gli schermi dietro ai capi: lago per la polo, dune di neve per la T-shirt, bosco per il maglione. Nella pagina sono `sito/a/scena-*.webp`, con profondità, foschia e neve che si muovono. I luoghi della linea sport: per la G7 oro un corridoio di marmo nero con linee d'oro (`sport/marmo.py`, dall'immagine di Grok `marmo-0.jpg`) e per la Verticale una navata di ghiaccio con luce dorata (`sport/ghiaccio.py`, da `ghiaccio-0.jpg`): le due immagini avevano la maglia dentro, gli script la tolgono e ricostruiscono lo sfondo. Per la Spalle la pista di ghiaccio, costruita in Blender: `sport/scene.py`, `sport/converti.py`, `sport/finisci.py`. Attenzione: `sport/tutte.sh` rifà anche i vecchi luoghi in Blender (alba, discesa) e sovrascrive i due nuovi; dopo averlo lanciato vanno rilanciati `marmo.py` e `ghiaccio.py`.
 
@@ -15,7 +15,7 @@ Le frasi sono lettere 3D che si alzano dal pavimento (`frase`, `posa`, `alzate` 
 - `luce/padiglione.py` e `luce/unisci.py`: costruiscono il padiglione, calcolano la luce con Blender e la uniscono in `sito/a/luci.webp` (capi 1-3), `sito/a/luci-sport.webp` (capi 4-6) e `sito/a/luci-led.webp` (linee sul soffitto e parete in fondo).
 - `bosco/abeti.py`: i quattro abeti innevati (Blender); `bosco/unisci.py` li unisce in `sito/a/abeti.webp`.
 - `piume.py`: la brina sui vetri (`sito/a/piume.webp`).
-- `scatta.cjs`: immagini di controllo. `tempo.cjs`: immagini ai secondi del video, con gli orologi delle luci al punto giusto. `vivo.cjs`: prova con scorrimento vero e versione ferma. `registra.cjs`: fotogrammi per il video verticale (con un quinto argomento, per esempio `520-530`, rifà solo quelli).
+- `scatta.cjs`: immagini di controllo. `sequenza.cjs`: come `scatta`, ma lascia passare il tempo in ogni punto, per vedere le animazioni. `tempo.cjs`: immagini ai secondi del video, con gli orologi delle luci al punto giusto. `vivo.cjs`: prova con scorrimento vero e versione ferma. `registra.cjs`: fotogrammi per il video verticale (con un quinto argomento, per esempio `520-530`, rifà solo quelli).
 
 La versione precedente, con la sala in cemento, è nel commit 61505d7. Quella con lo sport nella stanza bianca è nel commit 6f87632.
 
@@ -27,6 +27,10 @@ Nitidezza: `qualita` la abbassa solo mentre si scorre e solo se il telefono fati
 
 Il pulsante Avvisami apre https://sevenfrost.it/.
 
-Luci: ogni capo dopo la polo parte spento (sagoma nera su schermo nero). Si accende da solo, in circa 3 secondi, quando la telecamera va verso di lui e il suo schermo entra nell'inquadratura (`acceso` calcolato in `prepara()` per ogni formato, tempi in `lSchermo`, `lContro`, `lFronte`, `lAlone`, `lNome`). La prima luce nasce dall'orizzonte del paesaggio. Niente tremolii né lampi. Tornando indietro la sequenza si riavvolge.
+Luci: ogni capo dopo la polo parte spento. Si accende da solo quando la telecamera va verso di lui e il suo schermo entra nell'inquadratura (`acceso` calcolato in `prepara()` per ogni formato). Lo schermo si sveglia come quello di un telefono: dal nero, tutto insieme, prima un po' sfocato e poi nitido (`lSchermo`, `lFuoco`); le luci del capo arrivano subito dopo (`lContro`, `lFronte`, `lAlone`, `lNome`). Quando si passa al capo dopo si spegne in poco più di mezzo secondo (`lBuio`). Niente tremolii né lampi. Tornando indietro succede il contrario.
 
-Tocchi: sulla parete finale ogni capo è un link (`.tocca`) che segue la posizione del capo sullo schermo. `CORSA` in `mostra.js` dà più scorrimento ai punti con bottoni o testo.
+Arrivo sui capi: ogni capo sta qualche centimetro più in basso e appena girato, e si solleva al suo posto mentre la telecamera si avvicina (`solleva`, `SOSTE`, `VICINO`). È legato allo scorrimento, con un po' di molla.
+
+Schermo in fondo: lo sfondo è un lago ghiacciato di notte (`parete/orizzonte-0.jpg`, Grok), preparato da `parete/orizzonte.py` in `sito/a/parete.webp`. Sopra ci va l'apertura della home, ridisegnata su una tela da `sito/apertura.js`: stessi tracciati e stessi tempi di `public/assets/js/intro.js`. I tracciati li estrae `estrai.cjs` in `sito/a/apertura.json`: va rilanciato se cambia l'apertura della home. Sequenza: un impulso di luce corre sulle linee del soffitto e scende ai lati, lo schermo si sveglia, il G7 si disegna e aspetta mentre si sfila lungo i capi; quando la telecamera indietreggia il 7 scorre, apre la scritta e accende i capi uno dopo l'altro, poi si forma il lupo (`orologi`, `insieme`).
+
+Tocchi: nella fila finale ogni capo è un link (`.tocca`) che segue la posizione del capo sullo schermo. Sotto, «Scopri la collezione completa» porta a https://sevenfrost.it/#collezione-elegante. `CORSA` in `mostra.js` dà più scorrimento ai punti con bottoni o testo.
