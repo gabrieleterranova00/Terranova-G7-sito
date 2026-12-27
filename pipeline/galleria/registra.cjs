@@ -7,7 +7,7 @@ const p = (t) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; c
   fs.mkdirSync(out, { recursive: true }); const s = http.createServer((q, r) => { const f = path.join(R, q.url === "/" ? "index.html" : q.url); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": M[f.split(".").pop()] || "application/octet-stream" }); r.end(b); }); }).listen(0);
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), g = await b.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 });
   await g.addInitScript("window.__prova={ris:2.5}"); await g.goto(`http://127.0.0.1:${s.address().port}/`); await g.waitForFunction("window.mostra", null, { timeout: 90000 }); await g.addStyleTag({ content: "*{transition:none!important}.scorri span{animation:none!important}" }); await g.evaluate("mostra.segui.ora=0;mostra.segui.nato=0");
-  const da = Math.floor(N * a / n), fino = Math.floor(N * (a + 1) / n);
+  const T = process.argv[5] && process.argv[5].split("-").map(Number), da = T ? T[0] : Math.floor(N * a / n), fino = T ? T[1] : Math.floor(N * (a + 1) / n);   // quinto argomento facoltativo: rifà solo i fotogrammi da-a
   // chi parte a metà ripercorre i testi senza disegnare le attese: servono solo gli ultimi due secondi
   if (da) { await g.evaluate((t) => { mostra.segui.ora = t; mostra.segui.nato = t; }, da / FPS - 2); for (let i = da - 60; i < da; i += 4) await g.evaluate(([x, d]) => mostra.disegna(x, d), [p((i + 3) / FPS), 4 / FPS]); }
   for (let i = da; i < fino; i++) { await g.evaluate(([x, d]) => mostra.disegna(x, d), [p(i / FPS), 1 / FPS]); await g.screenshot({ path: `${out}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 95 }); }

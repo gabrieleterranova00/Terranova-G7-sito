@@ -10,7 +10,6 @@ html { background: var(--notte); }
 body { color: var(--avorio); font: 400 17px/1.5 "DM Sans", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 #scena, #velo { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
 #scena { display: block; touch-action: pan-y; }
-#ombra { display: none; }
 #velo { pointer-events: none; opacity: .035; background-repeat: repeat; }
 header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; transition: opacity .5s; }
 header::before { content: ""; position: absolute; inset: 0 0 -34px; z-index: -1; background: linear-gradient(rgb(4 6 10 / .62), transparent); transition: opacity .4s; }
@@ -28,6 +27,8 @@ h2 { font: 600 clamp(40px, 11.6vw, 88px)/1.02 "Crimson Text", Georgia, serif; le
 h2 .p { display: inline-block; white-space: nowrap; }
 h2 .r { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
 h2 .r > span { display: inline-block; will-change: transform; }
+/* con il 3D le frasi sono lettere sul pavimento: qui restano solo per chi usa un lettore di schermo */
+html:not(.piatto) section:not(.fine) h2 { opacity: 0; }
 section p { font-size: 19px; color: var(--ghiaccio); }
 .apre { bottom: calc(9vh + env(safe-area-inset-bottom)); text-align: center; }
 .apre h1 img { width: min(70vw, 440px); height: auto; }
@@ -59,7 +60,6 @@ section p { font-size: 19px; color: var(--ghiaccio); }
   header { padding: 20px 40px; }
   .marchio img { height: 21px; }
   section { padding: 0 6vw; }
-  #ombra { display: block; position: fixed; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(46vw 62vh at 12vw 74vh, rgba(3, 7, 15, .80), rgba(3, 7, 15, .46) 45%, transparent); }
   .apre { bottom: 5vh; }
   .apre h1 img { width: min(34vw, 48vh); }
   .scorri span { height: 26px; }
@@ -70,7 +70,7 @@ section p { font-size: 19px; color: var(--ghiaccio); }
   .sport { bottom: 12vh; }
 }
 /* senza 3D, o con «riduci movimento»: la stessa storia, ferma */
-.piatto #scena, .piatto #velo, .piatto #ombra, .piatto #attesa, .piatto .scorri { display: none; }
+.piatto #scena, .piatto #velo, .piatto #attesa, .piatto .scorri { display: none; }
 .piatto main { height: auto; padding: 110px 0 60px; display: grid; gap: 96px; max-width: 760px; margin: auto; }
 .piatto section { position: static; visibility: visible; transform: none; text-align: center; color: var(--avorio); }
 .piatto h2 { max-width: none !important; }

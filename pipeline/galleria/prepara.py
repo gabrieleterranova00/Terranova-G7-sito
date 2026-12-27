@@ -47,16 +47,18 @@ def loghi():
         im = leggi(n); al = im[..., 3:] / 255; H, W = im.shape[:2]; L = 640; s = (L - 60) / max(H, W); q = cv2.resize(sbava(im), (round(W * s), round(H * s)), interpolation=cv2.INTER_AREA)
         t = np.zeros((L, L, 4), "u1"); y, x = (L - q.shape[0]) // 2, (L - q.shape[1]) // 2; t[y:y + q.shape[0], x:x + q.shape[1]] = q; t[..., :3][t[..., 3] == 0] = q[..., :3][q[..., 3] > 200].mean(0); webp(n, t, 92); print("  altezza utile", q.shape[0] / L)
 def lupo():
-    im = leggi("lupo-filo"); a = im[..., 3] / 255.; H, W = a.shape; L = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2GRAY) / 255.
+    im = leggi("lupo-filo"); a = im[..., 3] / 255.; H, W = a.shape; a = (a + a[:, ::-1]) / 2      # simmetrico: metà destra e metà sinistra uguali
+    col = im[..., :3].astype(int); chiaro = (col.min(2) > 150) & (col.max(2) - col.min(2) < 26) & (im[..., 3] > 128); chiaro = nd.binary_opening(chiaro, iterations=1)      # solo le iridi (filo bianco), non i riflessi del ricamo
     pieno = nd.binary_fill_holes(nd.binary_closing(np.pad(a > .4, 40), iterations=14))[40:-40, 40:-40]
     d = nd.distance_transform_edt(pieno); z = np.sqrt(np.maximum(0, 1 - (1 - np.minimum(d / 230, 1)) ** 2))
     muso = np.exp(-(((np.arange(W) - W / 2) / 95)[None] ** 2 + ((np.arange(H) - 660) / 130)[:, None] ** 2)); z = z * .5 + muso * .42; z = nd.gaussian_filter(z, 8)
     bordo = np.clip(np.hypot(*np.gradient(nd.gaussian_filter(a, 1.2))) * 5, 0, 1)      # più punti sui contorni: disegno nitido
-    occhi = (L > .86) & (a > .5) & (np.arange(H)[:, None] > 330) & (np.arange(H)[:, None] < 470)
-    p = (a > .5) * .34 + bordo * 1.0 + nd.binary_dilation(occhi, iterations=2) * 3.; p /= p.sum(); N = 30000
-    i = R.choice(H * W, N, p=p.ravel()); y, x = np.divmod(i, W); y = y + R.random(N) - .5; x = x + R.random(N) - .5; yi, xi = np.clip(y.round().astype(int), 0, H - 1), np.clip(x.round().astype(int), 0, W - 1)
-    lum = .45 + .4 * bordo[yi, xi] + .5 * occhi[yi, xi] + .15 * R.random(N); s = H
-    D = np.stack([(x - W / 2) / s, -(y - H / 2) / s, z[yi, xi] * .42, np.clip(lum, 0, 1.4)], 1).astype("<f4"); D[R.permutation(N)].tofile(O + "lupo.bin")
+    zona = (np.arange(H)[:, None] > .37 * H) & (np.arange(H)[:, None] < .49 * H) & (np.abs(np.arange(W) - W / 2)[None] < .22 * W); occhi = nd.binary_closing(chiaro & zona, iterations=3); occhi = (occhi | occhi[:, ::-1]) & (a > .5)
+    p = (a > .5) * .20 + bordo ** 1.5 * 1.7 + nd.binary_dilation(occhi, iterations=2) * 1.6; p /= p.sum(); N = 30000
+    i = R.choice(H * W, N // 2, p=p.ravel()); y, x = np.divmod(i, W); y = y + R.random(N // 2) - .5; x = x + R.random(N // 2) - .5; y, x = np.concatenate([y, y]), np.concatenate([x, W - 1 - x]);      # ogni punto ha il suo gemello dall'altra parte
+    yi, xi = np.clip(y.round().astype(int), 0, H - 1), np.clip(x.round().astype(int), 0, W - 1)
+    lum = .34 + .62 * bordo[yi, xi] + .5 * occhi[yi, xi] + .15 * R.random(N); s = H
+    D = np.stack([(x - W / 2) / s, -(y - H / 2) / s, z[yi, xi] * .42, np.clip(lum, 0, 1.4)], 1).astype("<f4"); o = R.permutation(N // 2); D[np.stack([o, o + N // 2], 1).ravel()].tofile(O + "lupo.bin")      # i gemelli restano vicini: anche con meno punti resta simmetrico
     # sagoma con distanza dal bordo, per l'apertura
     pad = 160; g = np.pad(pieno, pad); sd = nd.distance_transform_edt(g) - nd.distance_transform_edt(~g); sd = nd.gaussian_filter(sd, 2.0); lato = max(g.shape); q = np.full((lato, lato), sd.min()); y0, x0 = (lato - g.shape[0]) // 2, (lato - g.shape[1]) // 2; q[y0:y0 + g.shape[0], x0:x0 + g.shape[1]] = sd
     q = cv2.resize(np.clip(128 + q / 160 * 127, 0, 255).astype("f4"), (512, 512), interpolation=cv2.INTER_AREA); cv2.imwrite(O + "sagoma.png", q.round().astype("u1")); print("sagoma: lato in altezze di lupo", lato / H)
@@ -115,4 +117,4 @@ def testo():
     """i dati 3D viaggiano come testo: così la pagina funziona anche dove i file binari non sono serviti"""
     import base64, glob
     for f in glob.glob(O + "*.bin"): json.dump({"b": base64.b64encode(open(f, "rb").read()).decode()}, open(f[:-4] + ".json", "w"))
-for f in (sys.argv[1:] or ["capi", "loghi", "lupo", "cemento", "maglia", "testo"]): globals()[f]()
+for f in (sys.argv[1:] or ["capi", "loghi", "lupo", "cemento", "maglia", "brina", "testo"]): globals()[f]()
