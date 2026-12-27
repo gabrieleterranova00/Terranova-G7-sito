@@ -19,7 +19,7 @@ const ALTO = 2.6, YC = 2.12, SALA_Z = -200;                  // la sala bianca d
 const versore = (g) => V(Math.sin(g.yaw), 0, Math.cos(g.yaw));
 
 // ------------------------------------------------------------------ caricamento, con avanzamento vero
-const PESO = 4.9e6; let presi = 0;
+const PESO = 5.3e6; let presi = 0;
 const avanza = (n) => { presi += n; $("#attesa").style.setProperty("--p", clamp(presi / PESO, .02, 1)); };
 async function prendi(u) {
   const r = await fetch(u); if (!r.ok) throw new Error(u);
@@ -75,11 +75,11 @@ async function avvia() {
 
   // ogni quanto il browser concede un fotogramma, misurato a vuoto durante l'attesa (dentro altre pagine spesso sono 30 al secondo: non è lentezza)
   const battiti = []; let ascolta = true; { let x = 0; const b = (t) => { if (x) battiti.push(t - x); x = t; if (ascolta) requestAnimationFrame(b); }; requestAnimationFrame(b); }
-  const [sala, puntiLupo, geo, tr] = await (async () => {
-    const G = ["polo", "tshirt", "maglione", "spalle"], imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), sagoma: trama("sagoma.png", { mip: false }) };
+  const [sala, puntiLupo, geo, tr, largaB] = await (async () => {
+    const G = ["polo", "tshirt", "maglione", "spalle"], imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), fessura: trama("fessura.webp", { mip: false }), chiarore: trama("chiarore.webp", { mip: false }), muro: trama("muro.webp", { ripeti: true, aniso }) };
     for (const n of G) imm[n] = trama(n + ".webp", { colore: true, aniso }); for (const n of ["polo", "tshirt", "maglione"]) imm["scena-" + n] = trama("scena-" + n + ".webp", { colore: true, aniso }); for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
-    const k = Object.keys(imm), [s, l, gg, tt] = await Promise.all([dati("padiglione"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
-    return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]]))];
+    const k = Object.keys(imm), [s, l, gg, tt, lar] = await Promise.all([dati("padiglione"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), dati("fessura-larga"), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
+    return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]])), lar];
   })();
 
   // ---------------------------------------------------------------- scena scura
@@ -269,27 +269,55 @@ async function avvia() {
 
   // ---------------------------------------------------------------- il lupo di punti e la porta a forma di lupo
   const porta = new T.Scene(), camP = new T.PerspectiveCamera(40, 1, .004, 30), lupo = new T.Group(); porta.add(lupo);
-  const UP = { ora: U.ora, apre: { value: 0 }, bagliore: { value: 0 }, sagoma: { value: tr.sagoma }, forma: { value: 0 }, scoppio: { value: 0 }, px: { value: 1 }, dito: { value: V(9, 9, 0) }, vis: { value: 1 } };
-  const buco = new T.Mesh(new T.PlaneGeometry(24, 24), new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: UP, vertexShader: `varying vec2 vQ; void main(){vQ=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `
-    varying vec2 vQ; uniform sampler2D sagoma; uniform float apre,bagliore,forma,ora; ${RUMORE}
-    void main(){ vec2 u=vQ/1.33473+.5; float s=(texture2D(sagoma,clamp(u,0.,1.)).r-.50196)*.334; vec2 f=max(abs(u-.5)-.5,0.); s-=length(f)*1.33;
-      float aa=max(fwidth(s),.0008), dentro=smoothstep(-aa,aa,s); vec2 p=vQ*7.; float n=vago(p+ora*.1)*.6+vago(p*2.7)*.4;
-      float fronte=apre*1.35-.2; float r=length(vQ-vec2(0.,.04))*1.25+n*.22; float vuoto=dentro*smoothstep(fronte+.01,fronte-.05,r);
-      vec3 gh=vec3(.55,.80,1.); float orlo=exp(-abs(s)*(150.-60.*apre)), fuori=exp(-max(-s,0.)*7.)*(1.-dentro), brucia=dentro*exp(-pow((r-fronte)/.045,2.))*step(.001,apre)*(1.-smoothstep(.85,1.,apre));
-      vec3 c=vec3(.0016,.0024,.004)+gh*(orlo*bagliore*1.1+fuori*bagliore*.07+brucia*vec3(.35,.62,.95)+dentro*bagliore*.05);
-      float a=1.-vuoto; gl_FragColor=vec4(c,clamp(a+orlo*bagliore*.8,0.,1.)); ${USCITA} }` })); buco.renderOrder = 0; lupo.add(buco);
+  const largaT = new T.DataTexture(Uint16Array.from(new Int16Array(largaB), (x) => T.DataUtils.toHalfFloat(x / 65534)), 192, 192, T.RedFormat, T.HalfFloatType); largaT.minFilter = largaT.magFilter = T.LinearFilter; largaT.needsUpdate = true;
+  const UP = { larga: { value: largaT }, ora: U.ora, apre: { value: 0 }, acceso: { value: 0 }, velo: { value: 1 }, ritira: { value: 0 }, fessura: { value: tr.fessura }, chiarore: { value: tr.chiarore }, muro: { value: tr.muro }, forma: { value: 0 }, scoppio: { value: 0 }, px: { value: 1 }, dito: { value: V(9, 9, 0) }, vis: { value: 1 } };
+  // una parete di cemento con spessore, tagliata a forma di lupo: dietro c'è la luce, poi la sala
+  const buco = new T.Mesh(new T.PlaneGeometry(24, 24), new T.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, uniforms: UP, vertexShader: `varying vec2 vQ; varying vec3 vC; void main(){vQ=position.xy;vC=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `
+    varying vec2 vQ; varying vec3 vC; uniform sampler2D fessura,larga,chiarore,muro; uniform float apre,acceso,velo,ritira,ora; ${RUMORE}
+    const float SP=.20; float LAB;
+    float bordo(vec2 p){ vec2 u=p/1.33473+.5, uc=clamp(u,0.,1.); float w=texture2D(larga,uc).r, s=mix((texture2D(fessura,uc).g-.5)*.10,w,smoothstep(.034,.046,abs(w))); return s-length(max(abs(u-.5)-.5,0.))*1.33+apre; }
+    float smusso(float z){ float k=1.-min(z/LAB,1.); return LAB*(1.-sqrt(max(0.,1.-k*k))); }
+    vec3 pietra(vec2 p){ return texture2D(muro,p/1.9+vec2(.5,-.126)).rgb; }
+    void main(){
+      LAB=mix(.009,.036,clamp(apre*8.,0.,1.)); vec2 q=vQ, sl=(q-vC.xy)/vC.z; float s0=bordo(q), aa=max(fwidth(s0),.0006); vec3 gh=vec3(.17,.40,1.), chiaro=vec3(.62,.85,1.);
+      vec4 lu=texture2D(chiarore,q*(.5/(.5+apre*.8))/2.66946+.5); float E=lu.r*lu.r, R=lu.g*lu.g, cuore=lu.b*lu.b;
+      float polv=.72+.56*vago(q*2.6+vec2(ora*.05,-ora*.09))*vago(q*6.1-vec2(ora*.07,ora*.04))*2.;
+      // faccia davanti: la luce striscia sul cemento
+      vec2 h=vec2(.012,0.); vec2 v=vec2(bordo(q+h.xy)-s0,bordo(q+h.yx)-s0); v/=length(v)+1e-4; vec3 m=pietra(q); float d=max(-s0-LAB,0.);
+      float cade=1.05*exp(-d/.022)+.42*exp(-d/.085)+.15*exp(-d/.26), rilievo=clamp(1.+dot((m.gb-.5)*2.,v)*2.6,.0,2.6), tono=m.r*m.r*2.3;
+      vec3 c=mix(gh,chiaro,.65*exp(-d/.028))*tono*rilievo*cade*.60*acceso+vec3(.0022,.0032,.0052)*tono;
+      float a=1.;
+      if(s0+LAB>-aa){
+        float z=0., zp=0., hp=s0+LAB, k=1.; bool preso=false;
+        if(s0<length(sl)*SP+.004) for(int i=1;i<=13;i++){ float f=float(i)/13.; z=SP*f*sqrt(f); k=bordo(q+sl*z)+smusso(z); if(k<0.){ z=mix(zp,z,clamp(hp/(hp-k),0.,1.)); preso=true; break; } zp=z; hp=k; }
+        vec2 P=q+sl*z; float sP=bordo(P); vec2 g=vec2(bordo(P+h.xy)-sP,bordo(P+h.yx)-sP); g/=length(g)+1e-4; vec2 g2=g*g;
+        // taglio nello spessore: più chiaro verso la luce, un filo acceso sullo spigolo smussato
+        vec3 t1=texture2D(muro,vec2(z,P.y)/1.1).rgb, t2=texture2D(muro,vec2(P.x,z)/1.1).rgb; float tl=dot(vec2(t1.r,t2.r),g2); float pr=z/SP, lab=1.-smoothstep(LAB*.35,LAB*1.15,z);
+        vec3 lato=mix(gh,chiaro,.25+.5*pr)*tl*tl*2.6*(.20+.95*pr*pr+.42*lab)*acceso+chiaro*(exp(-pow((z-LAB*.75)/(LAB*.55),2.))*.55)*acceso;
+        // oltre il taglio: prima luce piena con i tratti del lupo in pietra scura, poi si dirada dal centro
+        vec2 B=q+sl*SP; float sB=bordo(B); vec2 Bt=q+sl*SP*.45; vec2 ut=Bt/1.33473+.5; float occ=exp(-dot(vec2(abs(Bt.x)-.125,Bt.y-.045)/vec2(.105,.085),vec2(abs(Bt.x)-.125,Bt.y-.045)/vec2(.105,.085))), naso=exp(-dot(vec2(Bt.x,Bt.y+.235)/vec2(.12,.13),vec2(Bt.x,Bt.y+.235)/vec2(.12,.13)));
+        float via=smoothstep(0.,1.,clamp(ritira*2.1-1.1*max(occ,naso*.62),0.,1.))*.034, tr=(texture2D(fessura,clamp(ut,0.,1.)).b-.5)*.12+via, at=max(fwidth(tr),.0008), aperto=smoothstep(-at,at,tr);
+        float x=1.-velo, pieno=clamp(1.-x*(.95+3.2*max(sB-apre,0.)),0.,1.); pieno*=pieno*(3.-2.*pieno);
+        vec3 lampo=mix(vec3(.42,.86,1.7),vec3(1.75,2.05,2.4),clamp(cuore*1.55-.18,0.,1.))*(.8+.35*cuore)*acceso*mix(vec3(.10,.26,.62),vec3(1.),pieno);
+        float orla=exp(-max(sB,0.)/mix(.009,.028,velo))*.5*acceso; float pietraT=1.-aperto;
+        vec3 fondo=mix(vec3(.010,.016,.028)+lampo*exp(min(tr,0.)/.0035)*.16,lampo,aperto); float af=mix(pieno,1.,pietraT*(1.-smoothstep(.56,.84,ritira))); vec3 oltre=fondo*af+mix(gh,chiaro,.4)*orla*(1.-af);
+        float passa=preso?0.:smoothstep(-aa,aa*1.5,sB); vec3 dentro=mix(lato,oltre,passa); float ad=mix(1.,af,passa);
+        float e=smoothstep(-aa,aa,s0+LAB); c=mix(c,dentro,e); a=mix(1.,ad,e);
+      }
+      c+=gh*R*polv*.70*acceso*mix(velo*.3,.18+.82*velo,a);      // raggi nell'aria
+      gl_FragColor=vec4(c,a); ${USCITA} }` })); buco.renderOrder = 0; lupo.add(buco);
   const nP = piccolo ? 19000 : 30000, dP = new Float32Array(puntiLupo).subarray(0, nP * 4), gP = new T.BufferGeometry(), caso = new Float32Array(nP * 4); { let s = 77; const c = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < nP * 4; i++) caso[i] = c(); }
   gP.setAttribute("position", new T.BufferAttribute(new Float32Array(nP * 3), 3)); gP.setAttribute("d", new T.BufferAttribute(dP, 4)); gP.setAttribute("k", new T.BufferAttribute(caso, 4));
   const mP = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, uniforms: UP, vertexShader: `
-    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis; uniform vec3 dito;
+    attribute vec4 d,k; varying float vL; varying vec3 vC; uniform float ora,forma,scoppio,px,vis,acceso; uniform vec3 dito;
     vec3 onda(vec3 p){ return vec3(sin(p.y*3.1+ora*.35)+sin(p.z*5.3-ora*.21),sin(p.z*2.7+ora*.28)+sin(p.x*4.9+ora*.17),sin(p.x*3.3-ora*.31)+sin(p.y*5.7+ora*.24)); }
     void main(){ vec3 f=d.xyz; float an=k.x*6.2832, z=k.y*2.-1., rr=sqrt(1.-z*z), R=.35+1.25*pow(k.z,.6); vec3 sf=vec3(cos(an)*rr*1.15,z*1.1,sin(an)*rr*.9)*R;
       float q=clamp(forma*1.55-k.w*.55,0.,1.); q=q*q*q*(q*(q*6.-15.)+10.); float giro=(1.-q)*2.6; mat2 m=mat2(cos(giro),-sin(giro),sin(giro),cos(giro)); sf.xz=m*sf.xz; sf+=onda(sf*1.4)*.10;
       vec3 p=mix(sf,f,q); p+=onda(f*6.+k.x*4.)*.0022*q; p.z+=sin(q*3.1416)*.25*(k.z-.5);
       vec2 g=p.xy-dito.xy; float v=exp(-dot(g,g)*26.)*dito.z*q; p.xy+=normalize(g+1e-4)*v*.075*(.4+k.y); p.z+=v*.16*k.z;
-      float e=scoppio*scoppio; vec3 via=normalize(vec3(f.xy*1.6+(k.xy-.5)*.9,.5+k.z)); p+=via*e*(.25+1.5*k.w)+onda(f*3.+k.y)*e*.10;
+      float e=scoppio*scoppio, st=smoothstep(.62,1.,k.w)*acceso; vec3 via=normalize(vec3(f.xy*1.6+(k.xy-.5)*.9,.5+k.z)); p+=via*(e*(.12+.8*k.w)+st*(.03+.16*k.y))+onda(f*3.+k.y+ora*.05)*(e*.12+st*.06)+vec3(0.,st*.05,0.);
       vec4 w=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*w; float zz=-w.z; float gr=.0032+.0040*k.z*k.z; gl_PointSize=clamp(px*gr/zz,1.,px*.008);
-      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*luccica*(1.-smoothstep(.22,.9,scoppio))*smoothstep(.02,.12,zz)*vis; vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
+      float luccica=.72+.28*sin(ora*(1.+2.*k.x)+k.y*40.); vL=(mix(.5,d.w*1.55,q))*luccica*(1.-smoothstep(.15,.85,scoppio))*smoothstep(.02,.12,zz)*vis*mix(1.,mix(0.,.62,st),acceso); vC=mix(vec3(.42,.66,.92),vec3(.86,.95,1.),clamp(d.w*q+k.z*.25,0.,1.)); }`,
     fragmentShader: `varying float vL; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vL*(smoothstep(.5,.12,r)*.85+.5*smoothstep(.2,.0,r)),1.); ${USCITA} }` });
   const punti = new T.Points(gP, mP); punti.frustumCulled = false; punti.renderOrder = 1; lupo.add(punti);
 
@@ -367,8 +395,8 @@ async function avvia() {
     segui.ora += dt; segui.nato += dt; U.ora.value = segui.ora; const o = segui.ora;
     dito.x += (dito.tx - dito.x) * Math.min(1, dt * 3.5); dito.y += (dito.ty - dito.y) * Math.min(1, dt * 3.5); dito.f += (dito.tf - dito.f) * Math.min(1, dt * 4); dito.tf *= Math.exp(-dt * 1.2);
     // porta: entrata (6 → 18) e uscita (91 → 97)
-    const e = liscio(p, 5.5, 18.5), u = liscio(p, 90.5, 96.4), fine = p > 50, k = fine ? 1 - u : e, d0 = D0() * (fine ? (vert ? 1.55 : 1.34) : 1), d1 = .16, dist = d0 * Math.pow(d1 / d0, Math.pow(k, 1.35)), chiusa = k <= 0.0001, aperta = k > .9999;
-    UP.apre.value = fine ? tra(k, .06, .42) : tra(k, .16, .5); UP.bagliore.value = Math.max(tra(k, .02, .22), 0) * (1 - tra(k, .75, .95)); UP.scoppio.value = tra(k, fine ? .02 : .10, .78); UP.forma.value = fine ? 1 : clamp(segui.nato / 3.4); UP.vis.value = 1;
+    const dolce = (a, b) => { const t = clamp((p - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .4); }, e = dolce(5, 20), u = dolce(90.2, 96.6), fine = p > 50, k = fine ? 1 - u : e, d0 = D0() * (fine ? (vert ? 1.55 : 1.34) : 1), d1 = .16, dist = d0 * Math.pow(d1 / d0, Math.pow(k, 2.3)), chiusa = k <= 0.0001, aperta = k > .9999;
+    UP.acceso.value = fine ? 1 : Math.max(tremolo(tra(segui.nato, 3.3, 4.5)), tra(k, 0, .07)); UP.ritira.value = tra(k, .07, .36); UP.velo.value = 1 - (fine ? tra(k, .36, .66) : tra(k, .17, .46)); UP.apre.value = .15 * Math.pow(tra(k, .26, .80), 1.4); UP.scoppio.value = tra(k, .05, .55); UP.forma.value = fine ? 1 : clamp(segui.nato / 3.4); UP.vis.value = 1;
     const alza = (vert ? .16 : .24) * (1 - k) * (fine ? (vert ? 1.9 : 1.35) : 1), osc = 1 - k; lupo.rotation.y = dito.x * .12 * osc; lupo.rotation.x = -dito.y * .07 * osc;   // sempre di fronte: si muove solo se lo tocchi
    
     camP.position.set(0, .045 * k - alza, dist); camP.lookAt(0, .045 * k - alza, 0);
@@ -377,7 +405,7 @@ async function avvia() {
     // luci della sala
     testi(p, dt); const buio = 1 - liscio(p, 70.8, 72.4), acc = PEZZI.map((g, i) => (i ? Math.max(tremolo(tra(p, g.acceso, g.acceso + 2.4)), .11) : 1) * buio);
     alzate(buio, p); PEZZI[2].capo.material.uniforms.kProi.value = (1 - Math.pow(1 - sez[5].v, 2)) * buio;
-    U.on.value.set(...acc); U.led.value = buio; U.fronte.value = lerp(13, -37, liscio(p, 9, 23)); mVetro.uniforms.gelo.value = tra(p, 9, 34); const inFondo = liscio(p, 21, 25) * buio; pannelli[3].uniforms.acc.value = inFondo; pannelli[3].uniforms.cresce.value = 1; aloni[3].opacity = inFondo * .16; tinte[3].set(.95, 1.05, 1.15).multiplyScalar(inFondo); PEZZI.forEach((g, i) => { const v = acc[i]; pannelli[i].uniforms.acc.value = v; pannelli[i].uniforms.cresce.value = i ? liscio(p, g.acceso + .2, g.acceso + 4.5) : liscio(p, 12, 22); aloni[i].opacity = v * .12 * pannelli[i].uniforms.cresce.value; tinte[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(v * 1.2 * pannelli[i].uniforms.cresce.value); g.terra.uniforms.acc.value = v * (alto / largo < 1.95 && vert ? 1 - liscio(p, sez[2 + i].da - 2.6, sez[2 + i].da - .2) : 1); const w = g.capo.material.uniforms; w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(v); w.cBordo.value.copy(g.bordo).multiplyScalar(v); w.amb.value = .10; g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012; });
+    U.on.value.set(...acc); U.led.value = buio; U.fronte.value = lerp(13, -37, liscio(p, 7, 22)); mVetro.uniforms.gelo.value = tra(p, 9, 34); const inFondo = liscio(p, 21, 25) * buio; pannelli[3].uniforms.acc.value = inFondo; pannelli[3].uniforms.cresce.value = 1; aloni[3].opacity = inFondo * .16; tinte[3].set(.95, 1.05, 1.15).multiplyScalar(inFondo); PEZZI.forEach((g, i) => { const v = acc[i]; pannelli[i].uniforms.acc.value = v; pannelli[i].uniforms.cresce.value = i ? liscio(p, g.acceso + .2, g.acceso + 4.5) : liscio(p, 12, 22); aloni[i].opacity = v * .12 * pannelli[i].uniforms.cresce.value; tinte[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(v * 1.2 * pannelli[i].uniforms.cresce.value); g.terra.uniforms.acc.value = v * (alto / largo < 1.95 && vert ? 1 - liscio(p, sez[2 + i].da - 2.6, sez[2 + i].da - .2) : 1); const w = g.capo.material.uniforms; w.cLuce.value.copy(g.luce).lerp(C("#ffffff"), .55).multiplyScalar(v); w.cBordo.value.copy(g.bordo).multiplyScalar(v); w.amb.value = .10; g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012; });
 
     const inSport = p > 72.4, lx = dito.x * .22, ly = dito.y * .10; r.clear();
     if (!chiusa && p < 76 && buio > 0) {

@@ -8,6 +8,7 @@ Le frasi sono lettere 3D che si alzano dal pavimento (`frase`, `posa`, `alzate` 
 
 - `sito/`: la pagina (three.js 0.188, licenza MIT in `sito/lib/LICENZA-three.txt`).
 - `mostra.json`: misure del padiglione e posizioni dei capi usate per calcolare la luce.
+- `fessura.py`: ricava dal logo i materiali dell'ingresso: distanze dal bordo (`fessura.webp`, `fessura-larga.json`), luce sulla parete (`chiarore.webp`) e cemento (`muro.webp`).
 - `prepara.py`: ricava dalle foto dei capi i rilievi, i loghi, il lupo di punti e le texture. `prepara.py testo` converte i `.bin` in `.json`.
 - `luce/padiglione.py` e `luce/unisci.py`: costruiscono il padiglione, calcolano la luce con Blender e la uniscono in `sito/a/luci.webp` e `sito/a/luci-led.webp`.
 - `bosco/abeti.py`: i quattro abeti innevati (Blender); `bosco/unisci.py` li unisce in `sito/a/abeti.webp`.
@@ -15,6 +16,8 @@ Le frasi sono lettere 3D che si alzano dal pavimento (`frase`, `posa`, `alzate` 
 - `scatta.cjs`: immagini di controllo. `vivo.cjs`: prova con scorrimento vero e versione ferma. `registra.cjs`: fotogrammi per il video verticale (con un quinto argomento, per esempio `520-530`, rifà solo quelli).
 
 La versione precedente, con la sala in cemento, è nel commit 61505d7.
+
+Ingresso: una parete di cemento con spessore, tagliata a forma di lupo (`buco` in `sito/mostra.js`). La luce si accende da sola quando il lupo è formato; scorrendo si ritirano prima i peli, poi muso e naso, per ultimi gli occhi, poi la fessura si allarga e la telecamera passa. All'uscita succede il contrario.
 
 Telecamera: `binario` in `sito/mostra.js` liscia il percorso, così velocità, rotazione e campo visivo cambiano sempre piano; `peso` dà inerzia allo scorrimento. `camera.cjs` estrae il percorso e `misura.py` ne calcola velocità, rotazione e strappi.
 
