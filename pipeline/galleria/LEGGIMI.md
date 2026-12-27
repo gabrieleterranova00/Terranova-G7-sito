@@ -16,4 +16,8 @@ Le frasi sono lettere 3D che si alzano dal pavimento (`frase`, `posa`, `alzate` 
 
 La versione precedente, con la sala in cemento, è nel commit 61505d7.
 
+Telecamera: `binario` in `sito/mostra.js` liscia il percorso, così velocità, rotazione e campo visivo cambiano sempre piano; `peso` dà inerzia allo scorrimento. `camera.cjs` estrae il percorso e `misura.py` ne calcola velocità, rotazione e strappi.
+
+Nitidezza: `qualita` la abbassa solo mentre si scorre e solo se il telefono fatica, mai sotto 1,5. Da fermi è sempre piena. Se il browser concede 30 fotogrammi al secondo non lo scambia per lentezza. `prova-nitidezza.cjs` simula otto casi.
+
 Il pulsante Avvisami apre https://sevenfrost.it/.

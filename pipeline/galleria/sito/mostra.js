@@ -73,6 +73,8 @@ async function avvia() {
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.autoClear = false; r.setClearColor(0x020305, 1);
   const piccolo = Math.min(screen.width, screen.height) < 700, aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
 
+  // ogni quanto il browser concede un fotogramma, misurato a vuoto durante l'attesa (dentro altre pagine spesso sono 30 al secondo: non è lentezza)
+  const battiti = []; let ascolta = true; { let x = 0; const b = (t) => { if (x) battiti.push(t - x); x = t; if (ascolta) requestAnimationFrame(b); }; requestAnimationFrame(b); }
   const [sala, puntiLupo, geo, tr] = await (async () => {
     const G = ["polo", "tshirt", "maglione", "spalle"], imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), sagoma: trama("sagoma.png", { mip: false }) };
     for (const n of G) imm[n] = trama(n + ".webp", { colore: true, aniso }); for (const n of ["polo", "tshirt", "maglione"]) imm["scena-" + n] = trama("scena-" + n + ".webp", { colore: true, aniso }); for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
@@ -262,7 +264,7 @@ async function avvia() {
     const h = Math.min(massimo, parte * 2 * k * t * asp / Math.max(...F.R.map((q) => q.rap))); F.G.position.set(P.x, .012, P.z); F.G.rotation.y = Math.atan2(c[0] - P.x, c[2] - P.z);
     let dist = Math.hypot(c[0] - P.x, c[2] - P.z); const primo = dist; for (let i = F.R.length - 1; i >= 0; i--) { const q = F.R[i]; q.o.position.set(0, 0, primo - dist); q.o.scale.set(h * q.rap, h, h); const a = h * (F.stretto ? .84 : 1.02); dist = (dist + a * Math.cos(INCL)) * c[1] / Math.max(.3, c[1] - a * Math.sin(INCL)); }
   }
-  FR.grande.via = [24.9, 25.7]; FR.buio.via = [74.6, 75.3];   // spariscono prima che la telecamera ci passi sopra o che arrivi la maglia
+  FR.grande.via = [23.2, 24.3]; FR.polo.via = [35.6, 36.6]; FR.maglione.via = [60.2, 61]; FR.buio.via = [74.6, 75.3];   // spariscono prima che la telecamera ci passi sopra o che arrivi la maglia
   function alzate(luce, p) { for (const k in FR) { const F = FR[k], v = sez[F.sezione].v * (F.via ? 1 - liscio(p, ...F.via) : 1); F.G.visible = v > .002; if (F.G.visible) F.R.forEach((q, i) => { const x = clamp(v * (1 + .16 * (F.R.length - 1)) - i * .16), e = 1 - Math.pow(1 - x, 3); q.o.rotation.x = -Math.PI / 2 + INCL * e; q.m.uniforms.vis.value = tra(x, 0, .45) * (F.sc === scura ? luce : 1); }); } }
 
   // ---------------------------------------------------------------- il lupo di punti e la porta a forma di lupo
@@ -311,30 +313,40 @@ async function avvia() {
     for (let c = 0; c < D; c++) { const y = K.map((k) => k[1][c]), s = [], m = []; for (let i = 0; i < n - 1; i++) s.push((y[i + 1] - y[i]) / (X[i + 1] - X[i])); m[0] = s[0]; m[n - 1] = s[n - 2]; for (let i = 1; i < n - 1; i++) { const a = X[i] - X[i - 1], b = X[i + 1] - X[i]; m[i] = s[i - 1] * s[i] <= 0 ? 0 : 3 * (a + b) / ((2 * b + a) / s[i - 1] + (b + 2 * a) / s[i]); } M.push([y, m]); }
     return (x) => { x = clamp(x, X[0], X[n - 1]); let i = 0; while (i < n - 2 && x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t; return M.map(([y, m]) => (2 * t3 - 3 * t2 + 1) * y[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * y[i + 1] + (t3 - t2) * h * m[i + 1]); };
   }
+  // come una carrellata vera: la curva viene lisciata, così velocità, rotazione e campo visivo cambiano sempre con dolcezza
+  function binario(K, sig) {
+    const c = curva(K), da = K[0][0], a = K[K.length - 1][0], F = .1, n = Math.round((a - da) / F) + 1, R = Math.ceil(sig * 3 / F), W = Array.from({ length: 2 * R + 1 }, (_, j) => Math.exp(-.5 * Math.pow((j - R) * F / sig, 2))), som = W.reduce((x, y) => x + y, 0), G = Array.from({ length: n }, (_, k) => c(da + k * F)), p0 = G[0], p1 = G[1];
+    const prendi = (k) => k < 0 ? p0.map((v, j) => v + (p1[j] - v) * k) : G[Math.min(n - 1, k)], L = G.map((_, k) => { const o = p0.map(() => 0); for (let j = 0; j < W.length; j++) { const q = prendi(k + j - R), w = W[j] / som; for (let m = 0; m < o.length; m++) o[m] += q[m] * w; } return o; });
+    return (x) => { const f = clamp((x - da) / F, 0, n - 1.001), k = Math.floor(f), t = f - k; return L[k].map((v, m) => v + (L[k + 1][m] - v) * t); };
+  }
   const pettoDi = (g) => { const u = g.capo.material.uniforms.dove.value; return V((u.x - .5) * g.px / 1280 * ALTO, (u.y - .5) * ALTO, .055 * ALTO).applyAxisAngle(V(0, 1, 0), g.yaw).add(V(g.x, YC, g.z)); };
   function prepara() {
     const t = Math.tan(FOV * Math.PI / 360), D = Math.max(ALTO / (2 * t * (vert ? .60 : .72)), 2.1 / (2 * t * asp * (vert ? .88 : .5))), K = [], a = (p, x, y, z, tx, ty, tz, fov = 0) => K.push([p, [x, y, z, tx, ty, tz, FOV + (vert ? fov : fov * .3)]]);
-    const Dv = Math.max(ALTO / (2 * t * (vert ? .54 : .50)), 2.1 / (2 * t * asp * (vert ? .74 : .5))), ferma = (g, p0, p1, lato) => { const n = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)), giu = vert ? -.42 : -.60, sp = vert ? 0 : -.35; const m = V(g.x, YC + giu, g.z).addScaledVector(lx, sp); const c0 = V(g.x, 0, g.z).addScaledVector(n, Dv + .45).addScaledVector(lx, lato * .85 + sp * .4), c1 = V(g.x, 0, g.z).addScaledVector(n, Dv - .35).addScaledVector(lx, -lato * .35 + sp * .4); a(p0, c0.x, 1.55, c0.z, m.x, m.y, m.z); a(p1, c1.x, 1.62, c1.z, m.x, m.y, m.z); };
+    const Dv = Math.max(ALTO / (2 * t * (vert ? .54 : .50)), 2.1 / (2 * t * asp * (vert ? .74 : .5))), ferma = (g, p0, p1, lato) => { const n = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)), giu = vert ? -.42 : -.60, sp = vert ? 0 : -.35; const m = V(g.x, YC + giu, g.z).addScaledVector(lx, sp); const c0 = V(g.x, 0, g.z).addScaledVector(n, Dv + (vert ? 1.5 : 1.0)).addScaledVector(lx, lato * .18 + sp * .4), c1 = V(g.x, 0, g.z).addScaledVector(n, Dv - .25).addScaledVector(lx, -lato * .10 + sp * .4); a(p0, c0.x, 1.62, c0.z, m.x, m.y, m.z, vert ? 3 : 0); a(p1, c1.x, 1.60, c1.z, m.x, m.y, m.z); };
     const [A, B, M] = PEZZI, L = pettoDi(M), nM = versore(M), lM = V(Math.cos(M.yaw), 0, -Math.sin(M.yaw)), dm = .15 / (2 * t * (vert ? .34 : .5)), q0 = L.clone().addScaledVector(nM, dm * 1.35).addScaledVector(lM, .16), q1 = L.clone().addScaledVector(nM, dm).addScaledVector(lM, -.10), gM = dm * t * (vert ? .22 : .16);
     for (const g of PEZZI) { const l = g.n === "maglione" ? 2.0 : 1.75; g.scritta.scale.set(l, l, 1); g.scritta.position.set(g.x, .006, g.z).addScaledVector(versore(g), vert ? .22 : .30); }
-    a(6, 0, 1.8, 11.4, 0, 2.0, -9, 24); a(15, 0, 1.75, 8.4, 0, 1.9, -9, 24); a(18.6, 0, 1.75, 6.7, 0, 1.8, -9, 22); a(24.6, .05, 1.7, 5.4, vert ? -.3 : -.2, 1.8, -9, 20);
-    ferma(A, 30, 36.2, 1); vert ? (a(39.6, 1.25, 1.62, A.z + 1.6, 3.5, 2.0, A.z - 3.6, 22), a(42.2, .9, 1.6, A.z - 1.2, B.x + .7, 1.9, B.z, 16)) : a(40.6, 1.95, 1.58, A.z + .6, B.x - .2, 1.8, B.z, 14);
-    ferma(B, 45, 50, -1); vert ? (a(52.8, -1.25, 1.62, B.z + 1.6, -3.5, 2.0, B.z - 3.6, 22), a(55, -.9, 1.6, B.z - 1.2, M.x - .7, 1.9, M.z, 16)) : a(53.6, -1.95, 1.58, B.z + .5, M.x + .1, 1.8, M.z, 14);
-    ferma(M, 57.6, 60.6, 1); a(66, q0.x, q0.y + .03, q0.z, L.x, L.y - gM, L.z); a(71.5, q1.x, q1.y - .02, q1.z, L.x, L.y - gM, L.z); strada = curva(K); strada.D = D; strada.t = t; strada.fila = Dv;
+    a(6, 0, 1.8, 11.4, 0, 2.0, -9, 22); a(15, 0, 1.76, 7.5, 0, 1.92, -9, 20); a(24, 0, 1.70, 3.6, vert ? -.35 : -.25, 1.80, -9, 13);
+    ferma(A, 30, 36.5, 1); a(41.8, .42, 1.62, A.z, vert ? 1.15 : .9, 1.80, B.z + .8, 8);
+    ferma(B, 44, 50, -1); a(55.2, -.42, 1.62, B.z, vert ? -1.05 : -.9, 1.80, M.z + .8, 8);
+    ferma(M, 57.4, 60.4, 1); { const v = (p, k, l) => { const q = L.clone().addScaledVector(nM, k).addScaledVector(lM, l); a(p, q.x, q.y + .02, q.z, L.x, L.y - gM, L.z); }; v(63.2, 2.7, .12); v(65.4, 1.05, .09); v(67, dm * 1.22, .05); v(71.5, dm, -.03); }
+    strada = binario(K, 1.25); strada.D = D; strada.t = t; strada.fila = Dv;
     const corto = vert && alto / largo < 1.95, S = (F, p, y, parte, mx) => { const k = strada(p); posa(F, k, k.slice(3), k[6], y, parte, mx); };
-    S(FR.grande, 21.5, vert ? -.70 : -.78, vert ? .73 : .30); S(FR.polo, 33.5, vert ? -.82 : -.93, vert ? .80 : .24); S(FR.tshirt, 47.5, vert ? -.82 : -.93, vert ? .40 : .13); S(FR.maglione, 59.2, vert ? -.82 : -.93, vert ? .60 : .19);
+    S(FR.grande, 21.5, vert ? -.62 : -.70, vert ? .68 : .28); S(FR.polo, 35, vert ? -.82 : -.93, vert ? .74 : .24); S(FR.tshirt, 48.6, vert ? -.82 : -.93, vert ? .40 : .13); S(FR.maglione, 59.8, vert ? -.82 : -.93, vert ? .58 : .19);
     const cT = vert ? INCH : AVORIO; FR.tshirt.R[0].m.uniforms.fronte.value = cT[0]; FR.tshirt.R[0].m.uniforms.fianco.value = cT[1];   // sul telefono il pavimento lì è chiaro, sul computer è scuro
     const b = vistaSport(74, 0, 0, 0), q = vistaSport(81, 0, 0, 0), e = vistaSport(89, 0, 0, 0); posa(FR.buio, b.c, b.m, FOV, vert ? -.42 : -.50, vert ? .76 : .36); posa(FR.sport, q.c, q.m, FOV, vert ? -.86 : -.88, vert ? .84 : .34); posa(FR.scegli, e.c, e.m, FOV, vert ? -.84 : -.80, vert ? .62 : .24);
     // nel primo piano non c'è pavimento: la frase è luce proiettata sulla maglia
     const M0 = M.capo.material.uniforms, vH = 2 * dm * t, wP = (vert ? .74 : .30) * vH * asp / ALTO; M0.dProi.value.set(M0.dove.value.x, M0.dove.value.y - (gM + (vert ? .60 : .66) * vH / 2) / ALTO, wP, wP / proiezione[1]);
   }
+  function scala() {
+    r.setPixelRatio(ris); r.setSize(largo, alto, false); const s = (piccolo ? .5 : .55) * Math.min(1, ris / 1.5 + .2); rt.setSize(Math.round(largo * ris * s), Math.round(alto * ris * s)); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); polvere.uniforms.px.value = fiocchi.uniforms.px.value = alto * ris / (2 * Math.tan(cam.fov * Math.PI / 360));
+  }
   function misura() {
     largo = tel.clientWidth || innerWidth; alto = tel.clientHeight || innerHeight; asp = largo / alto; vert = asp < .9; FOV = vert ? 50 : 38; cam.aspect = camP.aspect = asp; cam.fov = FOV; cam.updateProjectionMatrix(); camP.updateProjectionMatrix();
-    r.setPixelRatio(ris); r.setSize(largo, alto, false); const s = (piccolo ? .5 : .55) * Math.min(1, ris / 1.5 + .2); rt.setSize(Math.round(largo * ris * s), Math.round(alto * ris * s)); UP.px.value = alto * ris / (2 * Math.tan(20 * Math.PI / 180)); polvere.uniforms.px.value = fiocchi.uniforms.px.value = alto * ris / (2 * Math.tan(FOV * Math.PI / 360));
+    scala();
     const larga = vert ? .76 : 1.16; U.mezzo.value = PAD.x * larga; corpo.scale.x = linee.scale.x = vetroF.scale.x = larga; vetri.forEach((v, i) => { v.position.x = (i ? 1 : -1) * PAD.x * larga; });   // più stretto in verticale, più largo sul computer
     prepara();
   }
-  let ris = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, 2);
+  const piena = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, piccolo ? 2.5 : 2); let ris = piena;   // nitidezza piena; si abbassa solo se serve davvero (vedi in fondo)
 
   // testi: ogni parola sale dalla sua riga
   const sez = $$("main section").map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2):not(.solo-piatto)", s), v: 0, su: 1 }; });
@@ -349,7 +361,7 @@ async function avvia() {
   const tremolo = (x) => x <= 0 ? 0 : x >= 1 ? 1 : [0, .9, .1, .05, .7, .15, .85, .5, 1][Math.floor(x * 8.999)] * (.6 + .4 * x);
   const dito = { x: 0, y: 0, tx: 0, ty: 0, f: 0, tf: 0 }; const raggio = new T.Raycaster(), piano = new T.Plane(V(0, 0, 1), 0), colpo = V(0, 0, 0);
   const D0 = () => vert ? Math.max(1.02 * Math.max(1, 2.12 * asp) / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
-  const segui = { p: 0, mira: 0, ora: 0, nato: 0 };
+  const segui = { v: 0, p: 0, mira: 0, ora: 0, nato: 0 };
 
   function disegna(p, dt) {
     segui.ora += dt; segui.nato += dt; U.ora.value = segui.ora; const o = segui.ora;
@@ -369,7 +381,7 @@ async function avvia() {
 
     const inSport = p > 72.4, lx = dito.x * .22, ly = dito.y * .10; r.clear();
     if (!chiusa && p < 76 && buio > 0) {
-      const c = strada(p), vicino = 1 - .86 * liscio(p, 61.5, 66); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .05) * vicino, c[1] + (ly + Math.sin(o * .43) * .03) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
+      const c = strada(p), vicino = 1 - .86 * liscio(p, 61.5, 66); cam.position.set(c[0] + (lx + Math.sin(o * .31) * .025) * vicino, c[1] + (ly + Math.sin(o * .43) * .015) * vicino, c[2]); cam.lookAt(c[3], c[4], c[5]); obiettivo(c[6]); cam.updateMatrixWorld();
       rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; fiocchi.visible = !n; for (const g of PEZZI) g.scritta.visible = !n; }); r.render(scura, cam);
     } else if (inSport && p < 96.6) { obiettivo(FOV); sportiva(p, o, lx, ly); }
     if (!aperta || p < 6) { r.clearDepth(); r.render(porta, camP); }
@@ -404,15 +416,31 @@ async function avvia() {
   addEventListener("pointerdown", (ev) => { dito.x = dito.tx = ev.clientX / largo * 2 - 1; dito.y = dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
   if (matchMedia("(pointer: coarse)").matches) addEventListener("pointerup", () => { dito.tx = dito.ty = 0; }, { passive: true });
   misura(); let vecchia = largo; addEventListener("resize", () => { if (innerWidth !== vecchia || Math.abs((tel.clientHeight || innerHeight) - alto) > 2) { vecchia = innerWidth; misura(); } });
-  { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); $("#velo").style.backgroundImage = `url(${c.toDataURL()})`; }
+  { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); $("#velo").style.backgroundImage = `url(${c.toDataURL()})`; $("#velo").style.backgroundSize = 160 / Math.min(devicePixelRatio || 1, 2) + "px"; }
   disegna(letto(), 0); // prepara gli shader prima di togliere l'attesa
   if (!prova) { for (const p of [20, 88]) disegna(p, 0); }
   segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
-  if (prova) { window.mostra = { disegna, segui, dito, T }; return; }
-  let prima = performance.now(), somma = 0, conta = 0; const minima = 1;
+  if (prova) { window.mostra = { disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
+  // la telecamera ha peso: parte e si ferma piano, e un colpo di dito non la fa schizzare
+  function peso(tempo) {
+    for (let resta = Math.min(.4, tempo); resta > 1e-4; resta -= .02) { const dt = Math.min(.02, resta), w = 5, d = segui.mira - segui.p, m = 7 + .6 * Math.abs(d); segui.v = clamp(segui.v + (w * w * d - 2 * w * segui.v) * dt, -m, m); segui.p = clamp(segui.p + segui.v * dt, 0, 100); }
+    if (Math.abs(segui.mira - segui.p) < .003 && Math.abs(segui.v) < .02) { segui.p = segui.mira; segui.v = 0; }
+  }
+  let prima = performance.now();
+  // nitidezza: si abbassa mentre si scorre solo se il telefono fatica, mai sotto 1,5; se abbassarla non aiuta torna piena. Da fermi è sempre piena
+  ascolta = false; battiti.sort((a, b) => a - b); const passo = battiti.length > 7 ? battiti[Math.floor(battiti.length * .3)] : 17, soglia = Math.max(24, Math.min(passo, 40) * 1.4), minima = Math.min(piena, 1.5); let buona = piena, tempi = [], eraM = 0, inutili = 0, salite = 0, quieto = 0, libera = false;
+  const metti = (v) => { if (Math.abs(v - ris) > .01) { ris = v; scala(); tempi = []; } };
+  function qualita(ms, dt) {
+    quieto = Math.abs(segui.mira - segui.p) < .02 && Math.abs(segui.v) < .06 ? quieto + dt : 0; if (libera) return;
+    if (quieto > .35) return metti(piena); metti(buona);
+    if (ms > 200 || segui.nato < 1.5) return; tempi.push(ms); if (tempi.length < 40) return; const m = tempi.sort((a, b) => a - b)[20]; tempi = [];
+    if (eraM && m > eraM * .88) inutili++; else if (eraM) inutili = 0;
+    if (inutili > 1) { buona = piena; libera = true; return metti(piena); }   // non è colpa della nitidezza
+    eraM = 0; if (m > soglia && buona > minima + .01) { eraM = m; buona = Math.max(minima, buona * .82); } else if (m < soglia * .74 && buona < piena && salite < 2) { salite++; buona = Math.min(piena, buona * 1.15); }
+  }
   r.setAnimationLoop((ora) => {
-    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); segui.mira = letto(); segui.p += (segui.mira - segui.p) * (1 - Math.exp(-dt * 4.6)); if (Math.abs(segui.mira - segui.p) < .002) segui.p = segui.mira; disegna(segui.p, dt);
-    if (ms < 200 && segui.nato > 1) { somma += ms; if (++conta === 45) { const m = somma / conta; somma = conta = 0; if (m > 24 && ris > minima) { ris = Math.max(minima, ris * .8); misura(); } } }
+    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); segui.mira = letto(); peso(ms / 1000); disegna(segui.p, dt);
+    qualita(ms, dt);
   });
 }
 if (matchMedia("(prefers-reduced-motion: reduce)").matches && !prova) piatto(); else avvia().catch((e) => { console.error(e); piatto(); });
