@@ -31,7 +31,11 @@ const N = "#0f1c33", G = "#3d9bd8", ORO = "#cba45c", SAGOMA = (() => { const p =
 const ALA = "M-58,-42C-150,-70 -230,-152 -300,-140C-334,-132 -334,132 -300,140C-230,152 -150,70 -58,42Z", ALA2 = ALA.replace(/-?\d+(?=,)/g, (x) => -x);
 const PIEGHE = "M-66,-14C-130,-24 -180,-48 -222,-74M-66,14C-130,24 -180,48 -222,74M66,-14C130,-24 180,-48 222,-74M66,14C130,24 180,48 222,74";
 const rullo = (id, y, da, a) => `<div class="anni" style="top:${y}px">ANNI</div><div class="rullo" id="${id}" style="top:${y + 96}px"><div>${Array.from({ length: a - da + 1 }, (_, i) => `<b>${da + i}</b>`).join("")}</div></div>`;
-const MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
+// caratteri senza contorni sovrapposti: unisci.py li prepara una volta (forme.json)
+await fs.writeFile(path.join(W, "forme-grezze.json"), JSON.stringify(FORME)); const UNITE = JSON.parse(await fs.readFile(path.join(QUI, "forme.json")).catch(() => "{}")); for (const f in UNITE) for (const c in UNITE[f]) if (FORME[f]?.g[c]) FORME[f].g[c].d = UNITE[f][c];
+const PAP = JSON.parse(await fs.readFile(path.join(W, "foto/papillon.json"))), GAR = JSON.parse(await fs.readFile(path.join(W, "foto/garage.json")));
+for (const f of ["papillon", "garage-buco", "porta", "interno", "pizza"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
+const SG = .62, GX = -500, GY = 6832, MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
 const YG = 11080, CX = 150, CY = 140;   // griglia delle magliette
 const XMIA = 2 * CX, YMIA = YG - 5 * CY;   // la mia: una sola, azzurra, in mezzo a tutte
 const CAMPO = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${CX}' height='${CY}' viewBox='-75 -70 150 140'><path d='${MAGLIA}' fill='#b9cfe0'/></svg>`)}")`;
@@ -99,6 +103,10 @@ svg{overflow:visible}
 #luce{position:absolute;left:100px;top:0;width:880px;height:0;opacity:0}#luce i{position:absolute;left:0;top:-3px;width:880px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(143,205,240,0),#cfeaff 14%,#fff 50%,#cfeaff 86%,rgba(143,205,240,0));box-shadow:0 0 14px rgba(143,205,240,.9),0 0 46px rgba(89,177,232,.7)}
 #nome{position:absolute;left:0;top:1236px;width:1080px;text-align:center}#nome img{width:800px;height:auto}
 #invito{position:absolute;left:0;top:1376px;width:1080px;text-align:center;font:44px/60px "D";color:#a9cbe4;opacity:0}#invito b{font:900 48px/60px "M";color:#fff}
+#mondo img{display:block}#pap-foto,#pizza{position:absolute}
+#garage{position:absolute;transform-origin:0 0}#garage>img{position:absolute;left:0;top:0}#vano{position:absolute;inset:0}#dentro{position:absolute}#porta{position:absolute}
+#notte{position:absolute;inset:0;background:#0a1220;opacity:.86}
+#ago-m{position:absolute;left:318px;top:250px;width:64px;height:150px;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent)}#ago-m img{position:absolute;left:-318px;top:-250px}
 </style></head><body>
 <div id="root" data-composition-id="video" data-start="0" data-duration="${FINE}" data-width="1080" data-height="1920" data-fps="60">
 <audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE}" data-track-index="3"></audio>
@@ -110,12 +118,15 @@ svg{overflow:visible}
 <svg id="linee" width="10" height="10" style="left:0;top:0"></svg>
 
 <svg id="papillon" width="10" height="10" style="left:0;top:3860px"><defs><pattern id="pois" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="${N}"/><circle cx="11" cy="11" r="5" fill="#8fcdf0"/><circle cx="33" cy="33" r="5" fill="#8fcdf0"/></pattern><clipPath id="sale"><rect id="sale-r" x="-340" y="-170" width="680" height="340"/></clipPath></defs>
-<g fill="none" stroke="${N}" stroke-width="9" stroke-linejoin="round">${[ALA, ALA2, "M-36,-66H36A26,26 0 0 1 62,-40V40A26,26 0 0 1 36,66H-36A26,26 0 0 1 -62,40V-40A26,26 0 0 1 -36,-66Z"].map((d) => `<path class="tratto pap" pathLength="1000" d="${d}"/>`).join("")}</g>
+<g fill="none" stroke="${N}" stroke-width="9" stroke-linejoin="round">${PAP.map((p) => `<path class="tratto pap" pathLength="1000" transform="translate(${-768 * .463},${-380 * .463}) scale(.463)" vector-effect="non-scaling-stroke" d="M${p.map((v) => v.join()).join("L")}Z"/>`).join("")}</g>
 <path id="cucito" fill="none" d="M-400,230C-250,150 -130,250 0,196C130,142 250,246 420,170"/><g id="punti" fill="none" stroke="${G}" stroke-width="9" stroke-linecap="round"></g>
 </svg>
 
 <div class="foglio" id="contratto" style="left:-400px;top:5150px;width:680px;height:600px"><svg width="680" height="600"><text x="56" y="104" font-family="M" font-weight="900" font-size="56" fill="${N}">ACCORDO</text><text x="56" y="172" font-family="M" font-weight="900" font-size="56" fill="${G}">CON L'NBA</text><g stroke="#d5dee7" stroke-width="16" stroke-linecap="round"><path d="M64,250H590M64,296H540M64,342H600M64,388H430"/></g><path d="M64,528H420" stroke="${N}" stroke-width="4"/><path id="firma" class="tratto" pathLength="1000" transform="translate(74,430) scale(1.15)" d="M0,60C20,-30 60,-40 50,30C45,80 20,90 30,50C45,0 90,10 80,50C78,70 100,70 110,40C120,15 140,20 135,50C132,70 155,65 165,45C180,15 200,30 190,55C185,75 230,60 300,20" fill="none" stroke="${G}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
+<img id="pap-foto" src="assets/papillon.png" alt="" style="left:${-768 * .463}px;top:${3860 - 380 * .463}px;width:${1642 * .463}px">
+<div id="garage" style="left:${GX}px;top:${GY}px;width:${GAR.w}px;height:${GAR.h}px;transform:scale(${SG})"><div id="vano" style="clip-path:polygon(${GAR.porta.map((v) => v.map((n) => n.toFixed(1) + "px").join(" ")).join(",")})"><div id="dentro" style="left:${GAR.x0 - 12}px;top:${GAR.y0 - 12}px"><img src="assets/interno.png" alt=""><div id="ago-m"><img src="assets/interno.png" alt=""></div></div><div id="notte"></div><img id="porta" src="assets/porta.png" alt="" style="left:${GAR.x0}px;top:${GAR.y0}px"></div><img src="assets/garage-buco.png" alt=""></div>
+<img id="pizza" src="assets/pizza.png" alt="" style="left:${(GX + 305 * SG - 87 - 61 * .552).toFixed(1)}px;top:${(GY + 603 * SG + 64 - 61 * .552).toFixed(1)}px;width:${(840 * .552).toFixed(1)}px">
 <svg id="griglia" width="10" height="10" style="left:0;top:0"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${y}H470"/>`).join("")}</g>${Array.from({ length: 9 }, (_, i) => `<text class="tacca" x="${-440 + i * 104.6}" y="9312" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 8 ? G : "#8b9aac"}">${i}</text>`).join("")}</svg>
 <svg id="cima" width="10" height="10" style="left:410px;top:8300px"><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle id="perno" r="26" fill="${G}" stroke="#fff" stroke-width="8"/></svg>
 
@@ -183,6 +194,10 @@ disegna(v1,V1[0],V1[1],"sine.inOut");
 gsap.set(["#mia-p","#mia-o","#perno",".cerchio"],{transformOrigin:"50% 50%"});tl.to(".pap",{opacity:0,duration:.3},F.a1[0]+2.3);
 // ---- 2. nove anni, l'ago e il papillon; quindici anni, l'accordo
 
+const cuce=F.a1[0]+1.5;tl.fromTo("#pap-foto",{clipPath:"inset(-20px 100% -20px 0%)"},{clipPath:"inset(-20px 0% -20px 0%)",duration:1.05,ease:"sine.inOut"},cuce);
+const apre=F.b1[0]+1.15;tl.set("#garage",{opacity:0},0);tl.set("#garage",{opacity:1},F.b1[0]-.6);tl.to("#porta",{y:-760,duration:.95,ease:"power2.inOut"},apre);tl.to("#notte",{opacity:0,duration:.7,ease:"power2.inOut"},apre+.1);tl.fromTo("#dentro",{x:-16,scale:1.05},{x:10,scale:1.05,duration:2.4,ease:"sine.out"},apre);
+for(let i=0;i<26;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.inOut"},apre+.35+i*.055);
+tl.set("#pizza",{opacity:0},0);tl.set("#pizza",{opacity:1},F.b1[0]+.5);tl.fromTo("#pizza",{x:1000,rotation:26},{x:0,rotation:0,duration:.8,ease:"power4.out"},F.b1[0]+.5);
 tl.fromTo(".pap",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.8,ease:"power2.inOut",stagger:.08},F.a1[0]+.85);
 disegna(v2,V2[0],F.b1[0]-V2[0]+.35,"sine.inOut");
 tl.fromTo("#contratto",{x:700,rotation:16,rotationY:-50,transformPerspective:1600,opacity:0},{x:0,rotation:-4,rotationY:0,opacity:1,duration:.85,ease:"power4.out"},F.a2[0]+.35);
@@ -233,7 +248,7 @@ const lungo=(e,n)=>{const l=e.getTotalLength();return Array.from({length:n+1},(_
 const TRATTI=[[.95,1.15],[2.13,.24],[2.42,.32]].map(([a,d])=>[F.i2[0]+a,d]),PUNTI={cucito:lungo($("#cucito"),200),firma:ruota(lungo($("#firma"),160).map(([x,y])=>[-400+74+x*1.15,5150+430+y*1.15]),-60,5450,-4),g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x,y])=>[-430+224+x*411/595,20140+280+y*411/595]),0,20700,-3))};
 // ---- lettere 3D
 const giro=(t0,d,n)=>(t)=>n*E("back.out(1.1)")(clamp((t-t0)/d)),SOLDI=(t)=>Math.round(1e9*E("power3.in")(clamp((t-F.b2[0]-.75)/1.35))).toLocaleString("it-IT",{useGrouping:"always"})+" $";
-const anni=(y,da,a,dura,t0)=>({x:-436,y,dura,gira:[[-9,20],[5,-10]],righe:[{testo:"ANNI",font:"N",corpo:104,tinta:"ghiaccio",dopo:.85,dopo0:.15},{testo:"",font:"I",corpo:560,spazio:-.05,tinta:"navy",spesso:.16,valori:Array.from({length:a-da+1},(_,i)=>da+i),rullo:giro(t0,.95,a-da)}]});
+const anni=(y,da,a,dura,t0)=>({x:-436,y,dura,gira:[[-9,20],[5,-10]],righe:[{testo:"ANNI",font:"N",corpo:104,tinta:"ghiaccio",dopo:.85,dopo0:.15},{testo:"",font:"I",corpo:560,spazio:-.05,tinta:"cuoio",spesso:.16,valori:Array.from({length:a-da+1},(_,i)=>da+i),rullo:giro(t0,.95,a-da)}]});
 const SCRITTE=[
  {x:-448,y:-800,dura:[.02,F.h2[0]+.2],esce:.25,ombra:0,su:40,gira:[[-16,20],[4,-9]],righe:[{testo:"NON STAI COMPRANDO",font:"N",corpo:71,tinta:"neve",dopo:.5,passo:.014},{testo:"UN MAGLIONE.",font:"N",corpo:112,tinta:"neve",dopo0:.5}]},
  {x:0,centro:1,y:300,dura:[F.h2[0]+.55,F.h3[0]+.02],esce:.22,ombra:.55,su:40,gira:[[-14,12],[3,-7]],righe:[{testo:"STAI COMPRANDO",font:"N",corpo:62,tinta:"neve",dopo:.75,passo:.016},{testo:"come ti fa sentire.",font:"C",corpo:128,tinta:"argento",dopo0:.4,passo:.022}]},
@@ -242,7 +257,7 @@ const SCRITTE=[
  anni(2915,1,9,[F.a1[0]-1,F.a2[0]],F.a1[0]-.35),anni(4515,9,15,[F.a2[0]-.7,F.b1[0]+.1],F.a2[0]-.2),anni(6295,15,19,[F.b1[0]-.7,F.b2[0]],F.b1[0]-.3),
  {x:-456,y:8405,dura:[F.b2[0]+.12,F.c1[0]+.1],righe:[{testo:"OTTO ANNI",font:"N",corpo:100,tinta:"navy",dopo:.45,passo:.02},{testo:"DOPO",font:"N",corpo:100,tinta:"ghiaccio",dopo0:.35}]},
  {x:-470,y:9428,dura:[F.b2[0]+.6,F.c1[0]+.3],gira:[[-10,8],[2,-4]],righe:[{testo:"",largo:940,font:"N",corpo:108,spazio:-.03,tinta:"navy",numero:SOLDI}]},
- {x:-470,y:10062,dura:[F.c1[0]-.04,F.c2[0]+.2],esce:.3,righe:[{testo:"DUE FRATELLI.",font:"N",corpo:106,tinta:"navy",dopo:.95,passo:.018},{testo:"150 £",font:"I",corpo:330,spazio:-.05,tinta:"navy",spesso:.18,dopo:.42,dopo0:.8,passo:.05},{testo:"25 MAGLIETTE.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:2.05,passo:.018}]},
+ {x:-470,y:10062,dura:[F.c1[0]-.04,F.c2[0]+.2],esce:.3,righe:[{testo:"DUE FRATELLI.",font:"N",corpo:106,tinta:"navy",dopo:.95,passo:.018},{testo:"150 £",font:"I",corpo:330,spazio:-.05,tinta:"cuoio",spesso:.18,dopo:.42,dopo0:.8,passo:.05},{testo:"25 MAGLIETTE.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:2.05,passo:.018}]},
  {fisso:1,centro:1,x:0,y:300,dura:[F.c2[0]+.5,TAGLIO-.5],esce:.25,ombra:.42,gira:[[-14,14],[4,-10]],righe:[{testo:"DECINE",font:"I",corpo:150,tinta:"navy",dopo:.35,passo:.03},{testo:"DI MILIONI",font:"I",corpo:150,tinta:"ghiaccio",dopo0:.2,passo:.03}]},
  {centro:1,x:0,y:17640,dura:[TAGLIO+.01,F.i2[0]+.75],ombra:.35,gira:[[-18,26],[3,-12]],righe:[{testo:"IO",font:"I",corpo:560,tinta:"neve",spesso:.24,dopo:.26,passo:.07},{testo:"HO 18 ANNI.",font:"N",corpo:130,tinta:"cielo",dopo0:.38,passo:.024}]},
  {fisso:1,centro:1,x:0,y:110,dura:[F.p1[0]+.04,F.p2[0]-.08],ombra:.4,gira:[[-14,14],[3,-8]],righe:[{testo:"Linea",font:"C",corpo:140,tinta:"argento",dopo:.6,passo:.03},{testo:"elegante",font:"C",corpo:140,tinta:"argento",dopo0:.24,passo:.03}]},
