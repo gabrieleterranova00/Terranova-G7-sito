@@ -6,13 +6,16 @@
 #invito{position:absolute;left:0;top:1378px;width:1080px;text-align:center}
 #pill{display:inline-block;padding:33px 112px 36px;border-radius:99px;background:#f4f3ee;color:#0f1626;font:500 58px/1 "DM";box-shadow:0 0 70px rgba(120,180,255,.35)}
 #riga{margin-top:20px;color:#eef3ff;font:600 44px/1.15 "CT";text-shadow:0 2px 18px rgba(0,8,30,.9)}
+#credito{position:absolute;left:64px;top:212px;color:#fff;font:500 32px/1 "DM";letter-spacing:.01em;text-shadow:0 1px 10px rgba(0,10,40,.8)}
 </style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="14.7333" data-width="1080" data-height="1920">
 <video id="film" class="clip" src="assets/film.mp4" data-start="0" data-duration="14.7333" data-track-index="0" muted playsinline></video>
+<div id="credito" class="clip" data-start="0.8" data-duration="7.2" data-track-index="3"><span id="credito-testo">Created with Grok</span></div>
 <div id="invito" class="clip" data-start="11.7" data-duration="3.0333" data-track-index="1"><div id="pill">Avvisami</div><div id="riga">Ti avvisiamo noi, quando arriva.</div></div>
 <audio id="suono" src="assets/audio.wav" data-start="0" data-duration="14.7333" data-track-index="2"></audio>
 </div><script src="assets/gsap.min.js"></script><script>
 const tl=gsap.timeline({paused:true});
+tl.fromTo("#credito-testo",{opacity:0},{opacity:.85,duration:.5,ease:"none"},.95);tl.to("#credito-testo",{opacity:0,duration:.5,ease:"none"},7.4);
 tl.fromTo("#pill",{opacity:0,y:44,scale:.94},{opacity:1,y:0,scale:1,duration:.7,ease:"power3.out"},11.75);
 tl.fromTo("#riga",{opacity:0,y:24},{opacity:1,y:0,duration:.6,ease:"power2.out"},12.05);
 tl.to("#pill",{scale:1.045,duration:.45,ease:"sine.inOut"},13.1);tl.to("#pill",{scale:1,duration:.55,ease:"sine.inOut"},13.55);
