@@ -1,6 +1,6 @@
 # Rifare il sito: appunti di partenza
 
-Richiesta di chi gestisce il marchio, 28 dicembre 2026. Lavoro **non ancora cominciato**: parte quando lo dice.
+Richiesta di chi gestisce il marchio, 28 dicembre 2026. **Prima versione fatta il 28 dicembre 2026** sul ramo `claude/schermata-nuova`, senza Grok (il Mac era spento). Non è online.
 
 - Si rifanno design, animazioni e scritte.
 - **La nuova schermata iniziale animata c'è già ed è approvata**: G7 di metallo, linea che si apre su SEVENFROST, lupo che si ricama (`public/assets/js/entrata.js`, note in `pipeline/ingresso/LEGGIMI.md`). Va applicata, non riprogettata.
@@ -27,3 +27,20 @@ Esito: **pochi segni da «fatto dall'IA»**. Niente sfumature viola, emoji, test
 9. Tutto compare con la stessa salita morbida.
 
 Idee da discutere, non decise: capi grandi uno alla volta che si accendono come nella galleria; la doppia linea che accompagna da una sezione all'altra; sfondi di Grok solo dietro ai capi protagonisti; «Avvisami» sempre a portata di mano una volta sola.
+
+## Direzione scelta e lavoro fatto
+
+Un racconto unico con le frasi già approvate nella galleria 3D. La luce va dalla notte al giorno e torna alla notte:
+ingresso → polo sul lago («Un segno solo») → maglione nel bosco («Il lupo») → T-shirt sulla neve («O il G7») → collezione elegante → G7 a doppia linea →
+zoom fino al ricamo («Perché il nostro logo è così piccolo?», «Non serve gridare») → oro e marmo («Tranne quando fai sport») → Verticale e Spalle → sei magliette → chi siamo → «Ti avvisiamo noi, quando arriva».
+
+- **Linea elegante**: il luogo si spegne e il successivo si accende piano, il capo entra di lato. Nella griglia ogni foto si accende come uno schermo.
+- **Linea sportiva**: il luogo nuovo taglia quello vecchio con l'inclinazione del 7 e la doppia linea d'oro sul taglio.
+- Tutto segue il dito, avanti e indietro (`public/assets/js/scena.js`). Con «riduci movimento» o senza JavaScript le scene stanno ferme, una sotto l'altra.
+- «Avvisami» sta sempre nella barra: si sceglie il capo e si arriva subito al suo modulo.
+- Righe della griglia sempre piene, capi di grandezza diversa, poche misure di carattere, niente testo sotto i 14 px (tranne «Linea Elegante» nell'ingresso, già approvata).
+- Testi più corti: la migrazione 6 li porta sul sito già salvato, ma solo dove nessuno li ha cambiati dal pannello.
+- Immagini delle scene: `pipeline/sito/scene.py` le ricava da `pipeline/galleria/sito`. I luoghi sono fatti con Grok; il credito «Created with Grok» è in fondo alla pagina.
+
+Da fare con Grok quando il Mac è acceso: luoghi larghi per il computer (ora sono verticali, in un riquadro), giudizio critico sulla pagina. Poi la galleria su `/galleria` con il suo pulsante.
+`tests/e2e_browser.py` è aggiornato alla pagina nuova ma non è stato eseguito in questa sessione (manca Playwright per Python): gli stessi passaggi pubblici sono stati provati con uno script Node.

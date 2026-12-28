@@ -1,12 +1,13 @@
 // Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale),
-// versione 4 (foto nuove delle polo), versione 5 (Maglione Lupo: colori come nelle foto nuove e retro di ogni colore).
+// versione 4 (foto nuove delle polo), versione 5 (Maglione Lupo: colori come nelle foto nuove e retro di ogni colore),
+// versione 6 (testi più brevi della pagina rifatta).
 // Il database tiene il catalogo scritto alla prima visita: senza questo passo il sito pubblicato
 // continuerebbe a mostrare i testi TERRANOVA anche dopo il rebranding.
 // Si sostituisce solo ciò che è ancora identico al catalogo iniziale TERRANOVA (riconosciuto dalla sua
 // impronta): un prodotto o un testo modificato dal pannello resta com'è. Si fa una volta sola.
 import crypto from "node:crypto";
 
-export const VERSIONE = 5;
+export const VERSIONE = 6;
 const impronta = (v) => crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 20);
 const PRODOTTI_V1 = {
   "tshirt-g7-argento": "85e7c8d672e031ab787d",
@@ -39,6 +40,13 @@ const PRODOTTI_V3 = { "polo-g7-argento": "29e5eb90704767029e1f", "polo-g7-oro": 
 // versione 5: nelle foto vere il lupo sul blu notte è bianco ghiaccio, il maglione chiaro è crema, e ogni colore ha il suo retro
 const PRODOTTI_V4 = { "maglione-lupo": "85c1798054d41125e2c1" };
 
+// versione 6: linea sportiva, «Chi siamo» e il testo sopra il modulo diventano più brevi
+const TESTI_V5 = {
+  "heroSportiva.testo": "69b3524d4d658e23890c",
+  "chiSiamo": "706a2d321ac56f089be5",
+  "ordini": "5ca648ce59d4180dc0c3"
+};
+
 const leggi = (o, k) => k.split(".").reduce((x, y) => (x ? x[y] : undefined), o);
 const scrivi = (o, k, v) => { const p = k.split("."); const u = p.pop(); p.reduce((x, y) => (x[y] ||= {}), o)[u] = v; };
 
@@ -62,5 +70,6 @@ export function aggiornaTesti(salvati, seed, da = 1) {
   const passo = (impronte) => { for (const [k, h] of Object.entries(impronte)) if (impronta(leggi(fuori, k)) === h) scrivi(fuori, k, leggi(seed, k)); };
   if (da < 2) passo(TESTI_V1);
   if (da < 3) passo(TESTI_V2);
+  if (da < 6) passo(TESTI_V5);
   return fuori;
 }

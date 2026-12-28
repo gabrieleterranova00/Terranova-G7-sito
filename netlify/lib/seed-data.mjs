@@ -734,10 +734,10 @@ export default {
   },
   "heroSportiva": {
    "titolo": "Linea Sportiva",
-   "testo": "FROST7: la F che diventa 7 e la doppia linea che corre sul capo. Stampe grandi, posizioni nuove."
+   "testo": "FROST7: la F corre sopra la parola e diventa un 7. Qui il segno è grande."
   },
-  "chiSiamo": "SEVENFROST ha due anime. La linea elegante porta il lupo bianco con gli occhi di ghiaccio e il G7 a doppia linea, ricamati piccoli come sui capi classici, e FROST con il lupo al posto della O sotto il collo. La linea sportiva porta FROST7, la scritta in cui il braccio della F corre sopra la parola e diventa il 7, e il simbolo Asse, con linee che attraversano il capo: sul petto, sulle spalle, lungo le maniche.",
-  "ordini": "Scegli il capo, il colore e la taglia e inviaci la richiesta: ti rispondiamo con disponibilità, prezzo e tempi di consegna.",
+  "chiSiamo": "SEVENFROST ha due anime. Una è elegante: il lupo con gli occhi di ghiaccio o il G7, piccoli sul petto. L'altra è sportiva: FROST7 in grande, con linee che attraversano il capo.",
+  "ordini": "Una taglia, un colore, una quantità: scrivici qui e ti rispondiamo per email.",
   "contatti": {
    "email": "",
    "telefono": "",

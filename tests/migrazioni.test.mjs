@@ -111,3 +111,19 @@ test("versione 5: i colori del Maglione Lupo seguono le foto nuove, se non modif
   // già alla versione 5: niente cambia
   assert.deepEqual(aggiornaProdotti(structuredClone(v4), seed.products, 5), v4);
 });
+
+test("versione 6: i testi accorciati arrivano sul sito già salvato, se non modificati", async () => {
+  const { aggiornaTesti } = await import("../netlify/lib/migrazioni.mjs");
+  const v3 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v3.json", import.meta.url), "utf8")).settings;
+  const dopo = aggiornaTesti(structuredClone(v3), seed.settings, 5);
+  assert.equal(dopo.chiSiamo, seed.settings.chiSiamo);
+  assert.equal(dopo.heroSportiva.testo, seed.settings.heroSportiva.testo);
+  assert.equal(dopo.ordini, seed.settings.ordini);
+  assert.notEqual(v3.chiSiamo, seed.settings.chiSiamo);
+  // ciò che il proprietario ha cambiato resta com'è
+  const mio = structuredClone(v3);
+  mio.chiSiamo = "La mia storia";
+  assert.equal(aggiornaTesti(mio, seed.settings, 5).chiSiamo, "La mia storia");
+  // già alla versione 6: niente cambia
+  assert.deepEqual(aggiornaTesti(structuredClone(v3), seed.settings, 6), v3);
+});

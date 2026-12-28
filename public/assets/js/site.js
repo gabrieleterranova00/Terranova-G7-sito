@@ -52,7 +52,7 @@
     [sport, sportColl].filter(Boolean).forEach((s) => io.observe(s));
 
     const links = $$(".nav a[data-sezione]");
-    const map = { "collezione-elegante": "elegante", elegante: "elegante", sportiva: "sportiva", "collezione-sportiva": "sportiva", "chi-siamo": "chi-siamo", contatti: "contatti" };
+    const map = { "collezione-elegante": "elegante", vetrine: "elegante", ricamo: "elegante", sportiva: "sportiva", "collezione-sportiva": "sportiva", "chi-siamo": "chi-siamo", contatti: "contatti" };
     const io2 = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
@@ -167,21 +167,33 @@
       h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
   }
 
-  const foto = (im, prima) => h("img", { sizes: "(max-width: 600px) 46vw, 380px", srcset: `${im.thumb} 600w, ${im.src} 1200w`, src: im.thumb,
+  const foto = (im, prima, tel = 2, pc = 4) => h("img", { sizes: `(max-width: 760px) ${tel === 1 ? 92 : 46}vw, ${Math.round(1200 / pc)}px`, srcset: `${im.thumb} 600w, ${im.src} 1200w`, src: im.thumb,
     width: 600, height: 600, loading: prima ? "lazy" : "eager", decoding: "async", alt: prima ? im.alt || "" : "" });
 
-  function card(p) {
-    const first = p.images[0];
-    const pics = first ? [foto({ ...first, alt: first.alt || p.name }, true)] : [];
+  // quante colonne occupa ogni capo: righe piene, capi grandi e piccoli alternati, mai un posto vuoto
+  function piano(n) {
+    const pc = [];
+    for (let r = n; r > 0;) {
+      const righe = r <= 4 ? [r] : r <= 6 ? [2, r - 2] : r === 7 ? [3, 4] : r === 8 ? [2, 3, 3] : r === 10 ? [2, 4, 4] : [2, 3, 4];
+      for (const k of righe) { for (let i = 0; i < k; i++) pc.push(k); r -= k; }
+    }
+    // telefono: uno grande, due piccoli, uno grande…; se alla fine ne restano due, stanno affiancati
+    const tel = Array.from({ length: n }, (_, i) => (i % 3 === 0 && !(n % 3 === 2 && i === n - 2) ? 1 : 2));
+    return { pc, tel };
+  }
+
+  function card(p, i, tutti) {
+    const first = p.images[0], posti = piano(tutti.length), sport = p.line === "sportiva";
+    const pics = first ? [foto({ ...first, alt: first.alt || p.name }, true, posti.tel[i], posti.pc[i])] : [];
     const cols = p.colors.length > 1 ? `${p.colors.length} colori` : p.colors[0] || "";
-    const punti = p.images.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" }, p.images.map((_, i) => h("i", { class: i ? "" : "attivo" }))) : null;
-    const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category },
-      emblema(p),
-      h("div", { class: "card__foto" }, p.featured ? h("span", { class: "card__badge", text: "In evidenza" }) : null, pics, emblema(p, true), punti),
-      h("h3", { class: "card__nome", text: p.name }),
-      h("p", { class: "card__riga" }, h("span", { text: cols }), p.disponibile ? h("span", { class: "card__prezzo", text: price(p) })
-        : h("span", { class: "card__prezzo card__prezzo--arrivo" }, h("span", { class: "card__arrivo", text: "In arrivo" }), h("span", { class: "card__avvisa", text: "Avvisami" }))),
-      h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })));
+    const punti = p.images.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" }, p.images.map((_, j) => h("i", { class: j ? "" : "attivo" }))) : null;
+    const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category, "data-tel": posti.tel[i], "data-pc": posti.pc[i] },
+      sport ? emblema(p) : null,
+      h("div", { class: "card__foto" }, pics, sport ? emblema(p, true) : null, punti),
+      h("div", { class: "card__testo" }, h("h3", { class: "card__nome", text: p.name }),
+        h("p", { class: "card__colori" }, h("span", { text: cols }), p.disponibile ? h("span", { class: "card__prezzo", text: price(p) }) : null)),
+      h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })),
+      p.disponibile ? null : h("button", { class: "card__avvisa", type: "button", "data-avvisami": p.id }, "Avvisami", h("span", { class: "visually-hidden", text: ` quando arriva ${p.name}` })));
     if (p.images.length > 1) giostra.aggiungi(c, p.images);
     return c;
   }
@@ -207,7 +219,7 @@
       const box = c.querySelector(".card__foto");
       if (!box || !c.isConnected) return;
       const k = (st.i + 1) % st.immagini.length, im = st.immagini[k];
-      const nuova = foto(im, false);
+      const nuova = foto(im, false, +c.dataset.tel, +c.dataset.pc);
       nuova.classList.add("arriva");
       try { await nuova.decode(); } catch (e) { /* la mostriamo comunque */ }
       if (!c.isConnected) return;
@@ -252,20 +264,33 @@
     renderGrids();
   }));
 
-  function renderGallery() {
-    const g = $("#galleria-griglia");
-    if (!g) return;
-    const pics = products.map((p) => p.images[1] || p.images[0]).filter(Boolean).slice(0, 9); // 1 grande + 8 piccole: file sempre piene
-    g.replaceChildren(...pics.map((im) => h("button", { type: "button", "data-grande": im.src, "data-alt": im.alt || "" },
-      h("img", { src: im.thumb, width: 600, height: 600, loading: "lazy", decoding: "async", alt: im.alt || "" }))));
-    $("#galleria").hidden = pics.length === 0;
+  // scelta rapida: tutti i capi in arrivo, un tocco e si è al modulo «Avvisami»
+  function renderScelta() {
+    const lista = $("#scelta-lista");
+    if (!lista) return;
+    const gruppo = (titolo, linea) => {
+      const l = products.filter((p) => p.line === linea && !p.disponibile && p.images[0]);
+      return l.length ? h("section", {}, h("h3", { text: titolo }), h("ul", {}, l.map((p) => h("li", {}, h("button", { type: "button", "data-avvisami": p.id },
+        h("img", { src: p.images[0].thumb, alt: "", width: 600, height: 600, loading: "lazy", decoding: "async" }), h("span", { text: p.name })))))) : null;
+    };
+    lista.replaceChildren(...[gruppo("Linea elegante", "elegante"), gruppo("Linea sportiva", "sportiva")].filter(Boolean));
+  }
+
+  // i pulsanti delle scene seguono il catalogo: se un capo non c'è più, spariscono; se è già disponibile, aprono la scheda
+  function sistemaScene() {
+    $$(".vetrina__azioni").forEach((box) => {
+      const b = $("[data-avvisami]", box), p = products.find((x) => x.id === b.dataset.avvisami);
+      box.hidden = !p;
+      if (p && p.disponibile) { b.textContent = "Scopri"; b.dataset.apri = p.id; delete b.dataset.avvisami; }
+    });
+    $$("[data-scelta]").forEach((b) => { b.hidden = !products.some((p) => !p.disponibile); });
   }
 
   // ---------------------------------------------------------------- scheda prodotto
   const dlg = $("#scheda");
   let current = null, opener = null;
 
-  function openProduct(id, from) {
+  function openProduct(id, from, alModulo) {
     const p = products.find((x) => x.id === id);
     if (!p || !dlg) return;
     current = p;
@@ -293,17 +318,23 @@
       return b;
     }));
     $("#scheda-miniature").hidden = p.images.length < 2;
-    show(0);
+    // dalle scene si apre la foto del colore che si stava guardando
+    const colore = from && from.dataset ? from.dataset.foto : "";
+    show(Math.max(0, colore ? p.images.findIndex((im) => im.src.includes(colore)) : 0));
     $("#scheda-richiedi").hidden = !p.disponibile;
     // in arrivo: le taglie si scelgono nel modulo «Avvisami», non serve ripeterle; un rimando porta al modulo
     if (!p.disponibile) {
       $("#scheda-taglie").parentElement.hidden = true;
       $("#scheda-prezzo").replaceChildren(h("span", { text: "In arrivo" }), " ",
-        h("button", { type: "button", class: "scheda__vai", text: "Avvisami ↓", onclick: () => avv.scrollIntoView({ behavior: "smooth", block: "start" }) }));
+        h("button", { type: "button", class: "scheda__vai", text: "Avvisami", onclick: () => avv.scrollIntoView({ behavior: "smooth", block: "start" }) }));
     }
     prepareGuida(p);
     prepareAvvisami(p);
     dlg.showModal();
+    // chi ha premuto «Avvisami» vuole il modulo, non la descrizione
+    const corpo = dlg.querySelector(".scheda"), testo = dlg.querySelector(".scheda__testo");
+    corpo.scrollTop = testo.scrollTop = 0;
+    if (alModulo && !p.disponibile) requestAnimationFrame(() => avv.scrollIntoView({ block: "start" }));
   }
 
   // ---------------------------------------------------------------- guida alle taglie
@@ -330,6 +361,7 @@
     avv.hidden = !!p.disponibile;
     if (p.disponibile) return;
     $("#avv-esito").hidden = true;
+    $("#avv-nome-capo").textContent = p.name;
     const box = $("#avv-taglie");
     box.replaceChildren(...p.sizes.map((t) => h("label", { class: "scelta" }, h("input", { type: "radio", name: "taglia", value: t }), h("span", { text: t }))));
     $("#avv-taglie-campo").hidden = !p.sizes.length;
@@ -342,7 +374,7 @@
   if (avv) {
     const started = Date.now();
     const esito = $("#avv-esito");
-    const say = (msg, ok) => { esito.textContent = msg; esito.className = `esito ${ok ? "esito--ok" : "esito--errore"}`; esito.hidden = false; };
+    const say = (msg, ok) => { esito.textContent = msg; esito.className = `esito ${ok ? "esito--ok" : "esito--errore"}`; esito.hidden = false; esito.scrollIntoView({ block: "nearest" }); };
     avv.addEventListener("change", (e) => { if (e.target.name === "taglia") $("#avv-taglie-campo").removeAttribute("aria-invalid"); });
     avv.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -379,9 +411,18 @@
     });
   }
 
+  let sceltaDa = null;
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-apri]");
-    if (a) openProduct(a.dataset.apri, a);
+    if (a) pronto.then(() => openProduct(a.dataset.apri, a));
+    const avvisa = e.target.closest("[data-avvisami]");
+    if (avvisa) {
+      const dentro = avvisa.closest("dialog"), da = dentro ? sceltaDa : avvisa;
+      if (dentro) dentro.close();
+      pronto.then(() => openProduct(avvisa.dataset.avvisami, da, true));
+    }
+    const scegli = e.target.closest("[data-scelta]");
+    if (scegli) { sceltaDa = scegli; $("#scelta").showModal(); }
     const g = e.target.closest("[data-grande]");
     if (g) {
       const lb = $("#lightbox");
@@ -391,6 +432,19 @@
     }
     const c = e.target.closest("[data-chiudi]");
     if (c) c.closest("dialog").close();
+  });
+  // link interni: scorrimento morbido solo se la meta è vicina, altrimenti si salta (le scene in mezzo passerebbero a scatti)
+  document.addEventListener("click", (e) => {
+    const l = e.target.closest('a[href^="#"], a[href^="/#"]');
+    if (!l || location.pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const meta = document.getElementById(l.getAttribute("href").replace(/^\/?#/, ""));
+    if (!meta) return;
+    e.preventDefault();
+    const lontano = Math.abs(meta.getBoundingClientRect().top) > innerHeight * 1.6;
+    meta.scrollIntoView({ behavior: lontano || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    history.pushState(null, "", `#${meta.id}`);
+    if (!meta.hasAttribute("tabindex")) meta.setAttribute("tabindex", "-1");
+    meta.focus({ preventScroll: true });
   });
   $$("dialog").forEach((d) => {
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
@@ -450,7 +504,7 @@
       const bad = (field, msg) => { errors.push(msg); form[field]?.setAttribute?.("aria-invalid", "true"); };
       if (!d.nome || d.nome.trim().length < 2) bad("nome", "Scrivi nome e cognome.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || "")) bad("email", "Controlla l'indirizzo email.");
-      if (tipo === "ordine" && !d.prodottoId) bad("prodottoId", "Scegli il capo che vuoi ordinare.");
+      if (tipo === "ordine" && !d.prodottoId) bad("prodottoId", "Scegli il capo che ti interessa.");
       if (tipo === "informazioni" && !(d.messaggio || "").trim()) bad("messaggio", "Scrivi la tua domanda nel messaggio.");
       if (!form.consenso.checked) errors.push("Serve il consenso per poterti rispondere.");
       if (errors.length) {
@@ -478,18 +532,19 @@
         say(`${err.message && !/fetch|network|json/i.test(err.message) ? err.message : "Invio non riuscito: controlla la connessione e riprova."}${email ? ` Puoi anche scriverci a ${email}.` : ""}`, false);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Invia la richiesta";
+        btn.textContent = "Invia";
       }
     });
   }
 
   // ---------------------------------------------------------------- avvio
-  load().then((data) => {
+  const pronto = load().then((data) => {
     products = (data.products || []).slice().sort((a, b) => a.order - b.order);
     settings = data.settings || {};
     applySettings();
     renderGrids();
-    renderGallery();
+    renderScelta();
+    sistemaScene();
     fillProducts();
     // link diretto a un capo (es. dall'email «è arrivata»): /#capo-tshirt-lupo apre la sua scheda
     const apriDaLink = () => {
