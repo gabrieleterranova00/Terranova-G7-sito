@@ -30,3 +30,5 @@ Testo della voce (versione ampia, solo punteggiatura):
 Fatti raccontati, senza nomi né loghi nel video. Fonti: BBC e CNBC (garage e pizze a 19 anni, valutazione oltre 1 miliardo di dollari otto anni dopo, 2012-agosto 2020); Shopify e Gentleman's Journal (due fratelli, 150 sterline, 25 magliette, circa 80 milioni l'anno).
 
 Gli sfondi della galleria sono fatti con Grok: la scritta «Created with Grok» deve restare visibile.
+
+`strumenti/`: `rapido.cjs` (fotogrammi di prova senza rendere il video), `foglio.py` (li mette in un foglio unico), `gemini.py` (giudizio di Gemini su un file video o audio). Si lanciano dalla cartella di lavoro che contiene `comp/`.

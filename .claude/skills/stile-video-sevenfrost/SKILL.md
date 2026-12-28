@@ -7,7 +7,35 @@ description: Inquadrature, effetti e regole di stile approvati per i video SEVEN
 
 Questo è il gusto già scelto da chi gestisce il marchio, ricavato dai video di riferimento che ha mandato e dai suoi giudizi. **Non chiedere di rimandare i riferimenti**: sono descritti qui. Se arriva un riferimento nuovo, guardalo fotogramma per fotogramma e aggiungi una scheda a questo file.
 
-Come si usa: scegli 5-8 schede adatte alla storia, assegna a ogni frase un'inquadratura, non ripetere la stessa mossa come effetto principale due volte di fila. Il codice indicato sta in `pipeline/promo/` del repository (o in `codice/`, se la skill è stata installata dal pacchetto). Per altre idee: skill `video-shotcraft`.
+Come si usa: scegli 5-8 schede adatte alla storia, assegna a ogni frase un'inquadratura, non ripetere la stessa mossa come effetto principale due volte di fila. Il codice indicato sta in `pipeline/promo/` del repository (o in `codice/`, se la skill è stata installata dal pacchetto). Per altre idee: skill `video-shotcraft`; per grafici e testi già pronti `componenti-ui`; come ultimo controllo contro l'aspetto «fatto dall'IA» l'elenco `references/signs.md` della skill `unslop`.
+
+## 0. Ricetta di riferimento: video «ragazzi» v5, approvato («bellissimo, va bene così»)
+
+**È lo stile da ripetere nei prossimi video**, salvo richiesta diversa. Si cambia la storia, non il linguaggio. Fotogrammi ogni 1,6 s in `riferimento-ragazzi-v5.jpg`: guardarli prima di cominciare. 62,7 s, 1080x1920, 60 fotogrammi al secondo.
+
+| Secondi | Blocco | Inquadrature e trasformazioni |
+|---|---|---|
+| 0-4 | **Aggancio nella galleria**: capo nello schermo, frase che spiazza | si avanza, macro sul ricamo (I8), dal ricamo esce la doppia linea |
+| 4-7,5 | **Mondo bianco**: domanda con evidenziatore, pillola «Ascolta questa!» | I1, T1 |
+| 7,5-14 | **Primo personaggio**: numero di luce, due riquadri, garage in miniatura con parole in cerchio | I1, I10 in piccolo, I2, T4 |
+| 14-22 | **Svolta**: magliette sulla linea, «DA SOLO!», grafico con l'ultima colonna d'oro, numero lungo che si srotola | I1, I4 |
+| 22-24 | **Ritorno al luogo** da cui è partito | I2, giro breve |
+| 24-32 | **Seconda storia, più corta**: numero di luce, magliette che si schierano, allontanamento fino a migliaia | I5 |
+| 32-40 | **Riassunto con la mappa a riquadri**, ultimo riquadro tratteggiato «non ancora scritta» | I10, T3, I6 |
+| 40-46 | **«La mia!»**: tuffo nel blu, musica che si abbassa prima; poi il quaderno e il segno disegnato a matita | I4, T7 |
+| 46-51 | **I capi**: linea elegante, corsa nel corridoio, linea sportiva | I3 |
+| 51-57 | **Tutta la collezione**, lupo e SEVENFROST, barra dei commenti in cui si scrive FROST | galleria |
+| 57-62,7 | **Chiusura**: la barra diventa luce, la luce diventa il G7 | T2 |
+
+Perché funziona, e quindi che cosa va tenuto:
+
+- Tre mondi soltanto, sempre nello stesso ordine: galleria scura, mondo bianco, galleria scura. Un passaggio in blu pieno segna il momento più importante.
+- La doppia linea lega tutto: ogni scena comincia da dove la linea è arrivata.
+- Un solo elemento forte per inquadratura, tanto spazio vuoto attorno, mai due mosse uguali di fila.
+- Storie di altri, brevi, che portano alla propria; la richiesta (FROST nei commenti) arriva una volta sola, alla fine.
+- Voce stretta sulle pause, frasi corte, qualche punto esclamativo. Nessun nome di persona o di marchio altrui.
+
+Metodo che ha evitato di rifare tutto: testo → voce → `stringi.py` → `frasi.json` (unico posto dei tempi) → scene legate alle frasi → fotogrammi di prova con `strumenti/rapido.cjs` e `strumenti/foglio.py` → parti rese separatamente → controllo delle giunte → giudizio di Gemini su immagine e audio → consegna. I suggerimenti di Gemini o Grok si riferiscono prima di applicarli.
 
 ## 1. Inquadrature
 
