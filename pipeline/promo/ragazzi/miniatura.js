@@ -66,12 +66,13 @@ export function miniatura(M, D, riga) {
   const terra = new Mesh(new PlaneGeometry(2400, 2000), new ShadowMaterial({ color: "#0a1526", opacity: .26, depthWrite: false })); terra.rotation.x = -Math.PI / 2; terra.position.y = -16; terra.receiveShadow = true; terra.renderOrder = -1; tutto.add(terra);
   { const c = new PlaneGeometry(13, 2.6), n = 19, m = new MeshBasicMaterial({ color: "#a9c6dc" }), I = new InstancedMesh(c, m, n * n * 2), o = new Object3D(); let k = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const r of [0, Math.PI / 2]) { const x = (i - 9) * 76, z = (j - 9) * 76, d = Math.hypot(x, z); o.position.set(x, -15.4, z); o.rotation.set(-Math.PI / 2, 0, r); o.scale.setScalar(d > 690 ? 0 : 1 - .6 * d / 690); o.updateMatrix(); I.setMatrixAt(k++, o.matrix); } I.renderOrder = -1; casa.add(I); }
   // ---- le parole in cerchio
-  const R = D.raggio, L = []; for (const w of D.parole) { const r = riga({ testo: w.testo, font: "N", corpo: w.corpo || 118, tinta: w.tinta, spesso: .2 }); r.L.forEach((l) => { l.o.geometry.computeBoundingBox(); const b = l.o.geometry.boundingBox, c = (b.min.x + b.max.x) / 2, s = l.x + c - r.w / 2, g = new Group(), a = w.gradi * RAD + s / R; g.rotation.y = a; casa.add(g); l.o.position.x = -c; l.p.position.set(0, w.y ?? 520, R); g.add(l.p); L.push({ p: l.p, a: w.t + (s / r.w + .5) * .34 }); }); }
+  const R = D.raggio, L = []; for (const w of D.parole) { const r = riga({ testo: w.testo, font: "N", corpo: w.corpo || 118, tinta: w.tinta, spesso: .2 }); r.L.forEach((l) => { l.o.geometry.computeBoundingBox(); const b = l.o.geometry.boundingBox, c = (b.min.x + b.max.x) / 2, s = l.x + c - r.w / 2, g = new Group(), a = w.gradi * RAD + s / R; g.rotation.y = a; casa.add(g); l.o.castShadow = false; l.o.position.x = -c; l.p.position.set(0, w.y ?? 520, R); g.add(l.p); L.push({ p: l.p, a: w.t + (s / r.w + .5) * .34 }); }); }
 
   return (t) => { const q = D.scene.find((s) => t >= s.da && t < s.a); tutto.visible = !!q; if (!q) { luce.intensity = 0; return 0; }
     const p = clamp((t - q.da) / (q.a - q.da)); tutto.rotation.x = mix(q.incl[0], q.incl[1], io(p)) * RAD; tutto.scale.setScalar(D.scala * (q.zoom ? curva(q.zoom)(t) : 1)); casa.rotation.y = q.curva(t) * RAD;
     const s = q.tetto ? clamp((t - q.tetto) / .62) : 1; tetto.visible = s < 1; const e = s * s * (2.2 * s - 1.2 + 0) ; tetto.position.set(0, H + 10 + Math.max(-14, e * 1500), 0); tetto.rotation.set(-.35 * s * s, 0, .22 * s * s);
     luce.intensity = 900 * (q.tetto ? io((t - q.tetto - .1) / .5) : 1);
+    terra.material.opacity = .26 * (q.via ? 1 - io((t - q.via) / .22) : 1);   // l'ombra se ne va con la casa
     volano.rotation.x = -t * 13; ago.position.y = 9 + 13 * Math.sin(t * 26);
     for (const l of L) { const v = t - l.a, k = q.parole ? molla(v / .6) : 0; l.p.visible = !!q.parole && v > 0; l.p.rotation.set((1 - k) * -1.7, 0, 0); l.p.scale.setScalar(.3 + .7 * Math.min(1, Math.max(0, v / .28))); } return 1; };
 }
