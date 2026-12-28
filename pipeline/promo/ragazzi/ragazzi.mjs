@@ -19,7 +19,7 @@ const REGIA = await fs.readFile(path.join(QUI, "../regia.js"), "utf8");
 
 // tracciati dei caratteri che servono alle lettere 3D
 const { openSync } = createRequire(path.join(ROOT, "pipeline/package.json"))("fontkit"), FORME = {};
-for (const [id, file, uso] of [["N", "m900-n.woff2", "ABCDEFGHILMNOPRSTUVZ'.,0123456789 $"], ["I", "m900-i.woff2", "ABCDEFGHILMNOPRSTUVZÌ.0123456789 £"], ["C", "crimson-text-semibold.woff2", "comtifasenrLlgPhb.,P "]]) {
+for (const [id, file, uso] of [["N", "m900-n.woff2", "ABCDEFGHILMNOPQRSTUVZÀ!?'.,0123456789 $"], ["I", "m900-i.woff2", "ABCDEFGHILMNOPQRSTUVZÌ!?.0123456789 £"], ["C", "crimson-text-semibold.woff2", "comtifasenrLlgPhbCSvup?.,P "]]) {
   const f = openSync(path.join(A, file)), g = {}, k = {}, cc = [...new Set(uso)], SEGNI = { moveTo: "M", lineTo: "L", quadraticCurveTo: "Q", bezierCurveTo: "C" };
   for (const c of cc) { const q = f.glyphForCodePoint(c.codePointAt(0)); g[c] = { w: q.advanceWidth, d: q.path.commands.filter((x) => SEGNI[x.command]).map((x) => [SEGNI[x.command], ...x.args]) }; }
   for (const a of cc) for (const b of cc) { const q = f.layout(a + b); if (q.positions.length === 2) { const d = q.positions[0].xAdvance - g[a].w; if (d) k[a + b] = d; } }
@@ -35,9 +35,11 @@ const rullo = (id, y, da, a) => `<div class="anni" style="top:${y}px">ANNI</div>
 await fs.writeFile(path.join(W, "forme-grezze.json"), JSON.stringify(FORME)); const UNITE = JSON.parse(await fs.readFile(path.join(QUI, "forme.json")).catch(() => "{}")); for (const f in UNITE) for (const c in UNITE[f]) if (FORME[f]?.g[c]) FORME[f].g[c].d = UNITE[f][c];
 const CTR = JSON.parse(await fs.readFile(path.join(W, "foto/contratto.json"))), SC = .745;
 const PAP = JSON.parse(await fs.readFile(path.join(W, "foto/papillon.json"))), GAR = JSON.parse(await fs.readFile(path.join(W, "foto/garage.json")));
-for (const f of ["papillon", "garage-buco", "porta", "interno", "pizza", "palla", "foglio", "firma", "penna"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
-const SG = .62, GX = -500, GY = 6832, MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
-const YG = 11080, CX = 150, CY = 140;   // griglia delle magliette
+for (const f of ["papillon", "garage-buco", "porta", "interno", "pizza", "palla", "pap-due", "pap-tre", "foglio", "firma", "penna"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
+const SG = .62, GX = -500, GY = 7732, MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
+// il mondo e' cresciuto: 900 px in piu' dopo il contratto, altri 450 dopo il garage
+const Y = (y) => y + (y > 5860 ? 900 : 0) + (y > 7750 ? 450 : 0), YP = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => x + "," + Y(+y)).replace(/V(\d+)/g, (_, y) => "V" + Y(+y));
+const YG = Y(11080), CX = 150, CY = 140;   // griglia delle magliette
 const XMIA = 2 * CX, YMIA = YG - 5 * CY;   // la mia: una sola, azzurra, in mezzo a tutte
 const CAMPO = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${CX}' height='${CY}' viewBox='-75 -70 150 140'><path d='${MAGLIA}' fill='#b9cfe0'/></svg>`)}")`;
 
@@ -77,12 +79,12 @@ svg{overflow:visible}
 #campo{left:${-75 - CX * 28}px;top:${YG - 70 - CY * 48}px;width:${CX * 57}px;height:${CY * 97}px;background:#fbfbfa ${CAMPO};z-index:5;visibility:hidden}
 #mia{left:${XMIA}px;top:${YMIA}px;z-index:7}
 #maglie{z-index:6}
-#blu{left:-3000px;top:16600px;width:6000px;height:2900px;background:radial-gradient(1500px 1200px at 50% 48%,#1c3560,${N} 70%)}
+#blu{left:-3000px;top:${Y(16600)}px;width:6000px;height:2900px;background:radial-gradient(1500px 1200px at 50% 48%,#1c3560,${N} 70%)}
 #io{left:-540px;width:1080px;top:17560px;text-align:center;color:#fff}
 #io>div:nth-child(1){font:italic 900 470px/.95 "M";letter-spacing:-.03em}#io>div:nth-child(2){font:900 128px/1.2 "M";color:#8fcdf0;letter-spacing:-.02em}
-#pagina{left:-430px;top:20140px;width:860px;height:1120px;border-radius:14px 26px 26px 14px;background-color:#fff;background-image:linear-gradient(90deg,rgba(61,155,216,.24) 2px,transparent 2px),linear-gradient(rgba(61,155,216,.24) 2px,transparent 2px);background-size:43px 43px;box-shadow:0 2px 8px rgba(15,28,51,.14),0 50px 90px rgba(15,28,51,.24)}
+#pagina{left:-430px;top:${Y(20140)}px;width:860px;height:1120px;border-radius:14px 26px 26px 14px;background-color:#fff;background-image:linear-gradient(90deg,rgba(61,155,216,.24) 2px,transparent 2px),linear-gradient(rgba(61,155,216,.24) 2px,transparent 2px);background-size:43px 43px;box-shadow:0 2px 8px rgba(15,28,51,.14),0 50px 90px rgba(15,28,51,.24)}
 #pagina i{position:absolute;left:22px;width:26px;height:26px;border-radius:50%;background:#dfe6ec;box-shadow:inset 0 3px 5px rgba(15,28,51,.3)}
-#ricamo{z-index:4;width:1658px;height:1658px;left:-832.8px;top:19895.6px;background:url(assets/ricamo-g7.png) 0 0/100% 100%;clip-path:circle(0px at 50.23% 49.72%)}
+#ricamo{z-index:4;width:1658px;height:1658px;left:-832.8px;top:${Y(19895.6)}px;background:url(assets/ricamo-g7.png) 0 0/100% 100%;clip-path:circle(0px at 50.23% 49.72%)}
 #buio{position:absolute;inset:0;background:${N};opacity:0}
 #pillola{position:absolute;left:0;right:0;top:1240px;text-align:center;opacity:0}
 #pillola span{display:inline-block;background:${N};color:#fff;font:italic 900 92px/1.12 "M";letter-spacing:-.02em;padding:34px 54px 40px;border-radius:44px;box-shadow:0 30px 70px rgba(15,28,51,.4)}
@@ -104,7 +106,7 @@ svg{overflow:visible}
 #luce{position:absolute;left:100px;top:0;width:880px;height:0;opacity:0}#luce i{position:absolute;left:0;top:-3px;width:880px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(143,205,240,0),#cfeaff 14%,#fff 50%,#cfeaff 86%,rgba(143,205,240,0));box-shadow:0 0 14px rgba(143,205,240,.9),0 0 46px rgba(89,177,232,.7)}
 #nome{position:absolute;left:0;top:1236px;width:1080px;text-align:center}#nome img{width:800px;height:auto}
 #invito{position:absolute;left:0;top:1376px;width:1080px;text-align:center;font:44px/60px "D";color:#a9cbe4;opacity:0}#invito b{font:900 48px/60px "M";color:#fff}
-#contratto{position:absolute}#mondo img{display:block}#pap-foto,#pizza{position:absolute}
+#contratto{position:absolute}#mondo img{display:block}#pap-foto,#pizza,.altro{position:absolute}
 #garage{position:absolute;transform-origin:0 0}#garage>img{position:absolute;left:0;top:0}#vano{position:absolute;inset:0}#dentro{position:absolute}#porta{position:absolute}
 #notte{position:absolute;inset:0;background:#0a1220;opacity:.86}
 #ago-m{position:absolute;left:318px;top:250px;width:64px;height:150px;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent)}#ago-m img{position:absolute;left:-318px;top:-250px}
@@ -126,10 +128,11 @@ svg{overflow:visible}
 <div id="contratto" style="left:${-60 - CTR.centro[0] * SC}px;top:${5450 - CTR.centro[1] * SC}px;width:${CTR.w * SC}px;height:${CTR.h * SC}px"><svg width="${CTR.w * SC}" height="${CTR.h * SC}" viewBox="0 0 ${CTR.w} ${CTR.h}" style="overflow:visible;display:block"><mask id="scopri" maskUnits="userSpaceOnUse" x="0" y="0" width="${CTR.w}" height="${CTR.h}"><path id="firma" class="tratto" pathLength="1000" d="M${CTR.firma.map((v) => v.join()).join("L")}" fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/></mask><image href="assets/foglio.png" x="${-CTR.margine}" y="${-CTR.margine}" width="${CTR.w + 2 * CTR.margine}" height="${CTR.h + 2 * CTR.margine}"/><g mask="url(#scopri)"><image href="assets/firma.png" width="${CTR.w}" height="${CTR.h}"/></g><g id="penna"><image href="assets/penna.png" x="${CTR.penna[0] - CTR.punta[0]}" y="${CTR.penna[1] - CTR.punta[1]}" width="${CTR.penna[2]}" height="${CTR.penna[3]}"/></g></svg></div>
 
 <img id="pap-foto" src="assets/papillon.png" alt="" style="left:${-768 * .463}px;top:${3860 - 380 * .463}px;width:${1642 * .463}px">
+${[["due", -215, 4215], ["tre", 215, 4330]].map(([k, x, y]) => `<img class="altro" id="pap-${k}" src="assets/pap-${k}.png" alt="" style="left:${x - 768 * .33}px;top:${y - 380 * .33}px;width:${1642 * .33}px;transform-origin:${768 * .33}px ${380 * .33}px">`).join("")}
 <div id="garage" style="left:${GX}px;top:${GY}px;width:${GAR.w}px;height:${GAR.h}px;transform:scale(${SG})"><div id="vano" style="clip-path:polygon(${GAR.porta.map((v) => v.map((n) => n.toFixed(1) + "px").join(" ")).join(",")})"><div id="dentro" style="left:${GAR.x0 - 12}px;top:${GAR.y0 - 12}px"><img src="assets/interno.png" alt=""><div id="ago-m"><img src="assets/interno.png" alt=""></div></div><div id="notte"></div><img id="porta" src="assets/porta.png" alt="" style="left:${GAR.x0}px;top:${GAR.y0}px"></div><img src="assets/garage-buco.png" alt=""></div>
 <img id="palla" src="assets/palla.png" alt="" style="position:absolute;left:0;top:0;width:2px;opacity:0"><img id="pizza" src="assets/pizza.png" alt="" style="left:${(GX + 305 * SG - 87 - 61 * .552).toFixed(1)}px;top:${(GY + 603 * SG + 64 - 61 * .552).toFixed(1)}px;width:${(840 * .552).toFixed(1)}px">
-<svg id="griglia" width="10" height="10" style="left:0;top:0"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${y}H470"/>`).join("")}</g>${Array.from({ length: 9 }, (_, i) => `<text class="tacca" x="${-440 + i * 104.6}" y="9312" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 8 ? G : "#8b9aac"}">${i}</text>`).join("")}</svg>
-<svg id="cima" width="10" height="10" style="left:410px;top:8300px"><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle id="perno" r="26" fill="${G}" stroke="#fff" stroke-width="8"/></svg>
+<svg id="griglia" width="10" height="10" style="left:0;top:0"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${Y(y)}H470"/>`).join("")}</g>${Array.from({ length: 9 }, (_, i) => `<text class="tacca" x="${-440 + i * 104.6}" y="${Y(9312)}" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 8 ? G : "#8b9aac"}">${i}</text>`).join("")}</svg>
+<svg id="cima" width="10" height="10" style="left:410px;top:${Y(8300)}px"><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle id="perno" r="26" fill="${G}" stroke="#fff" stroke-width="8"/></svg>
 
 <div id="campo"></div><svg id="mia" width="10" height="10"><path id="mia-p" d="${MAGLIA}" fill="${G}"/><circle id="mia-o" r="70" fill="none" stroke="${G}" stroke-width="14"/></svg>
 
@@ -147,38 +150,50 @@ svg{overflow:visible}
 <script>
 ${REGIA}
 const FINE=${FINE},F=${JSON.stringify(F)},B0=${B0},p3=F.p3[0]-.1,A1=${TAGLI.A[1]};
-cambio("c1",966,"#fff","${N}");cambio("c5",19500,"#fff","${N}");
+cambio("c1",966,"#fff","${N}");cambio("c5",${Y(19500)},"#fff","${N}");
 const v1=via("v1","M-60,205C-60,420 330,560 330,860C330,1160 500,1240 480,1700C460,2160 380,2380 -60,2560C-520,2740 -500,2960 -510,3300C-520,3700 -480,3990 -400,4070","url(#c1)");
-const v2=via("v2","M420,4030C500,4010 500,4260 490,4600C480,5000 520,5600 470,5860C420,6120 -480,5960 -505,6300C-520,6560 -500,6900 -500,7120");
-const v3=via("v3","M430,7560C520,7560 520,7800 500,7980C470,8240 -510,8080 -515,8420C-520,8800 -515,9200 -440,9238C-100,9262 120,9200 240,9020C340,8860 390,8600 410,8300");
-const v4=via("v4","M410,8300C450,8060 535,8160 530,8500C520,9200 545,9500 480,9780C450,9900 430,9930 430,10010");
-const v5=via("v5","M0,18330C0,18700 -420,18800 -400,19200C-380,19640 60,19560 60,19960V20150","url(#c5)");
+const v2=via("v2","M420,4030C500,4010 500,4260 490,4600C480,5000 520,5600 470,5860C445,6100 480,6340 455,6560C400,6960 -480,6860 -505,7200C-520,7460 -500,7800 -500,8020");
+const v3=via("v3","${YP("M430,7560C520,7560 520,7800 500,7980C470,8240 -510,8080 -515,8420C-520,8800 -515,9200 -440,9238C-100,9262 120,9200 240,9020C340,8860 390,8600 410,8300")}");
+const v4=via("v4","${YP("M410,8300C450,8060 535,8160 530,8500C520,9200 545,9500 480,9780C450,9900 430,9930 430,10010")}");
+const v5=via("v5","${YP("M0,18330C0,18700 -420,18800 -400,19200C-380,19640 60,19560 60,19960V20150")}","url(#c5)");
 
 // ---- tempi
-const V1=[F.h3[0]-.12,F.a1[0]-F.h3[0]+.2,v1],V2=[F.a2[0]-.42,.95,v2],V2b=[F.b1[0]-.5,1.0,v2],V3=[F.b2[0]-.42,1.9,v3],V4=[F.c1[0]-.45,1.0,v4],V5=[F.i2[0]-.2,1.25,v5],TAGLIO=F.i1[0]-.06;
+const V1=[F.h3[0]-.12,F.a1[0]-F.h3[0]+.2,v1],V2=[F.a2[0]-.42,.95,v2],V2b=[F.b1[0]-.5,1.0,v2],V3=[F.b2[0]-.42,2.5,v3],V4=[F.c1[0]-.45,1.0,v4],V5=[F.i2[0]-.2,1.25,v5],TAGLIO=F.i1[0]-.06;
+const Y=(y)=>y+(y>5860?900:0)+(y>7750?450:0),D=(k)=>F[k][0];
 const quadro=gira([
  [0,7,fermo(0,5,0,0,1,1)],
- [F.h3[0],7,(t)=>{const p=E("sine.inOut")(clamp((t-F.h3[0])/.95));return[0,mix(0,1640,p),Math.log(mix(1,.98,p)),0,0];}],
- [F.h4[0]-.25,8,fermo(F.h4[0]-.25,1.5,0,2260,1.0,1.06,4)],
- [F.a1[0]-.42,8,fermo(F.a1[0]-.4,1.3,0,3420,1.05,1.0)],
- [F.a1[0]+1.35,6.5,fermo(F.a1[0]+1.35,1.6,20,3800,1.22,1.34,0,-5)],
- [F.a2[0]-.42,9,scia(V2,1.05,8)],
- [F.a2[0]+.1,8,fermo(F.a2[0]+.1,2.2,0,5110,.99,1.04)],
- [F.b1[0]-.5,9,(t)=>[0,mix(5300,6300,clamp((t-F.b1[0]+.5)/.5)),Math.log(1.03),10,0]],
- [F.b1[0]-.02,7.5,fermo(F.b1[0],1.2,0,6900,.97,1)],
- [F.b1[0]+1.45,6,fermo(F.b1[0]+1.45,1.2,20,7370,1.3,1.42,0,5)],
+ [D("h3"),7,(t)=>{const p=E("sine.inOut")(clamp((t-D("h3"))/.95));return[0,mix(0,1640,p),Math.log(mix(1,.98,p)),0,0];}],
+ [D("h4")-.25,8,fermo(D("h4")-.25,2.2,0,2260,1.0,1.07,4)],
+ [D("a1")-.42,8,fermo(D("a1")-.4,1.6,0,3420,1.05,1.0)],
+ [D("neg")-.15,6,fermo(D("neg"),3.3,0,3900,1.1,1.2,0,4)],
+ [D("mol")-.1,6.5,fermo(D("mol"),1.6,0,3930,1.3,1.36,0,-3)],
+ [D("non")-.1,6,fermo(D("non"),3.7,20,3900,1.2,1.32,0,-5)],
+ [D("un")-.15,7.5,fermo(D("un"),2.8,0,4040,1.14,1.08,0,3)],
+ [F.a2[0]-.42,9,scia(V2,1.05,8,0,.75)],
+ [F.a2[0]+.1,8,fermo(F.a2[0]+.1,2.6,0,5110,.99,1.05)],
+ [D("dici")-.3,8.5,fermo(D("dici")-.3,1.7,0,6330,1.02,1.08,5)],
+ [D("asc")-.1,7,fermo(D("asc"),1.6,0,6400,1.12,1.17,-3)],
+ [F.b1[0]-.45,9,(t)=>[0,mix(6900,7400,clamp((t-F.b1[0]+.45)/.45)),Math.log(1.03),10,0]],
+ [F.b1[0]-.02,7.5,fermo(F.b1[0],1.7,0,7800,.97,1)],
+ [D("stu")-.1,6,fermo(D("stu"),2.4,0,8190,.95,1.0,-3)],
+ [D("gar")-.05,6,fermo(D("gar"),2.6,20,8270,1.3,1.42,0,5)],
+ [D("ves")-.15,6,fermo(D("ves"),2.7,0,8700,.93,.96)],
+ [D("sol")-.15,7,fermo(D("sol"),1.6,0,8790,1.04,1.12,0,-4)],
  [F.b2[0]-.42,10,scia(V3,1.12,10,0,.7)],
- [F.b2[0]+1.45,7,fermo(F.b2[0]+1.45,1.4,0,8930,.98,1.02)],
+ [F.b2[0]+2.0,7,fermo(F.b2[0]+2.0,1.6,0,Y(8930),.98,1.02)],
+ [D("par")-.3,7.5,fermo(D("par")-.2,1.9,0,8000,1.0,1.1,0,-4)],
  [F.c1[0]-.45,10,scia(V4,1.05,10,0,.6)],
- [F.c1[0]+.12,8,fermo(F.c1[0]+.1,1.6,0,10650,1,1.04)],
- [F.c1[0]+1.9,6,fermo(F.c1[0]+1.9,1.7,0,10880,1.06,1.12,24)],
- [F.c2[0]-.2,3.6,fermo(F.c2[0]-.2,2.4,0,11000,.19,.165)],
- [F.c2[0]+1.15,9,fermo(F.c2[0]+1.15,1.2,${XMIA},${YMIA},.19,.23)],
+ [F.c1[0]+.12,8,fermo(F.c1[0]+.1,2.4,0,Y(10650),1,1.04)],
+ [D("cen")+1.2,6,fermo(D("cen")+1.2,1.6,0,Y(10880),1.04,1.1,20)],
+ [D("tut")-.05,7,fermo(D("tut"),.8,0,Y(10900),1.12,1.16,8)],
+ [F.c2[0]-.2,3.6,fermo(F.c2[0]-.2,2.6,0,Y(11000),.19,.165)],
+ [D("sto")-.2,4,fermo(D("sto")-.2,5.2,-260,Y(11080),.156,.146)],
+ [D("ade")-.1,5,fermo(D("ade"),2.2,${XMIA},${YMIA},.17,.34)],
  [TAGLIO-.62,10.5,fermo(TAGLIO,1,${XMIA},${YMIA},70,80)],
- [TAGLIO,5,fermo(TAGLIO,1.8,0,17960,1,1.05),[0,17960,Math.log(1.5),0,0]],
+ [TAGLIO,5,fermo(TAGLIO,1.8,0,Y(17960),1,1.05),[0,Y(17960),Math.log(1.5),0,0]],
  [F.i2[0]-.2,9,scia(V5,1.05,10)],
- [F.i2[0]+.95,6.5,fermo(F.i2[0]+.95,1.7,0,20690,1.06,1.16)],
- [F.i3[0]-.25,6.5,fermo(F.i3[0]-.25,.8,0,20719,1.34,1.19)]
+ [F.i2[0]+.95,6.5,fermo(F.i2[0]+.95,2.5,0,Y(20690),1.02,1.16)],
+ [F.i3[0]-.25,6.5,fermo(F.i3[0]-.25,.8,0,Y(20719),1.34,1.19)]
 ],FINE,["linee","campo","mia","griglia"]);
 
 // ---- 1. galleria: il maglione
@@ -192,14 +207,16 @@ disegna(v1,V1[0],V1[1],"sine.inOut");
 
 
 
-gsap.set(["#mia-p","#mia-o","#perno",".cerchio"],{transformOrigin:"50% 50%"});tl.to(".pap",{opacity:0,duration:.3},F.a1[0]+2.3);
+gsap.set(["#mia-p","#mia-o","#perno",".cerchio"],{transformOrigin:"50% 50%"});tl.to(".pap",{opacity:.22,duration:.45,ease:"power2.out"},F.mol[0]+.15);tl.to(".pap",{opacity:1,duration:.4},F.non[0]);tl.to(".pap",{opacity:0,duration:.3},F.cuc[1]-.1);
 // ---- 2. nove anni, l'ago e il papillon; quindici anni, l'accordo
 
-const cuce=F.a1[0]+1.5;tl.fromTo("#pap-foto",{clipPath:"inset(-20px 100% -20px 0%)"},{clipPath:"inset(-20px 0% -20px 0%)",duration:1.05,ease:"sine.inOut"},cuce);
-const apre=F.b1[0]+1.15;tl.set("#garage",{opacity:0},0);tl.set("#garage",{opacity:1},F.b1[0]-.6);tl.to("#porta",{y:-760,duration:.95,ease:"power2.inOut"},apre);tl.to("#notte",{opacity:0,duration:.7,ease:"power2.inOut"},apre+.1);tl.fromTo("#dentro",{x:-16,scale:1.05},{x:10,scale:1.05,duration:2.4,ease:"sine.out"},apre);
-for(let i=0;i<26;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.inOut"},apre+.35+i*.055);
-tl.set("#pizza",{opacity:0},0);tl.set("#pizza",{opacity:1},F.b1[0]+.5);tl.fromTo("#pizza",{x:1000,rotation:26},{x:0,rotation:0,duration:.8,ease:"power4.out"},F.b1[0]+.5);
-tl.fromTo(".pap",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.8,ease:"power2.inOut",stagger:.08},F.a1[0]+.85);
+const cuce=F.non[0]+.6;tl.fromTo("#pap-foto",{clipPath:"inset(-20px 100% -20px 0%)"},{clipPath:"inset(-20px 0% -20px 0%)",duration:2.55,ease:"sine.inOut"},cuce);
+// "poi un altro, poi un altro ancora": altri due, di altri colori
+tl.to("#pap-foto",{scale:1.07,duration:.16,yoyo:true,repeat:1,ease:"power2.out"},F.un[0]);["due","tre"].forEach((k,i)=>{tl.set("#pap-"+k,{opacity:0},0);tl.set("#pap-"+k,{opacity:1},F[k][0]-.06);tl.fromTo("#pap-"+k,{scale:.3,rotation:i?60:-60,y:240},{scale:1,rotation:i?7:-7,y:0,duration:.6,ease:"back.out(1.7)"},F[k][0]-.06);});
+const apre=F.gar[0]+.12;tl.set("#garage",{opacity:0},0);tl.set("#garage",{opacity:1},F.b1[0]-.6);tl.to("#porta",{y:-760,duration:.95,ease:"power2.inOut"},apre);tl.to("#notte",{opacity:0,duration:.7,ease:"power2.inOut"},apre+.1);tl.fromTo("#dentro",{x:-16,scale:1.05},{x:10,scale:1.05,duration:2.4,ease:"sine.out"},apre);
+for(let i=0;i<96;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.inOut"},apre+.35+i*.055);for(let i=0;i<32;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.inOut"},F.par[0]-.1+i*.055);
+tl.set("#pizza",{opacity:0},0);tl.set("#pizza",{opacity:1},F.piz[0]+.1);tl.fromTo("#pizza",{x:1000,rotation:26},{x:0,rotation:0,duration:.8,ease:"power4.out"},F.piz[0]+.1);
+tl.fromTo(".pap",{strokeDashoffset:1002},{strokeDashoffset:0,duration:1.5,ease:"power2.inOut",stagger:.12},F.neg[0]+.05);
 disegna(v2,V2[0],F.b1[0]-V2[0]+.35,"sine.inOut");
 tl.fromTo("#contratto",{x:760,rotation:20,rotationY:-50,transformPerspective:1600,opacity:0},{x:0,rotation:0,rotationY:0,opacity:1,duration:.85,ease:"power4.out"},F.a2[0]+.35);
 tl.fromTo("#firma",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.85,ease:"sine.inOut"},F.a2[0]+.95);
@@ -215,13 +232,13 @@ tl.fromTo("#perno",{scale:0},{scale:1,duration:.4,ease:"back.out(2.4)"},V3[0]+V3
 disegna(v4,V4[0],V4[1],"sine.inOut");
 
 tl.set("#campo",{visibility:"visible"},F.c2[0]-.12);tl.fromTo("#campo",{clipPath:"circle(0px at 50% 50%)"},{clipPath:"circle(9000px at 50% 50%)",duration:1.15,ease:"power2.in"},F.c2[0]-.12);
-tl.fromTo("#mia-p",{scale:0},{scale:1.7,duration:.5,ease:"back.out(2)"},F.c2[0]+1.15);tl.fromTo("#mia-o",{scale:.5,opacity:1},{scale:6,opacity:0,duration:.9,ease:"power2.out",immediateRender:false},F.c2[0]+1.25);tl.set("#mia-o",{opacity:0},0);
+tl.fromTo("#mia-p",{scale:0},{scale:1.7,duration:.5,ease:"back.out(2)"},F.ade[0]+.25);tl.fromTo("#mia-o",{scale:.5,opacity:1},{scale:6,opacity:0,duration:.9,ease:"power2.out",immediateRender:false},F.ade[0]+.35);tl.set("#mia-o",{opacity:0},0);
 tl.fromTo("#buio",{opacity:0},{opacity:1,duration:.18,ease:"none"},TAGLIO-.2);tl.set("#buio",{opacity:0},TAGLIO);tl.set(["#campo","#mia"],{visibility:"hidden"},TAGLIO);
 
 // ---- 5. io, il quaderno, il ricamo
 disegna(v5,V5[0],V5[1],"sine.inOut");
 tl.fromTo("#pagina",{rotation:-9,y:140},{rotation:-3,y:0,duration:1.0,ease:"power3.out"},F.i2[0]+.55);
-[[.95,1.15],[2.13,.24],[2.42,.32]].forEach(([t,d],i)=>tl.fromTo("#g7-"+i,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease:"sine.inOut"},F.i2[0]+t));
+const SEGNA=[[F.gi[0]-.12,1.2],[F.se[0]-.12,.24],[F.se[0]+.17,.32]];SEGNA.forEach(([t,d],i)=>tl.fromTo("#g7-"+i,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease:"sine.inOut"},t));
 tl.set("#ricamo",{rotation:-3,transformOrigin:"50.23% 49.72%"},0);tl.fromTo("#ricamo",{clipPath:"circle(0px at 50.23% 49.72%)"},{clipPath:"circle(1260px at 50.23% 49.72%)",duration:.7,ease:"power3.inOut"},F.i3[0]-.12);tl.to("#ricamo",{rotation:0,duration:.7,ease:"power2.inOut"},F.i3[0]-.05);
 
 // ---- 6. galleria: le due linee, la parete, il commento
@@ -248,26 +265,37 @@ tl.fromTo("#nome",{clipPath:"inset(-20px 540px -20px 540px)"},{clipPath:"inset(-
 tl.fromTo("#invito",{opacity:0,y:24},{opacity:1,y:0,duration:.5,ease:"power3.out"},L0+2.1);
 // punti per gli oggetti 3D che scrivono: cucitura, firma e tratti del G7, in coordinate del mondo
 const lungo=(e,n)=>{const l=e.getTotalLength();return Array.from({length:n+1},(_,i)=>{const p=e.getPointAtLength(l*i/n);return[p.x,p.y];});},ruota=(P,cx,cy,g)=>P.map(([x,y])=>{const a=g*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c];});
-const TRATTI=[[.95,1.15],[2.13,.24],[2.42,.32]].map(([a,d])=>[F.i2[0]+a,d]),PUNTI={cucito:lungo($("#cucito"),200),g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x,y])=>[-430+224+x*411/595,20140+280+y*411/595]),0,20700,-3))};
+const TRATTI=SEGNA,PUNTI={cucito:lungo($("#cucito"),200),g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x,y])=>[-430+224+x*411/595,Y(20140)+280+y*411/595]),0,Y(20700),-3))};
 // ---- lettere 3D
-const giro=(t0,d,n)=>(t)=>n*E("back.out(1.1)")(clamp((t-t0)/d)),SOLDI=(t)=>Math.round(1e9*E("power3.in")(clamp((t-F.b2[0]-.75)/1.35))).toLocaleString("it-IT",{useGrouping:"always"})+" $";
+const giro=(t0,d,n)=>(t)=>n*E("back.out(1.1)")(clamp((t-t0)/d)),SOLDI=(t)=>Math.round(1e9*E("power3.in")(clamp((t-F.b2[0]-1.1)/2.0))).toLocaleString("it-IT",{useGrouping:"always"})+" $";
 const anni=(y,da,a,dura,t0)=>({x:-436,y,dura,gira:[[-9,20],[5,-10]],righe:[{testo:"ANNI",font:"N",corpo:104,tinta:"ghiaccio",dopo:.85,dopo0:.15},{testo:"",font:"I",corpo:560,spazio:-.05,tinta:"cuoio",spesso:.16,valori:Array.from({length:a-da+1},(_,i)=>da+i),rullo:giro(t0,.95,a-da)}]});
 const SCRITTE=[
  {x:-448,y:-800,dura:[.02,F.h2[0]+.2],esce:.25,ombra:0,su:40,gira:[[-16,20],[4,-9]],righe:[{testo:"NON STAI COMPRANDO",font:"N",corpo:71,tinta:"neve",dopo:.5,passo:.014},{testo:"UN MAGLIONE.",font:"N",corpo:112,tinta:"neve",dopo0:.5}]},
  {x:0,centro:1,y:300,dura:[F.h2[0]+.55,F.h3[0]+.02],esce:.22,ombra:.55,su:40,gira:[[-14,12],[3,-7]],righe:[{testo:"STAI COMPRANDO",font:"N",corpo:62,tinta:"neve",dopo:.75,passo:.016},{testo:"come ti fa sentire.",font:"C",corpo:128,tinta:"argento",dopo0:.4,passo:.022}]},
- {x:-470,y:1362,dura:[F.h3[0]+.4,F.a1[0]+.3],righe:[{testo:"I MARCHI FORTI",font:"N",corpo:88,tinta:"navy",dopo:.5,passo:.016},{testo:"L'HANNO CAPITO.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:.42,passo:.016}]},
- {x:-470,y:2000,dura:[F.h4[0]-.04,F.a1[0]+.6],righe:[{testo:"E ALCUNI",font:"N",corpo:112,tinta:"navy",dopo:.5,passo:.018},{testo:"SONO NATI",font:"N",corpo:112,tinta:"navy",dopo:.62,dopo0:.3,passo:.018},{testo:"COSÌ.",font:"I",corpo:214,tinta:"ghiaccio",dopo0:.75,passo:.035}]},
- anni(2915,1,9,[F.a1[0]-1,F.a2[0]],F.a1[0]-.35),anni(4515,9,15,[F.a2[0]-.7,F.b1[0]+.1],F.a2[0]-.2),anni(6295,15,19,[F.b1[0]-.7,F.b2[0]],F.b1[0]-.3),
- {x:-456,y:8405,dura:[F.b2[0]+.12,F.c1[0]+.1],righe:[{testo:"OTTO ANNI",font:"N",corpo:100,tinta:"navy",dopo:.45,passo:.02},{testo:"DOPO",font:"N",corpo:100,tinta:"ghiaccio",dopo0:.35}]},
- {x:-470,y:9428,dura:[F.b2[0]+.6,F.c1[0]+.3],gira:[[-10,8],[2,-4]],righe:[{testo:"",largo:940,font:"N",corpo:108,spazio:-.03,tinta:"navy",numero:SOLDI}]},
- {x:-470,y:10062,dura:[F.c1[0]-.04,F.c2[0]+.2],esce:.3,righe:[{testo:"DUE FRATELLI.",font:"N",corpo:106,tinta:"navy",dopo:.95,passo:.018},{testo:"150 £",font:"I",corpo:330,spazio:-.05,tinta:"cuoio",spesso:.18,dopo:.42,dopo0:.8,passo:.05},{testo:"25 MAGLIETTE.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:2.05,passo:.018}]},
- {fisso:1,centro:1,x:0,y:300,dura:[F.c2[0]+.5,TAGLIO-.5],esce:.25,ombra:.42,gira:[[-14,14],[4,-10]],righe:[{testo:"DECINE",font:"I",corpo:150,tinta:"navy",dopo:.35,passo:.03},{testo:"DI MILIONI",font:"I",corpo:150,tinta:"ghiaccio",dopo0:.2,passo:.03}]},
- {centro:1,x:0,y:17640,dura:[TAGLIO+.01,F.i2[0]+.75],ombra:.35,gira:[[-18,26],[3,-12]],righe:[{testo:"IO",font:"I",corpo:560,tinta:"neve",spesso:.24,dopo:.26,passo:.07},{testo:"HO 18 ANNI.",font:"N",corpo:130,tinta:"cielo",dopo0:.38,passo:.024}]},
- {fisso:1,centro:1,x:0,y:110,dura:[F.p1[0]+.04,F.p2[0]-.08],ombra:.4,gira:[[-14,14],[3,-8]],righe:[{testo:"Linea",font:"C",corpo:140,tinta:"argento",dopo:.6,passo:.03},{testo:"elegante",font:"C",corpo:140,tinta:"argento",dopo0:.24,passo:.03}]},
+ {x:-470,y:1362,dura:[F.h3[0]+.4,F.a1[0]+.3],righe:[{testo:"UNA FRASE DA",font:"N",corpo:92,tinta:"navy",dopo:.5,passo:.016},{testo:"PUBBLICITÀ?",font:"N",corpo:112,tinta:"ghiaccio",dopo0:.42,passo:.016}]},
+ {x:-470,y:2000,dura:[F.h4[0]-.04,F.a1[0]+.6],righe:[{testo:"A NOVE ANNI",font:"N",corpo:104,tinta:"navy",dopo:.5,passo:.018,dopo0:.25},{testo:"L'HA PRESA",font:"N",corpo:104,tinta:"navy",dopo:.62,dopo0:.95,passo:.018},{testo:"SUL SERIO!",font:"I",corpo:112,tinta:"ghiaccio",dopo0:1.4,passo:.03}]},
+ anni(2915,1,9,[F.a1[0]-1,F.a2[0]],F.a1[0]-.35),anni(4515,9,15,[F.a2[0]-.7,F.b1[0]+.1],F.a2[0]-.2),anni(Y(6295),15,19,[F.b1[0]-.7,F.b2[0]],F.b1[0]-.3),
+ {x:-400,y:4120,dura:[D("neg")+1.0,D("mol")+.02],righe:[{testo:"NEI NEGOZI? NO.",font:"N",corpo:82,tinta:"navy",passo:.02}]},
+ {x:-330,y:4130,dura:[D("mol")+.12,D("non")],righe:[{testo:"MOLLARE?",font:"N",corpo:98,tinta:"ghiaccio",passo:.02}]},
+ {x:-350,y:4150,dura:[D("non")+.15,D("due")-.12],righe:[{testo:"DALLA NONNA.",font:"N",corpo:84,tinta:"navy",passo:.02}]},
+ {x:-450,y:6170,dura:[D("dici")+.1,F.b1[0]+.1],righe:[{testo:"FORTUNATO?",font:"N",corpo:104,tinta:"navy",dopo:.9,dopo0:.3,passo:.02},{testo:"ALLORA ASCOLTA",font:"N",corpo:76,tinta:"ghiaccio",dopo:.5,dopo0:D("asc")-D("dici")-.1,passo:.014},{testo:"QUESTA!",font:"I",corpo:156,tinta:"ghiaccio",dopo0:D("asc")-D("dici")+.35,passo:.03}]},
+ {x:-440,y:8765,dura:[D("stu")+.02,D("gar")+.1],righe:[{testo:"DI GIORNO STUDIA.",font:"N",corpo:76,tinta:"navy",dopo:.55,passo:.014},{testo:"DI SERA, PIZZE.",font:"N",corpo:90,tinta:"ghiaccio",dopo0:D("piz")-D("stu"),passo:.014}]},
+ {x:-440,y:8765,dura:[D("ves")+.1,F.b2[0]+.3],righe:[{testo:"VESTITI DA PALESTRA.",font:"N",corpo:66,tinta:"navy",dopo:.55,passo:.012},{testo:"DA SOLO!",font:"I",corpo:146,tinta:"ghiaccio",dopo0:D("sol")-D("ves")+.1,passo:.03}]},
+ {x:-440,y:7230,dura:[D("par")-.05,F.c1[0]+.05],righe:[{testo:"PARTITO",font:"N",corpo:140,tinta:"navy",dopo:.42,passo:.02},{testo:"DA QUI.",font:"I",corpo:220,tinta:"ghiaccio",dopo0:D("dag")-D("par"),passo:.03}]},
+ {x:-456,y:Y(8405),dura:[F.b2[0]+.12,F.c1[0]+.1],righe:[{testo:"OTTO ANNI",font:"N",corpo:100,tinta:"navy",dopo:.45,passo:.02},{testo:"DOPO",font:"N",corpo:100,tinta:"ghiaccio",dopo0:.35}]},
+ {x:-470,y:Y(9428),dura:[F.b2[0]+.9,F.c1[0]+.3],gira:[[-10,8],[2,-4]],righe:[{testo:"",largo:940,font:"N",corpo:108,spazio:-.03,tinta:"navy",numero:SOLDI}]},
+ {x:-470,y:Y(10062),dura:[F.c1[0]-.04,F.c2[0]+.2],esce:.3,righe:[{testo:"DUE FRATELLI.",font:"N",corpo:106,tinta:"navy",dopo:.95,passo:.018},{testo:"150 £",font:"I",corpo:330,spazio:-.05,tinta:"cuoio",spesso:.18,dopo:.42,dopo0:D("cen")-D("c1")+.02,passo:.05},{testo:"25 MAGLIETTE.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:D("cen")-D("c1")+1.3,passo:.018}]},
+ {fisso:1,centro:1,x:0,y:300,dura:[F.c2[0]+.4,D("sto")-.05],esce:.25,ombra:.42,gira:[[-14,14],[4,-10]],righe:[{testo:"DECINE",font:"I",corpo:150,tinta:"navy",dopo:.35,passo:.03},{testo:"DI MILIONI",font:"I",corpo:150,tinta:"ghiaccio",dopo0:.2,passo:.03}]},
+ {fisso:1,centro:1,x:0,y:-560,dura:[D("sto")+.02,D("ade")-.1],esce:.25,ombra:.5,gira:[[-14,16],[4,-12]],righe:[{testo:"9 15 19",font:"I",corpo:250,spazio:-.03,tinta:"cuoio",spesso:.18,passo:.07}]},
+ {fisso:1,centro:1,x:0,y:60,dura:[D("com")-.05,D("nes")-.03],esce:.2,ombra:.5,gira:[[-14,14],[4,-10]],righe:[{testo:"UNA COSA",font:"N",corpo:124,tinta:"navy",dopo:.4,passo:.02},{testo:"IN COMUNE.",font:"N",corpo:124,tinta:"ghiaccio",dopo0:.3,passo:.02}]},
+ {fisso:1,centro:1,x:0,y:60,dura:[D("nes")+.03,D("ade")-.1],esce:.25,ombra:.5,gira:[[-14,14],[4,-10]],righe:[{testo:"NESSUNO",font:"I",corpo:170,tinta:"navy",dopo:.36,passo:.025},{testo:"HA ASPETTATO",font:"N",corpo:104,tinta:"navy",dopo:.5,dopo0:.6,passo:.018},{testo:"DI ESSERE GRANDE.",font:"N",corpo:80,tinta:"ghiaccio",dopo0:1.45,passo:.016}]},
+ {centro:1,x:0,y:Y(17660),dura:[TAGLIO+.01,F.i2[0]+.6],ombra:.35,gira:[[-18,26],[3,-12]],righe:[{testo:"LA MIA.",font:"I",corpo:204,spazio:-.03,tinta:"neve",spesso:.24,dopo:.5,passo:.05},{testo:"HO 18 ANNI.",font:"N",corpo:130,tinta:"cielo",dopo0:F.ann[0]-TAGLIO,passo:.024}]},
+ {fisso:1,centro:1,x:0,y:110,dura:[Math.max(B0+.15,F.p1[0]+.04),F.p2[0]-.08],ombra:.4,gira:[[-14,14],[3,-8]],righe:[{testo:"Linea",font:"C",corpo:140,tinta:"argento",dopo:.6,passo:.03},{testo:"elegante",font:"C",corpo:140,tinta:"argento",dopo0:.24,passo:.03}]},
  {fisso:1,centro:1,x:0,y:130,dura:[F.p2[0]+.08,p3],ombra:.4,gira:[[-14,14],[3,-10]],righe:[{testo:"LINEA",font:"I",corpo:124,tinta:"oro",dopo:.4,passo:.025},{testo:"SPORTIVA",font:"I",corpo:124,tinta:"oro",dopo0:.28,passo:.025}]},
- {fisso:1,centro:1,x:0,y:405,dura:[F.p3[0]+.02,F.e1[0]-.04],esce:.25,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Pochi segni,",font:"C",corpo:124,tinta:"argento",dopo:.6,passo:.022},{testo:"fatti bene.",font:"C",corpo:124,tinta:"argento",dopo0:.72,passo:.022}]}
+ {fisso:1,centro:1,x:0,y:380,dura:[F.p3[0]+.02,F.cap[0]-.06],esce:.2,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Come va",font:"C",corpo:136,tinta:"argento",dopo:.55,passo:.022},{testo:"a finire?",font:"C",corpo:136,tinta:"argento",dopo0:.32,passo:.022}]},
+ {fisso:1,centro:1,x:0,y:380,dura:[F.cap[0],F.e1[0]-.02],esce:.25,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Siamo al",font:"C",corpo:124,tinta:"argento",dopo:.6,passo:.02},{testo:"primo capitolo.",font:"C",corpo:124,tinta:"argento",dopo0:.25,passo:.02}]}
 ];
-const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,palla:$("#palla"),taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
+const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,palla:$("#palla"),taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},Y,yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
 tl.fromTo(scrive,{t:0},{t:FINE,duration:FINE,ease:"none"},0);
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;

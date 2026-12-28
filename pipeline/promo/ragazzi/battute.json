@@ -1,0 +1,247 @@
+[
+[
+"Non stai comprando un maglione.",
+0.16,
+"h1"
+],
+[
+"Stai comprando come ti fa sentire.",
+0.24,
+"h2"
+],
+[
+"Sembra una frase da pubblicità?",
+0.2,
+"h3"
+],
+[
+"Un bambino di nove anni l'ha presa sul serio!",
+0.28,
+"h4"
+],
+[
+"Gli piace vestirsi bene.",
+0.14,
+"a1"
+],
+[
+"Cerca un papillon,",
+0.09,
+"neg"
+],
+[
+"+ma nei negozi non ne trova uno che gli piaccia.",
+0.18,
+""
+],
+[
+"Un altro avrebbe lasciato perdere.",
+0.24,
+"mol"
+],
+[
+"Lui va dalla nonna, che faceva la sarta,",
+0.09,
+"non"
+],
+[
+"+e si fa insegnare a cucire.",
+0.2,
+"cuc"
+],
+[
+"Un papillon.",
+0.12,
+"un"
+],
+[
+"Poi un altro.",
+0.12,
+"due"
+],
+[
+"Poi un altro ancora.",
+0.36,
+"tre"
+],
+[
+"A quindici anni,",
+0.09,
+"a2"
+],
+[
+"+firma un accordo con l'NBA!",
+0.38,
+""
+],
+[
+"Dici:",
+0.3,
+"dici"
+],
+[
+"+è stato fortunato.",
+0.14,
+""
+],
+[
+"Allora ascolta questa!",
+0.3,
+"asc"
+],
+[
+"Un ragazzo, diciannove anni.",
+0.15,
+"b1"
+],
+[
+"Di giorno studia.",
+0.12,
+"stu"
+],
+[
+"La sera consegna pizze.",
+0.14,
+"piz"
+],
+[
+"E nel garage dei genitori ha una macchina da cucire.",
+0.16,
+"gar"
+],
+[
+"Vuole vestiti da palestra migliori di quelli che trova in giro,",
+0.09,
+"ves"
+],
+[
+"+e allora se li fa da solo!",
+0.32,
+"sol"
+],
+[
+"Otto anni dopo, il suo marchio vale più di un miliardo!!",
+0.32,
+"b2"
+],
+[
+"Partito da lì.",
+0.13,
+"par"
+],
+[
+"Da un garage!",
+0.36,
+"dag"
+],
+[
+"E poi ci sono due fratelli.",
+0.15,
+"c1"
+],
+[
+"Centocinquanta sterline, venticinque magliette.",
+0.14,
+"cen"
+],
+[
+"Tutto qui!",
+0.18,
+"tut"
+],
+[
+"Oggi fatturano decine di milioni!",
+0.28,
+"c2"
+],
+[
+"Storie diverse,",
+0.09,
+"sto"
+],
+[
+"+con una cosa in comune.",
+0.16,
+"com"
+],
+[
+"Nessuno di loro ha aspettato di essere grande!",
+0.3,
+"nes"
+],
+[
+"E adesso arriva la storia che non è ancora scritta.",
+0.28,
+"ade"
+],
+[
+"La mia!",
+0.36,
+"i1"
+],
+[
+"Ho diciotto anni.",
+0.16,
+"ann"
+],
+[
+"Avevo un quaderno di scuola,",
+0.1,
+"i2"
+],
+[
+"e ci ho disegnato una G,",
+0.12,
+"gi"
+],
+[
+"e un sette.",
+0.2,
+"se"
+],
+[
+"Quel segno, oggi,",
+0.09,
+"i3"
+],
+[
+"+è su una linea elegante.",
+0.14,
+"p1"
+],
+[
+"E su una linea sportiva.",
+0.28,
+"p2"
+],
+[
+"Come va a finire?",
+0.18,
+"p3"
+],
+[
+"Non lo so.",
+0.14,
+"nls"
+],
+[
+"Siamo al primo capitolo.",
+0.18,
+"cap"
+],
+[
+"Ma se vuoi esserci dall'inizio, scrivi FROST nei commenti!",
+0.22,
+"e1"
+],
+[
+"E un giorno potrai dire:",
+0.16,
+"gio"
+],
+[
+"io c'ero!",
+0,
+"cer"
+]
+]
