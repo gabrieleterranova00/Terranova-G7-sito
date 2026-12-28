@@ -1,0 +1,12 @@
+# Video «ragazzi» (43 s, 1080x1920, 60 fps)
+
+Galleria vera, poi un mondo disegnato in cui la telecamera segue la doppia linea, poi di nuovo la galleria con la barra dei commenti.
+
+- `frasi.json`: testo, inizio e durata di ogni frase. È l'unico posto dei tempi: arrivata la voce, si aggiornano questi numeri e tutto si sposta.
+- `riprese.cjs`: le tre riprese nella galleria, fotogramma per fotogramma. Vuole una copia di `pipeline/galleria/sito` con tre modifiche in `mostra.js`: `F.G.visible = false` in `alzate` (niente frasi a terra), `kProi.value = 0 *` (niente frase sul maglione), `cam` aggiunto a `window.mostra`.
+- `ragazzi.mjs`: la composizione HyperFrames. Vuole in cartella `apre.mp4` (ripresa A), `chiude.mp4` (B1 106 + B2 95 + C fotogrammi), `musica.wav`, `loghi/`, `fonts/`.
+- `tempi.py` e `../musica.py`: musica ed effetti sui tempi delle frasi; le voci sono `<id frase>.wav`.
+
+Fatti raccontati, senza nomi né loghi nel video. Fonti: Wharton e NPR 2017 (cucito dalla nonna a 9 anni, accordo NBA a 15); BBC e CNBC (garage e pizze a 19 anni, valutazione oltre 1 miliardo di dollari nove anni dopo, 2012-2021); Shopify e Gentleman's Journal (due fratelli, 150 sterline, 25 magliette, circa 80 milioni l'anno).
+
+Gli sfondi della galleria sono fatti con Grok: la scritta «Created with Grok» deve restare visibile.

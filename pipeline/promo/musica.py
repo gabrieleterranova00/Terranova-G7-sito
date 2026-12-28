@@ -62,6 +62,10 @@ for s in T["soffi"]:
     add(whoosh(0.3), s - 0.3, 0.16)
 for s in T["campane"]:  # tocchi sul telefono, scritta finale
     add(campana(88), s, 0.09)
+def tic(f=2600):  # battitura, ago della macchina, cifre che girano
+    x = t(0.05); return (np.sin(2 * np.pi * f * x) * .35 + rng.standard_normal(len(x)) * .5) * np.exp(-x * 130)
+for q in T.get("tic", []):  # [secondo, volume, altezza]
+    add(tic(q[2]), q[0], q[1], rng.uniform(-.3, .3))
 mix[: SR // 3] *= np.linspace(0, 1, SR // 3)[:, None]
 mix[-SR:] *= np.linspace(1, 0, SR)[:, None]
 mix = np.tanh(mix * 1.2); mix *= 0.80 / np.abs(mix).max()
