@@ -11,78 +11,92 @@
 ],
 [
 "Sembra una frase da pubblicità?",
-0.2,
+0.28,
 "h3"
 ],
 [
 "Un bambino di nove anni l'ha presa sul serio!",
 0.28,
-"h4"
+"h4",
+"via"
 ],
 [
 "Gli piace vestirsi bene.",
 0.14,
-"a1"
+"a1",
+"via"
 ],
 [
 "Cerca un papillon,",
 0.09,
-"neg"
+"neg",
+"via"
 ],
 [
 "+ma nei negozi non ne trova uno che gli piaccia.",
 0.18,
-""
+"",
+"via"
 ],
 [
 "Un altro avrebbe lasciato perdere.",
 0.24,
-"mol"
+"mol",
+"via"
 ],
 [
 "Lui va dalla nonna, che faceva la sarta,",
 0.09,
-"non"
+"non",
+"via"
 ],
 [
 "+e si fa insegnare a cucire.",
 0.2,
-"cuc"
+"cuc",
+"via"
 ],
 [
 "Un papillon.",
 0.12,
-"un"
+"un",
+"via"
 ],
 [
 "Poi un altro.",
 0.12,
-"due"
+"due",
+"via"
 ],
 [
 "Poi un altro ancora.",
 0.36,
-"tre"
+"tre",
+"via"
 ],
 [
 "A quindici anni,",
 0.09,
-"a2"
+"a2",
+"via"
 ],
 [
 "+firma un accordo con l'NBA!",
 0.38,
-""
+"",
+"via"
 ],
 [
 "Dici:",
 0.3,
-"dici"
+"dici",
+"via"
 ],
 [
 "+è stato fortunato.",
 0.14,
-""
+"",
+"via"
 ],
 [
 "Allora ascolta questa!",

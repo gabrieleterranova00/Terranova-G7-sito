@@ -1,5 +1,5 @@
 {
- "fine": 82.4,
+ "fine": 61.7,
  "frasi": {
   "h1": [
    "Non stai comprando un maglione.",
@@ -16,219 +16,164 @@
    4.13,
    1.465
   ],
-  "h4": [
-   "Un bambino di nove anni l'ha presa sul serio!",
-   5.835,
-   2.18
-  ],
-  "a1": [
-   "Gli piace vestirsi bene.",
-   8.325,
-   1.18
-  ],
-  "neg": [
-   "Cerca un papillon, ma nei negozi non ne trova uno che gli piaccia.",
-   9.7,
-   3.16
-  ],
-  "mol": [
-   "Un altro avrebbe lasciato perdere.",
-   13.105,
-   1.44
-  ],
-  "non": [
-   "Lui va dalla nonna, che faceva la sarta,",
-   14.845,
-   2.27
-  ],
-  "cuc": [
-   "e si fa insegnare a cucire.",
-   17.245,
-   1.25
-  ],
-  "un": [
-   "Un papillon.",
-   18.67,
-   0.66
-  ],
-  "due": [
-   "Poi un altro.",
-   19.535,
-   0.615
-  ],
-  "tre": [
-   "Poi un altro ancora.",
-   20.37,
-   0.925
-  ],
-  "a2": [
-   "A quindici anni, firma un accordo con l'NBA!",
-   21.68,
-   2.65
-  ],
-  "dici": [
-   "Dici: è stato fortunato.",
-   24.739,
-   1.665
-  ],
   "asc": [
    "Allora ascolta questa!",
-   26.579,
+   5.825,
    1.295
   ],
   "b1": [
    "Un ragazzo, diciannove anni.",
-   28.229,
+   7.475,
    1.59
   ],
   "stu": [
    "Di giorno studia.",
-   29.979,
+   9.225,
    0.915
   ],
   "piz": [
    "La sera consegna pizze.",
-   31.059,
+   10.305,
    1.265
   ],
   "gar": [
    "E nel garage dei genitori ha una macchina da cucire.",
-   32.484,
+   11.73,
    2.405
   ],
   "ves": [
    "Vuole vestiti da palestra migliori di quelli che trova in giro,",
-   35.059,
+   14.305,
    2.75
   ],
   "sol": [
    "e allora se li fa da solo!",
-   37.934,
+   17.18,
    1.415
   ],
   "b2": [
    "Otto anni dopo, il suo marchio vale più di un miliardo!!",
-   39.754,
+   19.0,
    3.31
   ],
   "par": [
    "Partito da lì.",
-   43.459,
+   22.705,
    0.66
   ],
   "dag": [
    "Da un garage!",
-   44.279,
+   23.525,
    0.785
   ],
   "c1": [
    "E poi ci sono due fratelli.",
-   45.459,
+   24.705,
    1.28
   ],
   "cen": [
    "Centocinquanta sterline, venticinque magliette.",
-   46.984,
+   26.23,
    2.485
   ],
   "tut": [
    "Tutto qui!",
-   49.644,
+   28.89,
    0.535
   ],
   "c2": [
    "Oggi fatturano decine di milioni!",
-   50.394,
+   29.64,
    2.245
   ],
   "sto": [
    "Storie diverse,",
-   52.969,
+   32.215,
    0.86
   ],
   "com": [
    "con una cosa in comune.",
-   53.979,
+   33.225,
    1.06
   ],
   "nes": [
    "Nessuno di loro ha aspettato di essere grande!",
-   55.234,
+   34.48,
    2.52
   ],
   "ade": [
    "E adesso arriva la storia che non è ancora scritta.",
-   58.039,
+   37.285,
    2.48
   ],
   "i1": [
    "La mia!",
-   60.859,
+   40.105,
    0.465
   ],
   "ann": [
    "Ho diciotto anni.",
-   61.669,
+   40.915,
    0.855
   ],
   "i2": [
    "Avevo un quaderno di scuola,",
-   62.764,
+   42.01,
    1.245
   ],
   "gi": [
    "e ci ho disegnato una G,",
-   64.149,
+   43.395,
    1.135
   ],
   "se": [
    "e un sette.",
-   65.474,
+   44.72,
    0.605
   ],
   "i3": [
    "Quel segno, oggi,",
-   66.239,
+   45.485,
    1.235
   ],
   "p1": [
    "è su una linea elegante.",
-   67.659,
+   46.905,
    1.245
   ],
   "p2": [
    "E su una linea sportiva.",
-   69.039,
+   48.285,
    1.21
   ],
   "p3": [
    "Come va a finire?",
-   70.639,
+   49.885,
    0.81
   ],
   "nls": [
    "Non lo so.",
-   71.639,
+   50.885,
    0.415
   ],
   "cap": [
    "Siamo al primo capitolo.",
-   72.214,
+   51.46,
    1.015
   ],
   "e1": [
    "Ma se vuoi esserci dall'inizio, scrivi FROST nei commenti!",
-   74.224,
+   53.47,
    3.205
   ],
   "gio": [
    "E un giorno potrai dire:",
-   76.864,
+   56.11,
    1.35
   ],
   "cer": [
    "io c'ero!",
-   78.424,
+   57.67,
    0.68
   ]
  }

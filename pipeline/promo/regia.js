@@ -35,7 +35,7 @@ const eLinea = E("sine.inOut"), ANTICIPO = .1;
 const fermo = (t0, d, x, y, z0, z1, rx = 0, ry = 0) => (t) => { const p = clamp((t - t0) / d); return [x, y, Math.log(mix(z0, z1, p)), rx, ry]; };
 const scia = ([t0, d, l], z, rx, ry = 0, fx = .75) => (t) => { const i = eLinea(clamp((t + ANTICIPO - t0) / d)) * (l.A.length - 1), a = l.A[Math.floor(i)], b = l.A[Math.min(l.A.length - 1, Math.floor(i) + 1)], q = i % 1; return [mix(a[0], b[0], q) * fx, mix(a[1], b[1], q), Math.log(z), rx, ry]; };
 // MOSSE = [da quando, prontezza, bersaglio(t), eventuale stacco: stato di partenza]; ESCLUSI = id che non si spengono mai
-const gira = (MOSSE, FINE, ESCLUSI) => {
+const gira = (MOSSE, FINE, ESCLUSI, LATO = 0) => {   // LATO: spegne anche ciò che è più lontano di tanto a destra o a sinistra
   const PASSO = 1 / 240, STATI = []; let s = MOSSE[0][2](0), v = [0, 0, 0, 0, 0], m = [...s], k = 0;
   for (let i = 0; i <= FINE / PASSO + 8; i++) {
     const t = i * PASSO; while (k + 1 < MOSSE.length && t >= MOSSE[k + 1][0] - 1e-9) { k++; if (MOSSE[k][3]) { s = [...MOSSE[k][3]]; m = [...s]; v = [0, 0, 0, 0, 0]; } }
@@ -45,13 +45,13 @@ const gira = (MOSSE, FINE, ESCLUSI) => {
   const STACCHI = MOSSE.filter((q) => q[3]).map((q) => q[0]);
   const cam = (t) => { const i = clamp(t / (FINE + 8 * PASSO)) * (STATI.length - 1), a = STATI[Math.floor(i)], b = STATI[Math.min(STATI.length - 1, Math.floor(i) + 1)], q = i % 1, c = a.map((n, j) => mix(n, b[j], q)); return { x: c[0], y: c[1], z: Math.exp(c[2]), rx: c[3], ry: c[4] }; };
   // ciò che è lontano dall'inquadratura si spegne: con la prospettiva finirebbe dietro la telecamera
-  const SCENE = [...mondo.children].filter((e) => !ESCLUSI.includes(e.id)).concat([...document.querySelectorAll("#linee>g")]).map((e) => { const o = mondo.getBoundingClientRect(), r = e.getBoundingClientRect(); return { e, a: r.top - o.top, b: r.bottom - o.top }; });
+  const SCENE = [...mondo.children].filter((e) => !ESCLUSI.includes(e.id)).concat([...document.querySelectorAll("#linee>g")]).map((e) => { const o = mondo.getBoundingClientRect(), r = e.getBoundingClientRect(); return { e, a: r.top - o.top, b: r.bottom - o.top, l: r.left - o.left, d: r.right - o.left }; });
   const mostra = (t) => {
     const c = cam(t), a = cam(t - 1 / 120), b = cam(t + 1 / 120), incl = Math.abs(c.rx) + Math.abs(c.ry) > .03;
     mondo.style.transform = incl ? "translate(540px,960px) perspective(2000px) rotateX(" + c.rx.toFixed(4) + "deg) rotateY(" + c.ry.toFixed(4) + "deg) scale(" + c.z.toFixed(5) + ") translate(" + (-c.x).toFixed(3) + "px," + (-c.y).toFixed(3) + "px)" : "translate(" + (540 - c.x * c.z).toFixed(3) + "px," + (960 - c.y * c.z).toFixed(3) + "px) scale(" + c.z.toFixed(5) + ")";
-    for (const q of SCENE) q.e.style.visibility = q.b < c.y - 1900 / c.z || q.a > c.y + 1500 / c.z ? "hidden" : "visible";
+    for (const q of SCENE) q.e.style.visibility = q.b < c.y - 1900 / c.z || q.a > c.y + 1500 / c.z || LATO && (q.d < c.x - LATO / c.z || q.l > c.x + LATO / c.z) ? "hidden" : "visible";
     // sfocatura da otturatore a 180 gradi: si vede solo dove la corsa è massima
-    const salto = STACCHI.some((x) => x > t - 1 / 60 && x <= t + 1 / 60), f = .2, z = Math.abs(b.z / a.z - 1) * 60, sx = salto ? 0 : Math.min(20, Math.abs(b.x - a.x) * c.z * f + z), sy = salto ? 0 : Math.min(20, Math.abs(b.y - a.y) * c.z * f + z), vista = $("#vista");
+    const salto = STACCHI.some((x) => x > t - 1 / 60 && x <= t + 1 / 60), f = LATO ? .13 : .2, z = Math.abs(b.z / a.z - 1) * 60, sx = salto ? 0 : Math.min(20, Math.abs(b.x - a.x) * c.z * f + z), sy = salto ? 0 : Math.min(20, Math.abs(b.y - a.y) * c.z * f + z), vista = $("#vista");
     if (sx + sy > 1.4) { $("#gauss").setAttribute("stdDeviation", sx.toFixed(2) + " " + sy.toFixed(2)); vista.style.filter = "url(#sfoca)"; } else vista.style.filter = "none";
   };
   const occhio = { _t: 0, get t() { return this._t; }, set t(x) { this._t = x; mostra(x); } };
