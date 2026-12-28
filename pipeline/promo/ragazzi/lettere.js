@@ -6,7 +6,7 @@ import { marchio } from "./marchio.js";
 import { miniatura, curva } from "./miniatura.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, p) => a + (b - a) * p, RAD = Math.PI / 180;
 const esce = (x) => 1 - Math.pow(1 - clamp(x), 4), io = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, molla = (x) => x <= 0 ? 0 : 1 - Math.exp(-6.2 * x) * Math.cos(5.4 * x);
-export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, finale }) {
+export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, finale, extra }) {
   const r = new WebGLRenderer({ canvas: tela, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(largo, alto, false); r.outputColorSpace = SRGBColorSpace; r.toneMapping = NoToneMapping; r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = VSMShadowMap; r.localClippingEnabled = true;
   const S = new Scene(), M = new Group(), F = new Group(), occhio = new PerspectiveCamera(2 * Math.atan(alto / 2 / 2000) / RAD, largo / alto, 100, 9000); occhio.position.z = 2000; M.matrixAutoUpdate = false; S.add(M, F);
   { // studio fotografico: cielo tenue, un pannello grande in alto, due strisce ai lati
@@ -54,14 +54,14 @@ export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, fina
     const W = Math.max(...righe.map((x) => x.largo || x.w), q.centro ? 0 : 400); righe.forEach((x) => { x.w = x.largo || x.w; x.x = q.centro ? -x.w / 2 : 0; x.G.position.set(x.x, x.y, 0); }); q.perno = [q.centro ? 0 : W / 2, (righe[0].y + righe[0].alta + righe.at(-1).y) / 2]; righe.forEach((x) => { x.G.position.x -= q.perno[0]; x.G.position.y -= q.perno[1]; }); return { ...q, G, A, righe, W }; });
   const lampo = new PointLight("#dff2ff", 0, 0, 2); S.add(lampo);   // la luce che passa sui numeri quando sono finiti
   const dispari = (n) => { const v = Math.sin(n * 91.7) * 4371.3; return v - Math.floor(v); };
-  const oggetti = racconto ? disegni(M, racconto) : () => 0, mini = racconto?.mini ? (racconto.mini.scene.forEach((s) => { s.curva = curva(s.giro); }), miniatura(M, { ...racconto.mini, maglia: racconto.maglia }, riga)) : () => 0, logo = finale ? marchio(F, finale) : () => 0;
+  const oggetti = racconto ? disegni(M, racconto) : () => 0, mini = racconto?.mini ? (racconto.mini.scene.forEach((s) => { s.curva = curva(s.giro); }), miniatura(M, { ...racconto.mini, maglia: racconto.maglia }, riga)) : () => 0, logo = finale ? marchio(F, finale) : () => 0, altri = extra ? extra({ M, F, S, r, riga, largo, alto }) : { mondo: () => 0, sala: () => 0 };
   M.traverse((o) => { if (o.isMesh) [o.material].flat().forEach((m) => { m.transparent = true; }); });   // stessa coda del piano delle ombre, che così resta sotto a tutto
   const api = { T, fissa: false };
   function disegna(t) {
     if (racconto?.coperto && t > racconto.coperto[0] && t < racconto.coperto[1]) { tela.style.visibility = "hidden"; return; }   // sotto la mappa a riquadri non si vede niente
     const c = cam(t); let quante = 0; M.matrix.makeScale(c.z, c.z, c.z).setPosition(0, 0, 0); { const e = new Group(); e.rotation.set(-c.rx * RAD, c.ry * RAD, 0); e.updateMatrix(); M.matrix.premultiply(e.matrix); e.position.set(-c.x, c.y, 0); e.rotation.set(0, 0, 0); e.updateMatrix(); M.matrix.multiply(e.matrix); } M.matrixWorldNeedsUpdate = true;
     M.userData.giro = new Group().quaternion; { const e = new Group(); e.rotation.set(-c.rx * RAD, c.ry * RAD, 0); M.userData.giro = e.quaternion.clone(); }
-    lampo.intensity = 0; let piano = 0; const n3 = oggetti(t); quante += n3; let buio = n3 ? .3 : 0; quante += logo(t) + mini(t);
+    lampo.intensity = 0; let piano = 0; const n3 = oggetti(t); quante += n3; let buio = n3 ? .3 : 0; quante += logo(t) + mini(t) + altri.mondo(t, c);
     for (const q of T) {
       const [a, z] = q.dura, g = q.G; g.visible = t >= a && t < z; if (!g.visible) continue; quante++;
       const via = q.esce ? io((t - (z - q.esce)) / q.esce) : 0, [r0, r1] = q.gira || [[-10, 16], [4, -9]], p = (t - a) / (z - a), pe = 1 - Math.pow(1 - p, 2.2); buio = Math.max(buio, (q.ombra ?? .3) * (1 - via)); if (q.fisso) piano = 1; api.fissa = !!q.fisso;
@@ -82,7 +82,7 @@ export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, fina
         for (const l of R.L) { const e = molla((t - a - (R.dopo0 || 0) - l.i * (R.passo ?? .028)) / .62), v = (t - a - (R.dopo0 || 0) - l.i * (R.passo ?? .028)); l.p.visible = v > 0; l.p.rotation.x = -(1 - e) * 1.75; l.p.rotation.y = (1 - esce(v / .7)) * .5 * (dispari(l.i + 3) - .3); l.p.position.z = (1 - esce(v / .55)) * 60; l.p.scale.setScalar(.6 + .4 * esce(v / .3)); }
       }
     }
-    r.setClearColor(0, 0); tela.style.visibility = quante ? "visible" : "hidden"; if (!quante) return;
+    r.setClearColor(0, 0); const sotto = altri.sala(t); r.autoClear = !sotto; if (sotto) { quante++; r.clearDepth(); } tela.style.visibility = quante ? "visible" : "hidden"; if (!quante) return;
     for (const s of racconto?.mini?.scene || []) if (t >= s.da && t < s.a + .3) buio *= clamp((t - s.a) / .3);   // la miniatura ha la sua ombra a terra, non quella a parete
     ombra.visible = buio > .001; ombra.material.opacity = buio; if (piano) { ombra.position.set(0, 0, -6); ombra.rotation.set(0, 0, 0); } else { ombra.position.set(0, 0, -2 * c.z); ombra.rotation.set(-c.rx * RAD, c.ry * RAD, 0); }
     r.render(S, occhio);
