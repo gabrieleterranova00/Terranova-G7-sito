@@ -33,8 +33,9 @@ const PIEGHE = "M-66,-14C-130,-24 -180,-48 -222,-74M-66,14C-130,24 -180,48 -222,
 const rullo = (id, y, da, a) => `<div class="anni" style="top:${y}px">ANNI</div><div class="rullo" id="${id}" style="top:${y + 96}px"><div>${Array.from({ length: a - da + 1 }, (_, i) => `<b>${da + i}</b>`).join("")}</div></div>`;
 // caratteri senza contorni sovrapposti: unisci.py li prepara una volta (forme.json)
 await fs.writeFile(path.join(W, "forme-grezze.json"), JSON.stringify(FORME)); const UNITE = JSON.parse(await fs.readFile(path.join(QUI, "forme.json")).catch(() => "{}")); for (const f in UNITE) for (const c in UNITE[f]) if (FORME[f]?.g[c]) FORME[f].g[c].d = UNITE[f][c];
+const CTR = JSON.parse(await fs.readFile(path.join(W, "foto/contratto.json"))), SC = .745;
 const PAP = JSON.parse(await fs.readFile(path.join(W, "foto/papillon.json"))), GAR = JSON.parse(await fs.readFile(path.join(W, "foto/garage.json")));
-for (const f of ["papillon", "garage-buco", "porta", "interno", "pizza"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
+for (const f of ["papillon", "garage-buco", "porta", "interno", "pizza", "palla", "foglio", "firma", "penna"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
 const SG = .62, GX = -500, GY = 6832, MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
 const YG = 11080, CX = 150, CY = 140;   // griglia delle magliette
 const XMIA = 2 * CX, YMIA = YG - 5 * CY;   // la mia: una sola, azzurra, in mezzo a tutte
@@ -103,7 +104,7 @@ svg{overflow:visible}
 #luce{position:absolute;left:100px;top:0;width:880px;height:0;opacity:0}#luce i{position:absolute;left:0;top:-3px;width:880px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(143,205,240,0),#cfeaff 14%,#fff 50%,#cfeaff 86%,rgba(143,205,240,0));box-shadow:0 0 14px rgba(143,205,240,.9),0 0 46px rgba(89,177,232,.7)}
 #nome{position:absolute;left:0;top:1236px;width:1080px;text-align:center}#nome img{width:800px;height:auto}
 #invito{position:absolute;left:0;top:1376px;width:1080px;text-align:center;font:44px/60px "D";color:#a9cbe4;opacity:0}#invito b{font:900 48px/60px "M";color:#fff}
-#mondo img{display:block}#pap-foto,#pizza{position:absolute}
+#contratto{position:absolute}#mondo img{display:block}#pap-foto,#pizza{position:absolute}
 #garage{position:absolute;transform-origin:0 0}#garage>img{position:absolute;left:0;top:0}#vano{position:absolute;inset:0}#dentro{position:absolute}#porta{position:absolute}
 #notte{position:absolute;inset:0;background:#0a1220;opacity:.86}
 #ago-m{position:absolute;left:318px;top:250px;width:64px;height:150px;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent)}#ago-m img{position:absolute;left:-318px;top:-250px}
@@ -122,11 +123,11 @@ svg{overflow:visible}
 <path id="cucito" fill="none" d="M-400,230C-250,150 -130,250 0,196C130,142 250,246 420,170"/><g id="punti" fill="none" stroke="${G}" stroke-width="9" stroke-linecap="round"></g>
 </svg>
 
-<div class="foglio" id="contratto" style="left:-400px;top:5150px;width:680px;height:600px"><svg width="680" height="600"><text x="56" y="104" font-family="M" font-weight="900" font-size="56" fill="${N}">ACCORDO</text><text x="56" y="172" font-family="M" font-weight="900" font-size="56" fill="${G}">CON L'NBA</text><g stroke="#d5dee7" stroke-width="16" stroke-linecap="round"><path d="M64,250H590M64,296H540M64,342H600M64,388H430"/></g><path d="M64,528H420" stroke="${N}" stroke-width="4"/><path id="firma" class="tratto" pathLength="1000" transform="translate(74,430) scale(1.15)" d="M0,60C20,-30 60,-40 50,30C45,80 20,90 30,50C45,0 90,10 80,50C78,70 100,70 110,40C120,15 140,20 135,50C132,70 155,65 165,45C180,15 200,30 190,55C185,75 230,60 300,20" fill="none" stroke="${G}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="contratto" style="left:${-60 - CTR.centro[0] * SC}px;top:${5450 - CTR.centro[1] * SC}px;width:${CTR.w * SC}px;height:${CTR.h * SC}px"><svg width="${CTR.w * SC}" height="${CTR.h * SC}" viewBox="0 0 ${CTR.w} ${CTR.h}" style="overflow:visible;display:block"><mask id="scopri" maskUnits="userSpaceOnUse" x="0" y="0" width="${CTR.w}" height="${CTR.h}"><path id="firma" class="tratto" pathLength="1000" d="M${CTR.firma.map((v) => v.join()).join("L")}" fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/></mask><image href="assets/foglio.png" x="${-CTR.margine}" y="${-CTR.margine}" width="${CTR.w + 2 * CTR.margine}" height="${CTR.h + 2 * CTR.margine}"/><g mask="url(#scopri)"><image href="assets/firma.png" width="${CTR.w}" height="${CTR.h}"/></g><g id="penna"><image href="assets/penna.png" x="${CTR.penna[0] - CTR.punta[0]}" y="${CTR.penna[1] - CTR.punta[1]}" width="${CTR.penna[2]}" height="${CTR.penna[3]}"/></g></svg></div>
 
 <img id="pap-foto" src="assets/papillon.png" alt="" style="left:${-768 * .463}px;top:${3860 - 380 * .463}px;width:${1642 * .463}px">
 <div id="garage" style="left:${GX}px;top:${GY}px;width:${GAR.w}px;height:${GAR.h}px;transform:scale(${SG})"><div id="vano" style="clip-path:polygon(${GAR.porta.map((v) => v.map((n) => n.toFixed(1) + "px").join(" ")).join(",")})"><div id="dentro" style="left:${GAR.x0 - 12}px;top:${GAR.y0 - 12}px"><img src="assets/interno.png" alt=""><div id="ago-m"><img src="assets/interno.png" alt=""></div></div><div id="notte"></div><img id="porta" src="assets/porta.png" alt="" style="left:${GAR.x0}px;top:${GAR.y0}px"></div><img src="assets/garage-buco.png" alt=""></div>
-<img id="pizza" src="assets/pizza.png" alt="" style="left:${(GX + 305 * SG - 87 - 61 * .552).toFixed(1)}px;top:${(GY + 603 * SG + 64 - 61 * .552).toFixed(1)}px;width:${(840 * .552).toFixed(1)}px">
+<img id="palla" src="assets/palla.png" alt="" style="position:absolute;left:0;top:0;width:2px;opacity:0"><img id="pizza" src="assets/pizza.png" alt="" style="left:${(GX + 305 * SG - 87 - 61 * .552).toFixed(1)}px;top:${(GY + 603 * SG + 64 - 61 * .552).toFixed(1)}px;width:${(840 * .552).toFixed(1)}px">
 <svg id="griglia" width="10" height="10" style="left:0;top:0"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${y}H470"/>`).join("")}</g>${Array.from({ length: 9 }, (_, i) => `<text class="tacca" x="${-440 + i * 104.6}" y="9312" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 8 ? G : "#8b9aac"}">${i}</text>`).join("")}</svg>
 <svg id="cima" width="10" height="10" style="left:410px;top:8300px"><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle id="perno" r="26" fill="${G}" stroke="#fff" stroke-width="8"/></svg>
 
@@ -200,8 +201,10 @@ for(let i=0;i<26;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.in
 tl.set("#pizza",{opacity:0},0);tl.set("#pizza",{opacity:1},F.b1[0]+.5);tl.fromTo("#pizza",{x:1000,rotation:26},{x:0,rotation:0,duration:.8,ease:"power4.out"},F.b1[0]+.5);
 tl.fromTo(".pap",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.8,ease:"power2.inOut",stagger:.08},F.a1[0]+.85);
 disegna(v2,V2[0],F.b1[0]-V2[0]+.35,"sine.inOut");
-tl.fromTo("#contratto",{x:700,rotation:16,rotationY:-50,transformPerspective:1600,opacity:0},{x:0,rotation:-4,rotationY:0,opacity:1,duration:.85,ease:"power4.out"},F.a2[0]+.35);
+tl.fromTo("#contratto",{x:760,rotation:20,rotationY:-50,transformPerspective:1600,opacity:0},{x:0,rotation:0,rotationY:0,opacity:1,duration:.85,ease:"power4.out"},F.a2[0]+.35);
 tl.fromTo("#firma",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.85,ease:"sine.inOut"},F.a2[0]+.95);
+// la penna segue la firma: arriva dall'alto, scrive, se ne va
+{const f0=F.a2[0]+.95,FI=${JSON.stringify(CTR.firma)},LU=[0];for(let i=1;i<FI.length;i++)LU.push(LU[i-1]+Math.hypot(FI[i][0]-FI[i-1][0],FI[i][1]-FI[i-1][1]));const TOT=LU[LU.length-1],lim=(v)=>Math.min(1,Math.max(0,v)),pe=$("#penna"),penna={_t:0,get t(){return this._t;},set t(t){this._t=t;const p=.5-.5*Math.cos(Math.PI*lim((t-f0)/.85)),l=p*TOT;let i=1;while(i<LU.length-1&&LU[i]<l)i++;const q=(l-LU[i-1])/(LU[i]-LU[i-1]||1),x=FI[i-1][0]+(FI[i][0]-FI[i-1][0])*q,y=FI[i-1][1]+(FI[i][1]-FI[i-1][1])*q,su=1-(1-Math.pow(1-lim((t-f0+.32)/.32),3)),v=lim((t-f0-.95)/.5),via=v*v*(3-2*v),r=-5+5*p+3*Math.sin(p*26)*(1-p)+via*14;pe.setAttribute("transform","translate("+(x+su*210+via*300).toFixed(2)+","+(y-su*150-via*210).toFixed(2)+") rotate("+r.toFixed(2)+") scale("+(1+su*.22+via*.3).toFixed(4)+")");pe.setAttribute("opacity",Math.min(lim((t-f0+.32)/.12),1-lim((v-.55)/.45)).toFixed(3));}};penna.t=0;tl.fromTo(penna,{t:f0-.5},{t:f0+1.6,duration:2.1,ease:"none"},f0-.5);}
 
 disegna(v3,V3[0],V3[1],"sine.inOut");
 
@@ -245,7 +248,7 @@ tl.fromTo("#nome",{clipPath:"inset(-20px 540px -20px 540px)"},{clipPath:"inset(-
 tl.fromTo("#invito",{opacity:0,y:24},{opacity:1,y:0,duration:.5,ease:"power3.out"},L0+2.1);
 // punti per gli oggetti 3D che scrivono: cucitura, firma e tratti del G7, in coordinate del mondo
 const lungo=(e,n)=>{const l=e.getTotalLength();return Array.from({length:n+1},(_,i)=>{const p=e.getPointAtLength(l*i/n);return[p.x,p.y];});},ruota=(P,cx,cy,g)=>P.map(([x,y])=>{const a=g*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c];});
-const TRATTI=[[.95,1.15],[2.13,.24],[2.42,.32]].map(([a,d])=>[F.i2[0]+a,d]),PUNTI={cucito:lungo($("#cucito"),200),firma:ruota(lungo($("#firma"),160).map(([x,y])=>[-400+74+x*1.15,5150+430+y*1.15]),-60,5450,-4),g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x,y])=>[-430+224+x*411/595,20140+280+y*411/595]),0,20700,-3))};
+const TRATTI=[[.95,1.15],[2.13,.24],[2.42,.32]].map(([a,d])=>[F.i2[0]+a,d]),PUNTI={cucito:lungo($("#cucito"),200),g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x,y])=>[-430+224+x*411/595,20140+280+y*411/595]),0,20700,-3))};
 // ---- lettere 3D
 const giro=(t0,d,n)=>(t)=>n*E("back.out(1.1)")(clamp((t-t0)/d)),SOLDI=(t)=>Math.round(1e9*E("power3.in")(clamp((t-F.b2[0]-.75)/1.35))).toLocaleString("it-IT",{useGrouping:"always"})+" $";
 const anni=(y,da,a,dura,t0)=>({x:-436,y,dura,gira:[[-9,20],[5,-10]],righe:[{testo:"ANNI",font:"N",corpo:104,tinta:"ghiaccio",dopo:.85,dopo0:.15},{testo:"",font:"I",corpo:560,spazio:-.05,tinta:"cuoio",spesso:.16,valori:Array.from({length:a-da+1},(_,i)=>da+i),rullo:giro(t0,.95,a-da)}]});
@@ -264,7 +267,7 @@ const SCRITTE=[
  {fisso:1,centro:1,x:0,y:130,dura:[F.p2[0]+.08,p3],ombra:.4,gira:[[-14,14],[3,-10]],righe:[{testo:"LINEA",font:"I",corpo:124,tinta:"oro",dopo:.4,passo:.025},{testo:"SPORTIVA",font:"I",corpo:124,tinta:"oro",dopo0:.28,passo:.025}]},
  {fisso:1,centro:1,x:0,y:405,dura:[F.p3[0]+.02,F.e1[0]-.04],esce:.25,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Pochi segni,",font:"C",corpo:124,tinta:"argento",dopo:.6,passo:.022},{testo:"fatti bene.",font:"C",corpo:124,tinta:"argento",dopo0:.72,passo:.022}]}
 ];
-const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
+const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,palla:$("#palla"),taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
 tl.fromTo(scrive,{t:0},{t:FINE,duration:FINE,ease:"none"},0);
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;

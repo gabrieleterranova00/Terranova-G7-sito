@@ -6,7 +6,7 @@ Galleria vera, poi un mondo disegnato in cui la telecamera segue la doppia linea
 - `riprese.cjs`: le tre riprese nella galleria, fotogramma per fotogramma. Vuole una copia di `pipeline/galleria/sito` con tre modifiche in `mostra.js`: `F.G.visible = false` in `alzate` (niente frasi a terra), `kProi.value = 0 *` (niente frase sul maglione), `cam` aggiunto a `window.mostra`.
 - `ragazzi.mjs`: la composizione HyperFrames. Vuole in cartella `apre.mp4` (ripresa A), `chiude.mp4` (B1 106 + B2 95 + C fotogrammi), `musica.wav`, `loghi/`, `fonts/`.
 - `lettere.js`: scritte 3D (three.js) sulla stessa telecamera della pagina; `disegni.js`: gli oggetti 3D (papillon, penna, palla, garage, pizza, colonne, magliette, matita); `marchio.js` + `marchio.json`: il G7 che nasce dalla linea di luce, tracciato da `g7-elegante.svg`. `ragazzi.mjs` li unisce in `assets/lettere.js` con esbuild.
-- `foto/`: papillon, garage, interno e pizza ritagliati dalle immagini fatte da chi gestisce il marchio con Gemini (`ritaglia.py` li rifà dagli originali ingranditi x4); vanno copiati in `<cartella>/foto`. `forme.json`: caratteri senza contorni sovrapposti, fatti da `unisci.py`.
+- `foto/`: papillon, garage, interno, pizza, palla, foglio, firma e penna ritagliati dalle immagini fatte da chi gestisce il marchio con Gemini (`ritaglia.py`, `palla.py` e `contratto.py` li rifanno dagli originali ingranditi x4); vanno copiati in `<cartella>/foto`. `forme.json`: caratteri senza contorni sovrapposti, fatti da `unisci.py`.
 - `tempi.py` e `../musica.py`: musica ed effetti sui tempi delle frasi; le voci sono `<id frase>.wav`.
 
 Testo della voce (versione ampia, solo punteggiatura):
