@@ -85,6 +85,9 @@ for n, at in VOCI.items():
     parla[i:i + len(eco)] += eco[: len(parla) - i, None]; giu[max(0, i - 4000): i + len(v) + int(TIENI * SR)] = 1
 liscio = np.ones(int(SR * 0.12)) / int(SR * 0.12)
 giu = np.fft.irfft(np.fft.rfft(giu, 2 * len(giu)) * np.fft.rfft(liscio, 2 * len(giu)))[: len(giu)]
-mix = mix * (1 - GIU * giu)[:, None] + parla * VOCE; mix *= 0.89 / np.abs(mix).max()
+# "respiri": [da, a, livello] la musica quasi si ferma, per dare peso a una frase
+resp = np.ones(len(mix))
+for da, fino, liv in T.get("respiri", []): resp = np.minimum(resp, np.interp(np.arange(len(mix)) / SR, [da - .5, da, fino, fino + .25], [1, liv, liv, 1]))
+mix = mix * ((1 - GIU * giu) * resp)[:, None] + parla * VOCE; mix *= 0.89 / np.abs(mix).max()
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())
