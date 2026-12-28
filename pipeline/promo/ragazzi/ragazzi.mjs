@@ -34,7 +34,7 @@ const rullo = (id, y, da, a) => `<div class="anni" style="top:${y}px">ANNI</div>
 // caratteri senza contorni sovrapposti: unisci.py li prepara una volta (forme.json)
 await fs.writeFile(path.join(W, "forme-grezze.json"), JSON.stringify(FORME)); const UNITE = JSON.parse(await fs.readFile(path.join(QUI, "forme.json")).catch(() => "{}")); for (const f in UNITE) for (const c in UNITE[f]) if (FORME[f]?.g[c]) FORME[f].g[c].d = UNITE[f][c];
 const GAR = JSON.parse(await fs.readFile(path.join(W, "foto/garage.json")));
-for (const f of ["garage-buco", "porta", "interno", "pizza"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
+for (const f of ["pizza"]) await fs.copyFile(path.join(W, "foto", f + ".png"), path.join(W, "comp/assets", f + ".png"));
 const SG = .62, GX = 5215, GY = -430, MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
 // la prima parte e' una fila di stazioni sulla riga y=0: galleria 0, frase e pillola 1500, il 19 2900, il giorno e la sera 4250, garage 5700, magliette 7100, grafico XC, il miliardo da XM
 const XC = 8500, XM = 9180, YC = 10150, PX = 4250 - 5472, PY = 175 - 145;
@@ -108,6 +108,7 @@ svg{overflow:visible}
 #nome{position:absolute;left:0;top:1236px;width:1080px;text-align:center}#nome img{width:800px;height:auto}
 #invito{position:absolute;left:0;top:1376px;width:1080px;text-align:center;font:44px/60px "D";color:#a9cbe4;opacity:0}#invito b{font:900 48px/60px "M";color:#fff}
 #mondo img{display:block}#pizza{position:absolute;z-index:4}
+#evidenzia{left:1012px;top:-262px;width:930px;height:128px;border-radius:14px 30px 18px 26px;background:linear-gradient(94deg,#8fcdf0,#b9e2f8 60%,#9fd6f4);transform-origin:0 50%}
 #pillola2{left:1060px;top:120px;width:880px;height:170px}#corpo2{position:absolute;inset:0;border-radius:85px;background:linear-gradient(180deg,#1b3257,${N} 62%);overflow:hidden;box-shadow:0 40px 80px rgba(15,28,51,.32)}
 #play{position:absolute;left:30px;top:30px;width:110px;height:110px;border-radius:50%;background:${G}}#dice{position:absolute;left:176px;top:0;font:800 62px/164px "M";letter-spacing:-.02em;color:#fff;white-space:pre}#dice b{opacity:0;font-weight:800}
 #onde{position:absolute;right:46px;top:0;height:170px;display:flex;align-items:center;gap:7px}#onde i{width:7px;height:90px;border-radius:4px;background:#8fcdf0;transform:scaleY(.1)}
@@ -118,9 +119,6 @@ svg{overflow:visible}
 .faccia u{position:absolute;border-radius:50%;background:#cfe6f7}
 #quad{position:absolute;left:150px;top:500px;width:560px;height:470px;border-radius:12px;background-color:#fff;background-image:linear-gradient(90deg,rgba(61,155,216,.26) 2px,transparent 2px),linear-gradient(rgba(61,155,216,.26) 2px,transparent 2px);background-size:40px 40px;box-shadow:0 3px 10px rgba(15,28,51,.16),0 34px 60px rgba(15,28,51,.2)}
 #leva{position:absolute;right:58px;top:58px;width:208px;height:112px;border-radius:56px;background:#d6e6f2;box-shadow:inset 0 4px 10px rgba(15,28,51,.18)}#pomo{position:absolute;left:8px;top:8px;width:96px;height:96px;border-radius:50%;background:${G};box-shadow:0 6px 16px rgba(15,28,51,.3)}
-#garage{position:absolute;transform-origin:0 0}#garage>img{position:absolute;left:0;top:0}#vano{position:absolute;inset:0}#dentro{position:absolute}#porta{position:absolute}
-#notte{position:absolute;inset:0;background:#0a1220;opacity:.86}
-#ago-m{position:absolute;left:318px;top:250px;width:64px;height:150px;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent)}#ago-m img{position:absolute;left:-318px;top:-250px}
 </style></head><body>
 <div id="root" data-composition-id="video" data-start="0" data-duration="${FINE}" data-width="1080" data-height="1920" data-fps="60">
 <audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE}" data-track-index="3"></audio>
@@ -132,12 +130,12 @@ svg{overflow:visible}
 <svg id="linee" width="10" height="10" style="left:0;top:0"></svg>
 
 
+<div id="evidenzia"></div>
 <div id="pillola2"><svg width="880" height="170" style="position:absolute;left:0;top:0"><path class="tratto orlo" pathLength="1000" d="M5,85A80,80 0 0 1 85,5H795A80,80 0 0 1 875,85" fill="none" stroke="${G}" stroke-width="10"/><path class="tratto orlo" pathLength="1000" d="M5,85A80,80 0 0 0 85,165H795A80,80 0 0 0 875,85" fill="none" stroke="${G}" stroke-width="10"/></svg>
 <div id="corpo2"><div id="play"><svg width="110" height="110" viewBox="-55 -55 110 110"><path d="M-14,-24L26,0L-14,24Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg></div><div id="dice">${[..."Ascolta questa!"].map((c) => `<b>${c}</b>`).join("")}</div><div id="onde">${Array.from({ length: 11 }, () => "<i></i>").join("")}</div><div id="riflesso"></div></div></div>
 <div id="carta"><div class="faccia" id="giorno"><h3>DI GIORNO</h3><h4>studia.</h4><div id="quad"><svg width="560" height="470" viewBox="0 0 560 470" fill="none" stroke="${N}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path class="tratto riga" pathLength="1000" d="M60,88C76,58 92,118 108,88S140,58 156,88S190,116 206,84S240,62 256,90S292,112 306,84S340,60 360,88S400,110 420,86"/><path class="tratto riga" pathLength="1000" d="M60,172C78,146 94,198 112,170S146,146 164,172S198,196 216,168S250,148 268,174S300,194 330,168"/><path class="tratto riga" pathLength="1000" d="M80,250V410H300" stroke="#8b9aac"/><path class="tratto riga" pathLength="1000" d="M84,400C150,392 200,372 230,330S262,262 296,240" stroke="${G}" stroke-width="12"/><path class="tratto riga" pathLength="1000" d="M360,270C420,240 470,270 450,310S380,350 372,392C410,398 450,396 490,384" /></svg></div></div>
 <div class="faccia" id="sera"><h3>DI SERA</h3><h4>consegna<br>pizze.</h4>${[[90, 470], [250, 540], [760, 420], [640, 560], [790, 720], [60, 760], [120, 960], [800, 930]].map(([x, y], i) => `<u style="left:${x}px;top:${y}px;width:${6 + i % 3 * 3}px;height:${6 + i % 3 * 3}px"></u>`).join("")}</div>
 <div id="leva"><div id="pomo"><svg width="96" height="96" viewBox="-48 -48 96 96"><g id="raggi" stroke="#fff" stroke-width="7" stroke-linecap="round"><circle r="13" fill="#fff" stroke="none"/>${Array.from({ length: 8 }, (_, i) => `<path d="M0,-22V-29" transform="rotate(${i * 45})"/>`).join("")}</g><path id="luna" d="M10,-26A28,28 0 1 0 26,10A22,22 0 0 1 10,-26Z" fill="#fff"/></svg></div></div></div>
-<div id="garage" style="left:${GX}px;top:${GY}px;width:${GAR.w}px;height:${GAR.h}px;transform:scale(${SG})"><div id="vano" style="clip-path:polygon(${GAR.porta.map((v) => v.map((n) => n.toFixed(1) + "px").join(" ")).join(",")})"><div id="dentro" style="left:${GAR.x0 - 12}px;top:${GAR.y0 - 12}px"><img src="assets/interno.png" alt=""><div id="ago-m"><img src="assets/interno.png" alt=""></div></div><div id="notte"></div><img id="porta" src="assets/porta.png" alt="" style="left:${GAR.x0}px;top:${GAR.y0}px"></div><img src="assets/garage-buco.png" alt=""></div>
 <img id="pizza" src="assets/pizza.png" alt="" style="left:${(GX + 305 * SG - 87 - 61 * .552).toFixed(1)}px;top:${(GY + 603 * SG + 64 - 61 * .552).toFixed(1)}px;width:${(840 * .552).toFixed(1)}px">
 <svg id="griglia" width="960" height="720" style="left:${XC - 480}px;top:-240px"><g transform="translate(480,${240 - YC})"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${Y(y)}H470"/>`).join("")}</g>${Array.from({ length: 9 }, (_, i) => `<text class="tacca" x="${-440 + i * 104.6}" y="${Y(9312)}" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 8 ? G : "#8b9aac"}">${i}</text>`).join("")}</g></svg>
 <svg id="cima" width="10" height="10" style="left:${XC + 410}px;top:-500px"><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle id="perno" r="26" fill="${G}" stroke="#fff" stroke-width="8"/></svg>
@@ -178,8 +176,7 @@ const quadro=gira([
  [D("b1")-.44,6.4,carro(D("b1")-.44,1.7,2830,2900,-30,.97,1.05,36,5)],
  [D("stu")-.3,5.4,carro(D("stu")-.3,1.4,4170,4250,0,.96,1.01,34,6)],
  [D("piz")-.12,5,carro(D("piz")-.1,1.3,4250,4262,20,1.03,1.08,2,-6)],
- [D("gar")-.32,5.2,carro(D("gar")-.32,1.3,5600,5690,0,.97,1.02,34,9)],
- [D("gar")+.85,4.2,carro(D("gar")+.85,1.7,5700,5716,80,1.2,1.32,5,-5)],
+ [D("gar")-.32,5.2,carro(D("gar")-.32,1.3,5620,5695,0,.97,1.0,26,3)],
  [D("ves")-.3,5,carro(D("ves")-.3,2.6,7000,7100,0,.95,1.0,36,7)],
  [D("sol")-.15,5,carro(D("sol")-.1,1.5,7100,7110,50,1.05,1.1,2,-6)],
  [D("b2")-.35,5.2,carro(D("b2")-.35,2.0,8420,8500,-30,.95,1.0,34,10)],
@@ -212,6 +209,7 @@ disegna(v1,V1[0],V1[1],"sine.inOut");
 
 
 gsap.set(["#mia-p","#mia-o","#perno",".cerchio"],{transformOrigin:"50% 50%"});
+tl.fromTo("#evidenzia",{scaleX:0,skewX:-8},{scaleX:1,skewX:-8,duration:.42,ease:"power2.inOut"},F.h3[0]+1.02);
 // ---- 2. la linea disegna la pillola, la pillola si chiude in una linea, la linea cuce il 19
 {const a=F.asc[0],z=F.b1[0]-.42;tl.fromTo(".orlo",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.42,ease:"power2.inOut"},a-.38);
 tl.fromTo("#corpo2",{opacity:0,scale:.94},{opacity:1,scale:1,duration:.3,ease:"power3.out"},a-.02);tl.fromTo("#play",{scale:0},{scale:1,duration:.45,ease:"back.out(2)"},a+.04);
@@ -226,10 +224,7 @@ tl.fromTo("#quad",{y:300,rotation:9},{y:0,rotation:-4,duration:.8,ease:"power4.o
 {const p=F.piz[0]-.06;tl.to("#pomo",{x:96,duration:.38,ease:"power3.inOut"},p);tl.to("#leva",{backgroundColor:"#3d5f93",duration:.3},p+.05);tl.set("#luna",{opacity:0},0);tl.to("#raggi",{opacity:0,duration:.14},p+.1);tl.to("#luna",{opacity:1,duration:.16},p+.2);tl.to("#pomo",{backgroundColor:"#8fcdf0",duration:.25},p+.1);
 tl.fromTo("#sera",{clipPath:"circle(0px at 742px 114px)"},{clipPath:"circle(1300px at 742px 114px)",duration:.62,ease:"power2.inOut"},p+.12);
 tl.set("#pizza",{opacity:0},0);tl.set("#pizza",{opacity:1},p+.42);tl.fromTo("#pizza",{x:${PX},y:${PY}+330,scale:.3,rotation:46},{x:${PX},y:${PY},scale:1.2,rotation:-5,duration:.62,ease:"back.out(1.5)",immediateRender:false},p+.42);
-// la consegna: la pizza lascia la carta e arriva davanti al garage con la telecamera
-tl.to("#pizza",{x:0,rotation:0,scale:1,duration:.95,ease:"power3.inOut"},F.gar[0]-.42);tl.to("#pizza",{y:${PY}-190,duration:.45,ease:"power2.out"},F.gar[0]-.42);tl.to("#pizza",{y:0,duration:.5,ease:"power2.in"},F.gar[0]+.03);}
-const apre=F.gar[0]+.3;tl.to("#porta",{y:-760,duration:.95,ease:"power2.inOut"},apre);tl.to("#notte",{opacity:0,duration:.7,ease:"power2.inOut"},apre+.1);tl.fromTo("#dentro",{x:-16,scale:1.05},{x:10,scale:1.05,duration:2.4,ease:"sine.out"},apre);
-for(let i=0;i<96;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.inOut"},apre+.35+i*.055);for(let i=0;i<32;i++)tl.to("#ago-m img",{y:i%2?0:-15,duration:.055,ease:"sine.inOut"},F.par[0]-.1+i*.055);
+}
 // una linea sola passa sotto il garage, sotto le magliette e diventa il grafico
 {const T2=[[F.gar[0]-.45,0],[F.gar[0]+.5,.262],[F.ves[0]-.35,.30],[F.ves[0]+.75,.60],[F.b2[0]-.45,.62],[F.b2[0]+1.12,1]];const g={_t:0,get t(){return this._t;},set t(t){this._t=t;let i=0;while(i<T2.length-2&&t>T2[i+1][0])i++;const[a,x]=T2[i],[b,y]=T2[i+1];v2b.p=mix(x,y,E("sine.inOut")(clamp((t-a)/(b-a))));}};tl.fromTo(g,{t:F.gar[0]-.45},{t:F.b2[0]+1.6,duration:F.b2[0]+2.05-F.gar[0],ease:"none"},F.gar[0]-.45);}
 
@@ -278,12 +273,11 @@ const TRATTI=SEGNA,PUNTI={g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x
 const SCRITTE=[
  {x:-448,y:-800,dura:[.02,F.h2[0]+.2],esce:.25,ombra:0,su:40,gira:[[-16,20],[4,-9]],righe:[{testo:"NON STAI COMPRANDO",font:"N",corpo:71,tinta:"neve",dopo:.5,passo:.014},{testo:"UN MAGLIONE.",font:"N",corpo:112,tinta:"neve",dopo0:.5}]},
  {x:0,centro:1,y:300,dura:[F.h2[0]+.55,F.h3[0]+.02],esce:.22,ombra:.55,su:40,gira:[[-14,12],[3,-7]],righe:[{testo:"STAI COMPRANDO",font:"N",corpo:62,tinta:"neve",dopo:.75,passo:.016},{testo:"come ti fa sentire.",font:"C",corpo:128,tinta:"argento",dopo0:.4,passo:.022}]},
- {x:1040,y:-330,dura:[F.h3[0]+.24,F.b1[0]+.3],righe:[{testo:"UNA FRASE DA",font:"N",corpo:96,tinta:"navy",dopo:.5,passo:.026},{testo:"PUBBLICITÀ?",font:"N",corpo:120,tinta:"ghiaccio",dopo0:.4,passo:.03}]},
+ {x:1040,y:-330,dura:[F.h3[0]+.24,F.b1[0]+.3],righe:[{testo:"UNA FRASE DA",font:"N",corpo:96,tinta:"navy",dopo:.5,passo:.026},{testo:"PUBBLICITÀ?",font:"N",corpo:120,tinta:"navy",dopo0:.4,passo:.03}]},
  {x:2464,y:-420,dura:[D("b1")-.05,D("gar")],gira:[[-9,14],[4,-10]],righe:[{testo:"ANNI",font:"N",corpo:104,tinta:"ghiaccio",dopo:.85,dopo0:1.05},{testo:"19",font:"I",corpo:640,spazio:-.05,tinta:"cuoio",spesso:.16,cucita:[D("b1")+.08,1.25]}]},
- {x:5350,y:550,dura:[D("gar")+.15,D("ves")+.35],righe:[{testo:"NEL GARAGE.",font:"N",corpo:92,tinta:"navy",passo:.03}]},
  {x:6650,y:-420,dura:[D("ves")+.12,F.b2[0]+.4],righe:[{testo:"VESTITI",font:"N",corpo:150,tinta:"navy",dopo:.42,passo:.03},{testo:"DA PALESTRA",font:"N",corpo:116,tinta:"ghiaccio",dopo0:.3,passo:.03}]},
  {x:6690,y:400,dura:[D("sol")-.02,F.b2[0]+.4],righe:[{testo:"DA SOLO!",font:"I",corpo:160,tinta:"navy",passo:.035}]},
- {x:5262,y:-960,dura:[D("par")-.1,F.c1[0]+.05],righe:[{testo:"PARTITO",font:"N",corpo:140,tinta:"navy",dopo:.42,passo:.02},{testo:"DA QUI.",font:"I",corpo:220,tinta:"ghiaccio",dopo0:D("dag")-D("par"),passo:.03}]},
+ {x:5262,y:-930,ombra:0,dura:[D("par")-.1,F.c1[0]+.05],righe:[{testo:"PARTITO",font:"N",corpo:140,tinta:"navy",dopo:.42,passo:.02},{testo:"DA QUI.",font:"I",corpo:220,tinta:"ghiaccio",dopo0:D("dag")-D("par"),passo:.03}]},
  {x:${XC}-456,y:-400,dura:[F.b2[0]-.05,F.c1[0]+.1],righe:[{testo:"OTTO ANNI",font:"N",corpo:100,tinta:"navy",dopo:.45,passo:.02},{testo:"DOPO",font:"N",corpo:100,tinta:"ghiaccio",dopo0:.35}]},
  // il miliardo: l'1, poi gli zeri si aprono uno dopo l'altro come una striscia di stoffa, mentre la telecamera li percorre
  {x:${XM},y:-110,dura:[F.b2[0]+1.12,F.c1[0]+.1],gira:[[-6,4],[1,0]],su:20,righe:[{testo:"1.000.000.000 $",font:"N",corpo:300,spazio:-.03,tinta:"cuoio",spesso:.17,apri:(i)=>[0,.12,.16,.22,.28,.42,.46,.52,.58,.72,.76,.82,.88,0,1.08][i]}]},
@@ -298,7 +292,9 @@ const SCRITTE=[
  {fisso:1,centro:1,x:0,y:380,dura:[F.p3[0]+.02,F.cap[0]-.06],esce:.2,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Come va",font:"C",corpo:136,tinta:"argento",dopo:.55,passo:.022},{testo:"a finire?",font:"C",corpo:136,tinta:"argento",dopo0:.32,passo:.022}]},
  {fisso:1,centro:1,x:0,y:380,dura:[F.cap[0],F.e1[0]-.02],esce:.25,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Siamo al",font:"C",corpo:124,tinta:"argento",dopo:.6,passo:.02},{testo:"primo capitolo.",font:"C",corpo:124,tinta:"argento",dopo0:.25,passo:.02}]}
 ];
-const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,xc:${XC},taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},Y,yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
+const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,mini:{x:5700,y:330,scala:1.02,raggio:452,parole:[{testo:"STUDIA",gradi:-240,t:F.gar[0]+.10,tinta:"navy"},{testo:"CONSEGNA",gradi:-120,t:F.gar[0]+.80,tinta:"ghiaccio"},{testo:"CUCE",gradi:0,t:F.gar[0]+1.36,tinta:"navy",corpo:140,y:600}],
+scene:[{da:F.gar[0]-.34,a:F.ves[0]+.5,parole:1,tetto:F.gar[0]-.02,incl:[21,27],giro:[[F.gar[0]-.34,300],[F.gar[0]+.45,238],[F.gar[0]+1.18,118],[F.gar[0]+1.95,4],[F.ves[0]+.5,-12]],zoom:[[F.gar[0]-.34,.86],[F.gar[0]+1.3,.92],[F.gar[0]+2.1,1.16],[F.ves[0]+.5,1.22]]},
+{da:F.par[0]-.32,a:F.c1[0]-.08,incl:[24,28],giro:[[F.par[0]-.32,118],[F.par[0]+.75,16],[F.c1[0],-6]],zoom:[[F.par[0]-.32,.98],[F.c1[0],1.08]]}]},xc:${XC},taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},Y,yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
 tl.fromTo(scrive,{t:0},{t:FINE,duration:FINE,ease:"none"},0);
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;

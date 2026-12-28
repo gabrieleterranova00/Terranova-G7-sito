@@ -3,6 +3,7 @@
 import { WebGLRenderer, Scene, Group, Mesh, PerspectiveCamera, ShapePath, ExtrudeGeometry, MeshPhysicalMaterial, MeshBasicMaterial, ShadowMaterial, DirectionalLight, AmbientLight, PlaneGeometry, PMREMGenerator, Color, SRGBColorSpace, NoToneMapping, VSMShadowMap, DoubleSide, CanvasTexture, RepeatWrapping, InstancedMesh, CapsuleGeometry, CylinderGeometry, TorusGeometry, PointLight, Object3D } from "three";
 import { disegni } from "./disegni.js";
 import { marchio } from "./marchio.js";
+import { miniatura, curva } from "./miniatura.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, p) => a + (b - a) * p, RAD = Math.PI / 180;
 const esce = (x) => 1 - Math.pow(1 - clamp(x), 4), io = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, molla = (x) => x <= 0 ? 0 : 1 - Math.exp(-6.2 * x) * Math.cos(5.4 * x);
 export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, finale }) {
@@ -42,13 +43,13 @@ export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, fina
   // l'ago che cuce i numeri, e la luce che ci passa sopra quando sono finiti
   const acciaio = new MeshPhysicalMaterial({ color: "#dfe7ee", roughness: .16, metalness: 1, envMapIntensity: 1.5 }), ago = (() => { const g = new Group(), a = new Mesh(new CylinderGeometry(1, 6, 190, 20), acciaio), b = new Mesh(new TorusGeometry(8, 3, 12, 28), acciaio); a.rotation.z = -Math.PI / 2; a.position.x = 95; b.scale.set(1.7, .8, 1); b.position.x = -7; g.add(a, b); g.traverse((o) => { o.castShadow = true; }); g.scale.setScalar(1.5); g.visible = false; return g; })(), lampo = new PointLight("#dff2ff", 0, 0, 2); S.add(lampo);
   const dispari = (n) => { const v = Math.sin(n * 91.7) * 4371.3; return v - Math.floor(v); };
-  const oggetti = racconto ? disegni(M, racconto) : () => 0, logo = finale ? marchio(F, finale) : () => 0;
+  const oggetti = racconto ? disegni(M, racconto) : () => 0, mini = racconto?.mini ? (racconto.mini.scene.forEach((s) => { s.curva = curva(s.giro); }), miniatura(M, { ...racconto.mini, maglia: racconto.maglia }, riga)) : () => 0, logo = finale ? marchio(F, finale) : () => 0;
   M.traverse((o) => { if (o.isMesh) [o.material].flat().forEach((m) => { m.transparent = true; }); });   // stessa coda del piano delle ombre, che così resta sotto a tutto
   const api = { T, fissa: false };
   function disegna(t) {
     const c = cam(t); let quante = 0; M.matrix.makeScale(c.z, c.z, c.z).setPosition(0, 0, 0); { const e = new Group(); e.rotation.set(-c.rx * RAD, c.ry * RAD, 0); e.updateMatrix(); M.matrix.premultiply(e.matrix); e.position.set(-c.x, c.y, 0); e.rotation.set(0, 0, 0); e.updateMatrix(); M.matrix.multiply(e.matrix); } M.matrixWorldNeedsUpdate = true;
     M.userData.giro = new Group().quaternion; { const e = new Group(); e.rotation.set(-c.rx * RAD, c.ry * RAD, 0); M.userData.giro = e.quaternion.clone(); }
-    ago.visible = false; lampo.intensity = 0; let piano = 0; const n3 = oggetti(t); quante += n3; let buio = n3 ? .3 : 0; quante += logo(t);
+    ago.visible = false; lampo.intensity = 0; let piano = 0; const n3 = oggetti(t); quante += n3; let buio = n3 ? .3 : 0; quante += logo(t) + mini(t);
     for (const q of T) {
       const [a, z] = q.dura, g = q.G; g.visible = t >= a && t < z; if (!g.visible) continue; quante++;
       const via = q.esce ? io((t - (z - q.esce)) / q.esce) : 0, [r0, r1] = q.gira || [[-10, 16], [4, -9]], p = (t - a) / (z - a), pe = 1 - Math.pow(1 - p, 2.2); buio = Math.max(buio, (q.ombra ?? .3) * (1 - via)); if (q.fisso) piano = 1; api.fissa = !!q.fisso;
@@ -68,7 +69,8 @@ export function lettere(tela, FORME, SCRITTE, cam, { largo, alto, racconto, fina
       }
     }
     r.setClearColor(0, 0); tela.style.visibility = quante ? "visible" : "hidden"; if (!quante) return;
-    ombra.material.opacity = buio; if (piano) { ombra.position.set(0, 0, -6); ombra.rotation.set(0, 0, 0); } else { ombra.position.set(0, 0, -2 * c.z); ombra.rotation.set(-c.rx * RAD, c.ry * RAD, 0); }
+    for (const s of racconto?.mini?.scene || []) if (t >= s.da && t < s.a + .3) buio *= clamp((t - s.a) / .3);   // la miniatura ha la sua ombra a terra, non quella a parete
+    ombra.visible = buio > .001; ombra.material.opacity = buio; if (piano) { ombra.position.set(0, 0, -6); ombra.rotation.set(0, 0, 0); } else { ombra.position.set(0, 0, -2 * c.z); ombra.rotation.set(-c.rx * RAD, c.ry * RAD, 0); }
     r.render(S, occhio);
   }
   return Object.assign(api, { disegna });
