@@ -202,7 +202,7 @@ tl.to("#papillon",{rotation:-3,scale:1.04,duration:.35,ease:"sine.inOut",yoyo:tr
 disegna(v2,V2[0],F.b1[0]-V2[0]+.35,"sine.inOut");
 tl.fromTo("#contratto",{x:700,rotation:16,rotationY:-50,transformPerspective:1600,opacity:0},{x:0,rotation:-4,rotationY:0,opacity:1,duration:.85,ease:"power4.out"},F.a2[0]+.35);
 tl.fromTo("#firma",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.85,ease:"power1.inOut"},F.a2[0]+.95);
-tl.fromTo("#palla",{y:-1150},{y:0,duration:.8,ease:"bounce.out"},F.a2[0]+1.45);tl.fromTo("#palla-g",{rotation:-200},{rotation:18,duration:1.0,ease:"power2.out"},F.a2[0]+1.45);
+tl.set(["#palla","#pizza"],{opacity:0},0);tl.set("#palla",{opacity:1},F.a2[0]+1.45);tl.set("#pizza",{opacity:1},F.b1[0]+.55);tl.fromTo("#palla",{y:-1150},{y:0,duration:.8,ease:"bounce.out"},F.a2[0]+1.45);tl.fromTo("#palla-g",{rotation:-200},{rotation:18,duration:1.0,ease:"power2.out"},F.a2[0]+1.45);
 
 // ---- 3. diciannove anni, il garage; il miliardo
 tl.fromTo("#porta",{y:0},{y:-446,duration:.85,ease:"power3.inOut"},F.b1[0]+1.2);
