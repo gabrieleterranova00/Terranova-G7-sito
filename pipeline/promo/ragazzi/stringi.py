@@ -28,6 +28,7 @@ for k, (testo, pausa, _, *via) in enumerate(B):
     if not via:
         if out: pezzo[:x] *= r
         pezzo[-x:] *= r[::-1]; F.append([testo, round(t + att - ini, 3), round(t + fine - ini, 3)]); out.append(pezzo); t += len(pezzo) / sr
+        if pausa > lungo and not ultima: v = np.zeros(int((pausa - lungo) * sr)); out.append(v); t += len(v) / sr   # pausa piu' lunga di quella recitata: silenzio aggiunto
     if not ultima: ini = quieto(P[k][1] - pa * .55, .05, .02, giu, P[k][1]) if pa < lungo else giu
 b = np.concatenate(out); sf.write(sys.argv[2], b, sr); json.dump(F, open(sys.argv[3], "w"), ensure_ascii=False, indent=0); print(round(len(a) / sr, 2), "->", round(len(b) / sr, 2), "pause", round(sum(p[1] - p[0] for p in P[:len(B) - 1]), 2), "->", round(sum(min(p[1], q[1] - q[0]) for p, q in zip(B, P)), 2))
 for f in F: print(f"{f[1]:6.2f} {f[2]:6.2f} {f[0]}")
@@ -36,5 +37,5 @@ for (testo, i, f), (_, _, chiave, *_) in zip(F, [b for b in B if len(b) < 4]):
     if chiave: ultima_k = chiave; J[chiave] = [testo.lstrip("+"), i, round(f - i, 3)]
     else: J[ultima_k][0] += " " + testo[1:]; J[ultima_k][2] = round(f - J[ultima_k][1], 3)
 # attacchi legati alle riprese della galleria e al finale, che hanno durata fissa
-for chiave, i in {"i3": J["p2"][1] - 2.80, "p3": J["p2"][1] + 1.60, "e1": J["cer"][1] - 4.20}.items(): J[chiave][1] = round(i, 3)
+for chiave, i in {"i3": J["p2"][1] - 2.80, "p3": J["p2"][1] + 2.60, "e1": J["cer"][1] - 4.20}.items(): J[chiave][1] = round(i, 3)
 json.dump({"fine": round(J["cer"][1] + 4.0, 1), "frasi": J}, open(QUI + "/frasi.json", "w"), ensure_ascii=False, indent=1)

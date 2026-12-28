@@ -1,5 +1,5 @@
 {
- "fine": 61.7,
+ "fine": 62.7,
  "frasi": {
   "h1": [
    "Non stai comprando un maglione.",
@@ -148,32 +148,32 @@
   ],
   "p3": [
    "Come va a finire?",
-   49.885,
+   50.885,
    0.81
   ],
   "nls": [
    "Non lo so.",
-   50.885,
+   51.89,
    0.415
   ],
   "cap": [
    "Siamo al primo capitolo.",
-   51.46,
+   52.465,
    1.015
   ],
   "e1": [
    "Ma se vuoi esserci dall'inizio, scrivi FROST nei commenti!",
-   53.47,
+   54.475,
    3.205
   ],
   "gio": [
    "E un giorno potrai dire:",
-   56.11,
+   57.115,
    1.35
   ],
   "cer": [
    "io c'ero!",
-   57.67,
+   58.675,
    0.68
   ]
  }
