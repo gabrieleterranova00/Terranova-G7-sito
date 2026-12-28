@@ -10,16 +10,28 @@ const { TAGLI } = createRequire(import.meta.url)("./riprese.cjs"), B0 = TAGLI.B1
 await fs.mkdir(A, { recursive: true });
 const copia = (da, a = path.basename(da)) => fs.copyFile(da, path.join(A, a));
 for (const f of ["apre.mp4", "chiude.mp4", "musica.wav"]) await copia(path.join(W, f));
+await fs.copyFile(path.join(QUI, "../../../public/assets/img/logo/scritta-elegante-lupo.svg"), path.join(W, "comp/assets/nome.svg"));
 for (const f of ["g7-filo-blu.png", "g7-filo.png", "ricamo-g7.png"]) await copia(path.join(W, "loghi", f));
 for (const p of ["600-normal", "800-normal", "900-normal", "900-italic"]) await copia(path.join(W, "fonts/package/files", `montserrat-latin-${p}.woff2`), `m${p.slice(0, 5)}.woff2`);
 for (const f of ["crimson-text-semibold.woff2", "dm-sans-500.woff2"]) await copia(path.join(ROOT, "public/assets/fonts", f));
 for (const f of ["gsap.min.js", "SplitText.min.js"]) await copia(path.join(ROOT, "pipeline/node_modules/gsap/dist", f));
 const REGIA = await fs.readFile(path.join(QUI, "../regia.js"), "utf8");
 
-const N = "#0f1c33", G = "#3d9bd8", ORO = "#cba45c", MAGLIA = "M-20,-46Q0,-30 20,-46L52,-30L42,-2L28,-8V46H-28V-8L-42,-2L-52,-30Z";
+// tracciati dei caratteri che servono alle lettere 3D
+const { openSync } = createRequire(path.join(ROOT, "pipeline/package.json"))("fontkit"), FORME = {};
+for (const [id, file, uso] of [["N", "m900-n.woff2", "ABCDEFGHILMNOPRSTUVZ'.,0123456789 $"], ["I", "m900-i.woff2", "ABCDEFGHILMNOPRSTUVZÌ.0123456789 £"], ["C", "crimson-text-semibold.woff2", "comtifasenrLlgPhb.,P "]]) {
+  const f = openSync(path.join(A, file)), g = {}, k = {}, cc = [...new Set(uso)], SEGNI = { moveTo: "M", lineTo: "L", quadraticCurveTo: "Q", bezierCurveTo: "C" };
+  for (const c of cc) { const q = f.glyphForCodePoint(c.codePointAt(0)); g[c] = { w: q.advanceWidth, d: q.path.commands.filter((x) => SEGNI[x.command]).map((x) => [SEGNI[x.command], ...x.args]) }; }
+  for (const a of cc) for (const b of cc) { const q = f.layout(a + b); if (q.positions.length === 2) { const d = q.positions[0].xAdvance - g[a].w; if (d) k[a + b] = d; } }
+  FORME[id] = { em: f.unitsPerEm, alta: f.capHeight, cifra: Math.max(..."0123456789".split("").map((c) => g[c]?.w || 0)), g, k };
+}
+await createRequire(path.join(ROOT, "pipeline/package.json"))("esbuild").build({ entryPoints: [path.join(QUI, "lettere.js")], bundle: true, minify: true, format: "iife", globalName: "LETTERE", outfile: path.join(A, "lettere.js"), alias: { three: path.join(ROOT, "pipeline/galleria/sito/lib/three.module.js") }, logLevel: "error" });
+
+const N = "#0f1c33", G = "#3d9bd8", ORO = "#cba45c", SAGOMA = (() => { const p = [], q = (a, b, c, n = 8) => { for (let i = 0; i < n; i++) { const t = i / n, u = 1 - t; p.push([u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]].map((v) => +v.toFixed(2))); } }; q([-19, -47], [0, -27], [19, -47], 12); q([19, -47], [32, -44], [40, -35]); q([40, -35], [50, -20], [54, -3]); q([54, -3], [45, 1], [36, 3], 4); q([36, 3], [33, -8], [30, -14], 5); q([30, -14], [27, 14], [30, 46]); q([30, 46], [0, 51], [-30, 46], 10); q([-30, 46], [-27, 14], [-30, -14]); q([-30, -14], [-33, -8], [-36, 3], 5); q([-36, 3], [-45, 1], [-54, -3], 4); q([-54, -3], [-50, -20], [-40, -35]); q([-40, -35], [-32, -44], [-19, -47]); return p; })(), MAGLIA = "M" + SAGOMA.map((v) => v.join()).join("L") + "Z";
 const ALA = "M-58,-42C-150,-70 -230,-152 -300,-140C-334,-132 -334,132 -300,140C-230,152 -150,70 -58,42Z", ALA2 = ALA.replace(/-?\d+(?=,)/g, (x) => -x);
 const PIEGHE = "M-66,-14C-130,-24 -180,-48 -222,-74M-66,14C-130,24 -180,48 -222,74M66,-14C130,-24 180,-48 222,-74M66,14C130,24 180,48 222,74";
 const rullo = (id, y, da, a) => `<div class="anni" style="top:${y}px">ANNI</div><div class="rullo" id="${id}" style="top:${y + 96}px"><div>${Array.from({ length: a - da + 1 }, (_, i) => `<b>${da + i}</b>`).join("")}</div></div>`;
+const MARCHIO = JSON.parse(await fs.readFile(path.join(QUI, "marchio.json")));
 const YG = 11080, CX = 150, CY = 140;   // griglia delle magliette
 const XMIA = 2 * CX, YMIA = YG - 5 * CY;   // la mia: una sola, azzurra, in mezzo a tutte
 const CAMPO = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${CX}' height='${CY}' viewBox='-75 -70 150 140'><path d='${MAGLIA}' fill='#b9cfe0'/></svg>`)}")`;
@@ -70,78 +82,58 @@ svg{overflow:visible}
 #pillola{position:absolute;left:0;right:0;top:1240px;text-align:center;opacity:0}
 #pillola span{display:inline-block;background:${N};color:#fff;font:italic 900 92px/1.12 "M";letter-spacing:-.02em;padding:34px 54px 40px;border-radius:44px;box-shadow:0 30px 70px rgba(15,28,51,.4)}
 #pillola em{color:#8fcdf0}
+#lettere{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
 #finale{position:absolute;inset:0;opacity:0;background:#05080f}
 #chiude{position:absolute;inset:0;width:1080px;height:1920px}
 #finale .serif{position:absolute;left:0;width:1080px}
 #barra{position:absolute;left:100px;top:1392px;width:880px;height:156px;opacity:0}
 #fondo{position:absolute;inset:0;background:#f5f3ee;border-radius:78px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-#ordito{position:absolute;inset:0;border-radius:44px;background:linear-gradient(150deg,#59b1e8,#2b7fbd);opacity:0;clip-path:inset(0 362px 0 362px round 44px)}
-#barra img{position:absolute;left:399px;top:22px;height:112px;opacity:0}
 #scrivi{position:absolute;left:58px;top:0;font:46px/156px "D";color:#7c8694;white-space:nowrap}
 #parola{position:absolute;left:58px;top:0;font:900 58px/152px "M";letter-spacing:.01em;color:${N};white-space:nowrap}
 #parola b{opacity:0}
 #cursore{position:absolute;left:54px;top:44px;width:5px;height:68px;background:${G}}
 #invia{position:absolute;right:22px;top:22px;width:112px;height:112px;border-radius:50%;background:${G}}
-#ultima{position:absolute;left:246px;top:0;font:50px/156px "D";color:${N};white-space:nowrap;opacity:0}#ultima b{font:900 68px/152px "M"}
-#onda{position:absolute;left:0;top:0;width:880px;height:156px;border-radius:78px;border:5px solid #8fcdf0;opacity:0}
+#fondo{overflow:hidden}#lampo{position:absolute;top:0;left:0;width:400px;height:156px;background:linear-gradient(100deg,rgba(143,205,240,0),rgba(89,177,232,.95) 45%,#fff 58%,rgba(143,205,240,0))}
+#scuro{position:absolute;inset:0;opacity:0;background:radial-gradient(900px 1000px at 540px 800px,#13294c,#0a1730 48%,#050b18)}
+#alone{position:absolute;left:0;top:260px;width:1080px;height:1080px;opacity:0;background:radial-gradient(closest-side,rgba(89,177,232,.34),rgba(89,177,232,.10) 48%,rgba(89,177,232,0))}
+#luce{position:absolute;left:100px;top:0;width:880px;height:0;opacity:0}#luce i{position:absolute;left:0;top:-3px;width:880px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(143,205,240,0),#cfeaff 14%,#fff 50%,#cfeaff 86%,rgba(143,205,240,0));box-shadow:0 0 14px rgba(143,205,240,.9),0 0 46px rgba(89,177,232,.7)}
+#nome{position:absolute;left:0;top:1236px;width:1080px;text-align:center}#nome img{width:800px;height:auto}
+#invito{position:absolute;left:0;top:1376px;width:1080px;text-align:center;font:44px/60px "D";color:#a9cbe4;opacity:0}#invito b{font:900 48px/60px "M";color:#fff}
 </style></head><body>
 <div id="root" data-composition-id="video" data-start="0" data-duration="${FINE}" data-width="1080" data-height="1920" data-fps="60">
 <audio id="mus" src="assets/musica.wav" data-start="0" data-duration="${FINE}" data-track-index="3"></audio>
 <svg width="0" height="0" style="position:absolute"><filter id="sfoca" x="0" y="0" width="1" height="1"><feGaussianBlur id="gauss" stdDeviation="0 0" edgeMode="duplicate"/></filter></svg>
 <div id="vista"><div id="mondo">
 <div id="cornice"></div><video id="apre" class="clip" src="assets/apre.mp4" data-start="0" data-duration="${(TAGLI.A[1] + 1.2).toFixed(3)}" data-track-index="0" muted playsinline></video>
-<div class="titolo" id="t1"><div>NON STAI COMPRANDO</div><div>UN MAGLIONE.</div></div>
-<div id="t2"><div>STAI COMPRANDO</div><div class="serif">come ti fa sentire.</div></div><div id="credito">Created with Grok</div>
+<div id="credito">Created with Grok</div>
 <div id="blu"></div>
 <svg id="linee" width="10" height="10" style="left:0;top:0"></svg>
-<div class="titolo" id="t3" style="left:-470px;top:1340px;font-size:94px"><div>I MARCHI FORTI</div><div class="gh">L'HANNO CAPITO.</div></div>
-<div class="titolo" id="t4" style="left:-470px;top:1980px;font-size:112px"><div>E ALCUNI</div><div>SONO NATI</div><div class="gh" style="font-size:210px;line-height:1;font-style:italic">COSÌ.</div></div>
 
-${rullo("r1", 2900, 1, 9)}
 <svg id="papillon" width="10" height="10" style="left:0;top:3860px"><defs><pattern id="pois" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="${N}"/><circle cx="11" cy="11" r="5" fill="#8fcdf0"/><circle cx="33" cy="33" r="5" fill="#8fcdf0"/></pattern><clipPath id="sale"><rect id="sale-r" x="-340" y="-170" width="680" height="340"/></clipPath></defs>
-<g clip-path="url(#sale)" id="stoffa-p"><path d="${ALA}" fill="url(#pois)"/><path d="${ALA2}" fill="url(#pois)"/><path d="${PIEGHE}" fill="none" stroke="#8fcdf0" stroke-width="5" stroke-linecap="round" opacity=".6"/><rect x="-62" y="-66" width="124" height="132" rx="26" fill="${G}"/></g>
 <g fill="none" stroke="${N}" stroke-width="9" stroke-linejoin="round">${[ALA, ALA2, "M-36,-66H36A26,26 0 0 1 62,-40V40A26,26 0 0 1 36,66H-36A26,26 0 0 1 -62,40V-40A26,26 0 0 1 -36,-66Z"].map((d) => `<path class="tratto pap" pathLength="1000" d="${d}"/>`).join("")}</g>
 <path id="cucito" fill="none" d="M-400,230C-250,150 -130,250 0,196C130,142 250,246 420,170"/><g id="punti" fill="none" stroke="${G}" stroke-width="9" stroke-linecap="round"></g>
-<g id="ago"><path d="M0,-6L150,-4Q184,0 150,4L0,6Q-16,0 0,-6Z" fill="#7d8ca0"/><path d="M8,0H34" stroke="#fbfbfa" stroke-width="4" stroke-linecap="round"/></g></svg>
+</svg>
 
-${rullo("r2", 4500, 9, 15)}
 <div class="foglio" id="contratto" style="left:-400px;top:5150px;width:680px;height:600px"><svg width="680" height="600"><text x="56" y="104" font-family="M" font-weight="900" font-size="56" fill="${N}">ACCORDO</text><text x="56" y="172" font-family="M" font-weight="900" font-size="56" fill="${G}">CON L'NBA</text><g stroke="#d5dee7" stroke-width="16" stroke-linecap="round"><path d="M64,250H590M64,296H540M64,342H600M64,388H430"/></g><path d="M64,528H420" stroke="${N}" stroke-width="4"/><path id="firma" class="tratto" pathLength="1000" transform="translate(74,430) scale(1.15)" d="M0,60C20,-30 60,-40 50,30C45,80 20,90 30,50C45,0 90,10 80,50C78,70 100,70 110,40C120,15 140,20 135,50C132,70 155,65 165,45C180,15 200,30 190,55C185,75 230,60 300,20" fill="none" stroke="${G}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<svg id="palla" width="10" height="10" style="left:300px;top:5290px"><g id="palla-g"><circle r="124" fill="${ORO}" stroke="${N}" stroke-width="9"/><path d="M-124,0H124M0,-124V124M-88,-88C-30,-40 -30,40 -88,88M88,-88C30,-40 30,40 88,88" fill="none" stroke="${N}" stroke-width="8"/></g></svg>
 
-${rullo("r3", 6280, 15, 19)}
-<svg id="garage" width="10" height="10" style="left:0;top:7300px"><defs><clipPath id="vano"><rect x="-340" y="-100" width="680" height="440"/></clipPath><radialGradient id="lampada" cx=".5" cy=".12" r=".9"><stop offset="0" stop-color="#5fa9d8"/><stop offset=".45" stop-color="#1c3b63"/><stop offset="1" stop-color="#0c172b"/></radialGradient></defs>
-<path d="M-470,-170L0,-370L470,-170" fill="none" stroke="${N}" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="M-420,-184L0,-358L420,-184V340H-420Z" fill="#fff" stroke="${N}" stroke-width="9" stroke-linejoin="round"/><circle cx="0" cy="-222" r="42" fill="#e3f0f8" stroke="${N}" stroke-width="8"/>
-<rect x="-340" y="-100" width="680" height="440" fill="url(#lampada)"/><path d="M0,-100V-52" stroke="#cfe6f5" stroke-width="5"/><path d="M-44,-18Q0,-84 44,-18Z" fill="#f6f1e4"/><path d="M-44,-18H44L250,340H-250Z" fill="#fff" opacity=".10"/>
-<g transform="translate(30,54)"><rect x="-290" y="222" width="560" height="18" rx="9" fill="#cfe0ec"/><path d="M-240,240V288M220,240V288" stroke="#cfe0ec" stroke-width="14"/><path id="tela" d="M-300,206C-240,188 -180,212 -110,204H70V222H-300Z" fill="${G}"/><rect x="-160" y="196" width="330" height="26" rx="9" fill="#fff" opacity=".95"/>
-<g id="ago-m"><rect x="-129" y="112" width="10" height="84" rx="5" fill="#dfe9f0"/></g><path d="M-160,2H104A46,46 0 0 1 150,48V198H66V86H-84V128H-160Z" fill="#f5f3ee" stroke="${N}" stroke-width="6" stroke-linejoin="round"/><path d="M-30,30H70" stroke="${G}" stroke-width="10" stroke-linecap="round"/><path d="M-30,48H70" stroke="${N}" stroke-width="4" stroke-linecap="round"/><rect x="18" y="-44" width="44" height="46" rx="6" fill="${G}"/><path d="M12,-46H68M12,2H68" stroke="#f5f3ee" stroke-width="8" stroke-linecap="round"/>
-<g transform="translate(158,62)"><g id="ruota"><circle r="38" fill="#dbe6ee" stroke="${N}" stroke-width="6"/><path d="M-38,0H38M0,-38V38" stroke="${N}" stroke-width="5"/></g></g></g>
-<g clip-path="url(#vano)"><g id="porta">${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="-340" y="${-100 + i * 73.4}" width="680" height="73.4" fill="${i % 2 ? "#e4ebf1" : "#eff4f7"}" stroke="${N}" stroke-width="5"/>`).join("")}<rect x="-46" y="306" width="92" height="14" rx="7" fill="${N}"/></g></g><rect x="-340" y="-100" width="680" height="440" fill="none" stroke="${N}" stroke-width="9"/><path d="M-560,344H560" stroke="${N}" stroke-width="9" stroke-linecap="round"/></svg>
-<svg id="pizza" width="10" height="10" style="left:-330px;top:7514px"><g id="pizza-g"><circle r="124" fill="${ORO}" stroke="${N}" stroke-width="8"/><circle r="98" fill="#fbf1d8"/><g stroke="${ORO}" stroke-width="6">${[0, 45, 90, 135].map((a) => `<path d="M-98,0H98" transform="rotate(${a})"/>`).join("")}</g>${[[-52, -22], [22, -58], [58, 14], [-20, 54], [6, 2], [-62, 30], [44, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="${G}" stroke="${N}" stroke-width="4"/>`).join("")}</g></svg>
-
-<svg id="griglia" width="10" height="10" style="left:0;top:0"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${y}H470"/>`).join("")}</g>${Array.from({ length: 10 }, (_, i) => `<text class="tacca" x="${-440 + i * 93}" y="9312" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 9 ? G : "#8b9aac"}">${i}</text>`).join("")}</svg>
-<div class="titolo" id="t5" style="left:-470px;top:8380px;font-size:96px"><div>NOVE ANNI</div><div class="gh">DOPO</div></div><div id="conta">0 $</div>
+<svg id="griglia" width="10" height="10" style="left:0;top:0"><g stroke="#dbe4ec" stroke-width="4">${[8635, 8840, 9045, 9250].map((y) => `<path d="M-470,${y}H470"/>`).join("")}</g>${Array.from({ length: 9 }, (_, i) => `<text class="tacca" x="${-440 + i * 104.6}" y="9312" text-anchor="middle" font-family="M" font-weight="800" font-size="34" fill="${i === 8 ? G : "#8b9aac"}">${i}</text>`).join("")}</svg>
 <svg id="cima" width="10" height="10" style="left:410px;top:8300px"><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle class="cerchio" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle id="perno" r="26" fill="${G}" stroke="#fff" stroke-width="8"/></svg>
 
-<div class="titolo" id="t6" style="left:-470px;top:10040px;font-size:108px"><div>DUE FRATELLI.</div></div><div class="titolo" id="t7" style="left:-484px;top:10146px;font:italic 900 330px/1.08 M;letter-spacing:-.05em">150&#8202;£</div><div class="titolo" id="t8" style="left:-470px;top:10520px;font-size:84px"><div class="gh">25 MAGLIETTE.</div></div>
-<svg id="maglie" width="10" height="10" style="left:0;top:${YG}px">${Array.from({ length: 25 }, (_, i) => `<g transform="translate(${(i % 5 - 2) * CX},${(Math.floor(i / 5) - 2) * CY})"><path class="maglia" d="${MAGLIA}" fill="${N}"/></g>`).join("")}</svg>
 <div id="campo"></div><svg id="mia" width="10" height="10"><path id="mia-p" d="${MAGLIA}" fill="${G}"/><circle id="mia-o" r="70" fill="none" stroke="${G}" stroke-width="14"/></svg>
 
-<div id="io"><div>IO</div><div>HO 18 ANNI.</div></div>
 <div id="pagina">${Array.from({ length: 9 }, (_, i) => `<i style="top:${64 + i * 121}px"></i>`).join("")}<svg width="411" height="560" viewBox="0 0 595 810" style="position:absolute;left:224px;top:280px"><defs>${[["M600,150C500,-10 60,-20 25,420C10,900 560,870 575,520V462H360", "M-20,89H620V742H-20ZM305,150L188,668H276L402,150Z"], ["M70,45H450", "M-20,-20H620V89H-20Z"], ["M400,130L160,830", "M305,150L188,668H276L402,150ZM100,742H280V830H100Z"]].map(([d, c], i) => `<mask id="mano${i}"><path class="tratto g7" id="g7-${i}" pathLength="1000" d="${d}" fill="none" stroke="#fff" stroke-width="128"/></mask><clipPath id="pezzo${i}"><path d="${c}" clip-rule="evenodd"/></clipPath>`).join("")}</defs>${[0, 1, 2].map((i) => `<g mask="url(#mano${i})"><image href="assets/g7-filo-blu.png" width="595" height="810" clip-path="url(#pezzo${i})"/></g>`).join("")}</svg></div>
 <div id="ricamo"></div>
 </div></div>
-<div id="buio"></div><div id="pillola"><span>DECINE<br>DI <em>MILIONI</em></span></div>
-<div id="finale"><video id="chiude" class="clip" src="assets/chiude.mp4" data-start="${B0.toFixed(4)}" data-duration="${(FINE - B0).toFixed(4)}" data-track-index="1" muted playsinline></video>
+<div id="finale"><video id="chiude" class="clip" src="assets/chiude.mp4" data-start="${B0.toFixed(4)}" data-duration="${(Math.min(FINE, TAGLI.C[0] + 7.2) - B0).toFixed(4)}" data-track-index="1" muted playsinline></video>
 <div id="credito2">Created with Grok</div>
-<div class="serif" id="f1" style="top:1060px"><div>Linea</div><div>elegante</div></div>
-<div class="titolo" id="f2" style="position:absolute;left:0;width:1080px;top:1090px;text-align:center;color:#f1d9a4;font:italic 900 104px/1.08 M;text-shadow:0 4px 26px rgba(0,0,0,.8)"><div>LINEA</div><div>SPORTIVA</div></div>
-<div class="serif" id="f3" style="top:1372px"><div>Pochi segni,</div><div>fatti bene.</div></div>
-<div id="barra"><div id="onda"></div><div id="fondo"></div><div id="scrivi">Aggiungi un commento…</div><div id="parola">${[..."FROST"].map((x) => `<b>${x}</b>`).join("")}</div><div id="cursore"></div><div id="invia"><svg width="112" height="112" viewBox="-56 -56 112 112"><path d="M0,26V-24M-22,-4L0,-26L22,-4" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="ordito"></div><img id="g7-b" src="assets/g7-filo.png" alt=""><div id="ultima">Commenta <b>FROST</b></div></div></div>
+<div id="scuro"></div><div id="alone"></div></div>
+<div id="nome"><img src="assets/nome.svg" alt=""></div><div id="invito">Scrivi <b>FROST</b> nei commenti</div><div id="luce"><i></i><i></i></div>
+<canvas id="lettere" width="1080" height="1920"></canvas><div id="buio"></div>
+<div id="barra"><div id="fondo"><div id="lampo"></div></div><div id="scrivi">Aggiungi un commento…</div><div id="parola">${[..."FROST"].map((x) => `<b>${x}</b>`).join("")}</div><div id="cursore"></div><div id="invia"><svg width="112" height="112" viewBox="-56 -56 112 112"><path d="M0,26V-24M-22,-4L0,-26L22,-4" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
 </div>
-<script src="assets/gsap.min.js"></script><script src="assets/SplitText.min.js"></script>
+<script src="assets/gsap.min.js"></script><script src="assets/SplitText.min.js"></script><script src="assets/lettere.js"></script>
 <script>
 ${REGIA}
-gsap.set([".maglia","#palla-g","#pizza-g","#ruota","#mia-p","#mia-o","#perno",".cerchio"],{transformOrigin:"50% 50%"});
 const FINE=${FINE},F=${JSON.stringify(F)},B0=${B0},p3=F.p3[0]-.1,A1=${TAGLI.A[1]};
 cambio("c1",966,"#fff","${N}");cambio("c5",19500,"#fff","${N}");
 const v1=via("v1","M-60,205C-60,420 330,560 330,860C330,1160 500,1240 480,1700C460,2160 380,2380 -60,2560C-520,2740 -500,2960 -510,3300C-520,3700 -480,3990 -400,4070","url(#c1)");
@@ -149,13 +141,10 @@ const v2=via("v2","M420,4030C500,4010 500,4260 490,4600C480,5000 520,5600 470,58
 const v3=via("v3","M430,7560C520,7560 520,7800 500,7980C470,8240 -510,8080 -515,8420C-520,8800 -515,9200 -440,9238C-100,9262 120,9200 240,9020C340,8860 390,8600 410,8300");
 const v4=via("v4","M410,8300C450,8060 535,8160 530,8500C520,9200 545,9500 480,9780C450,9900 430,9930 430,10010");
 const v5=via("v5","M0,18330C0,18700 -420,18800 -400,19200C-380,19640 60,19560 60,19960V20150","url(#c5)");
-// il filo dietro all'ago: punti che compaiono uno dopo l'altro
-const cucito=$("#cucito"),lc=cucito.getTotalLength(),np=22;for(let i=0;i<np;i++){const a=cucito.getPointAtLength(lc*(i+.18)/np),b=cucito.getPointAtLength(lc*(i+.72)/np);svgEl("path",{class:"punto",d:"M"+a.x+","+a.y+"L"+b.x+","+b.y},$("#punti"));}
-const ago={_p:0,get p(){return this._p;},set p(v){this._p=v;const a=cucito.getPointAtLength(lc*v),b=cucito.getPointAtLength(Math.min(lc,lc*v+4)),c=cucito.getPointAtLength(Math.max(0,lc*v-4)),su=Math.sin(v*np*Math.PI*2)*9;$("#ago").setAttribute("transform","translate("+a.x+","+(a.y+su)+") rotate("+(Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI-su*.7)+")");}};
 
 // ---- tempi
 const V1=[F.h3[0]-.12,F.a1[0]-F.h3[0]+.2,v1],V2=[F.a2[0]-.42,.95,v2],V2b=[F.b1[0]-.5,1.0,v2],V3=[F.b2[0]-.42,1.9,v3],V4=[F.c1[0]-.45,1.0,v4],V5=[F.i2[0]-.2,1.25,v5],TAGLIO=F.i1[0]-.06;
-gira([
+const quadro=gira([
  [0,7,fermo(0,5,0,0,1,1)],
  [F.h3[0],7,(t)=>{const p=E("sine.inOut")(clamp((t-F.h3[0])/.95));return[0,mix(0,1640,p),Math.log(mix(1,.98,p)),0,0];}],
  [F.h4[0]-.25,8,fermo(F.h4[0]-.25,1.5,0,2260,1.0,1.06,4)],
@@ -178,77 +167,90 @@ gira([
  [F.i2[0]-.2,9,scia(V5,1.05,10)],
  [F.i2[0]+.95,6.5,fermo(F.i2[0]+.95,1.7,0,20690,1.06,1.16)],
  [F.i3[0]-.25,6.5,fermo(F.i3[0]-.25,.8,0,20719,1.34,1.19)]
-],FINE,["linee","campo","mia","griglia","maglie"]);
+],FINE,["linee","campo","mia","griglia"]);
 
 // ---- 1. galleria: il maglione
 const esce=(s,t,d=.28,y=-30)=>tl.to(s,{opacity:0,y,duration:d,ease:"power2.in"},t);
-entra("#t1>div:nth-child(1)",.02,.012,.5);entra("#t1>div:nth-child(2)",.55,.022,.55);
-const barra1=svgEl("g",{},$("#linee"));["${G}","#fff"].forEach((c,i)=>{const e=svgEl("path",{class:"via",pathLength:1000,d:"M-500,"+(-653+i*22)+"L400,"+(-669+i*22),stroke:c,"stroke-width":i?7:18},barra1);tl.fromTo(e,{strokeDashoffset:1002},{strokeDashoffset:0,duration:.32,ease:"power3.inOut"},F.h1[1]-.12+i*.04);});
-$("#linee").style.zIndex=2;tl.to([barra1,"#t1"],{opacity:0,duration:.25,ease:"power2.in"},F.h2[0]+.05);
-entra("#t2>div:nth-child(1)",F.h2[0]+.55,.015,.5);entra("#t2>div:nth-child(2)",F.h2[0]+1.0,.02,.6);
-tl.fromTo("#credito",{opacity:0},{opacity:.8,duration:.4},.4);tl.to("#credito",{opacity:0,duration:.3},F.h2[0]);
-esce("#t2",V1[0]-.12,.24,0);disegna(v1,V1[0],V1[1],"sine.inOut");
-entra("#t3>div:nth-child(1)",F.h3[0]+.42,.016);entra("#t3>div:nth-child(2)",F.h3[0]+.85,.016);
-entra("#t4>div:nth-child(1)",F.h4[0]-.02,.016);entra("#t4>div:nth-child(2)",F.h4[0]+.3,.016);entra("#t4>div:nth-child(3)",F.h4[0]+.75,.03);
 
+const barra1=svgEl("g",{},$("#linee"));["${G}","#fff"].forEach((c,i)=>{const e=svgEl("path",{class:"via",pathLength:1000,d:"M-500,"+(-653+i*22)+"L400,"+(-669+i*22),stroke:c,"stroke-width":i?7:18},barra1);tl.fromTo(e,{strokeDashoffset:1002},{strokeDashoffset:0,duration:.32,ease:"power3.inOut"},F.h1[1]-.12+i*.04);});
+$("#linee").style.zIndex=2;tl.to(barra1,{opacity:0,duration:.25,ease:"power2.in"},F.h2[0]+.05);
+
+tl.fromTo("#credito",{opacity:0},{opacity:.8,duration:.4},.4);tl.to("#credito",{opacity:0,duration:.3},F.h2[0]);
+disegna(v1,V1[0],V1[1],"sine.inOut");
+
+
+
+gsap.set(["#mia-p","#mia-o","#perno",".cerchio"],{transformOrigin:"50% 50%"});tl.to(".pap",{opacity:0,duration:.3},F.a1[0]+2.3);
 // ---- 2. nove anni, l'ago e il papillon; quindici anni, l'accordo
-const gira9=(id,n,t,d)=>{const e=$(id+">div"),o={_v:0,get v(){return this._v;},set v(v){this._v=v;e.style.transform="translateY("+(-500*v)+"px)";}};tl.fromTo(o,{v:0},{v:n,duration:d,ease:"back.out(1.15)"},t);};
-gira9("#r1",8,F.a1[0]-.35,.95);gira9("#r2",6,F.a2[0]-.2,.95);gira9("#r3",4,F.b1[0]-.3,.95);
+
 tl.fromTo(".pap",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.8,ease:"power2.inOut",stagger:.08},F.a1[0]+.85);
-tl.fromTo("#sale-r",{attr:{x:-1020}},{attr:{x:-340},duration:.95,ease:"power2.inOut"},F.a1[0]+1.55);
-tl.fromTo(ago,{p:0},{p:1,duration:1.45,ease:"sine.inOut"},F.a1[0]+1.3);tl.fromTo("#ago",{opacity:0},{opacity:1,duration:.15},F.a1[0]+1.1);
-const eS=E("sine.inOut");document.querySelectorAll(".punto").forEach((e,i)=>{let a=0,b=1;for(let k=0;k<30;k++){const m=(a+b)/2;eS(m)<(i+.6)/np?a=m:b=m;}tl.fromTo(e,{opacity:0},{opacity:1,duration:.03,ease:"none"},F.a1[0]+1.3+a*1.45);});
-tl.to("#papillon",{rotation:-3,scale:1.04,duration:.35,ease:"sine.inOut",yoyo:true,repeat:1},F.a1[0]+2.45);
 disegna(v2,V2[0],F.b1[0]-V2[0]+.35,"sine.inOut");
 tl.fromTo("#contratto",{x:700,rotation:16,rotationY:-50,transformPerspective:1600,opacity:0},{x:0,rotation:-4,rotationY:0,opacity:1,duration:.85,ease:"power4.out"},F.a2[0]+.35);
-tl.fromTo("#firma",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.85,ease:"power1.inOut"},F.a2[0]+.95);
-tl.set(["#palla","#pizza"],{opacity:0},0);tl.set("#palla",{opacity:1},F.a2[0]+1.45);tl.set("#pizza",{opacity:1},F.b1[0]+.55);tl.fromTo("#palla",{y:-1150},{y:0,duration:.8,ease:"bounce.out"},F.a2[0]+1.45);tl.fromTo("#palla-g",{rotation:-200},{rotation:18,duration:1.0,ease:"power2.out"},F.a2[0]+1.45);
+tl.fromTo("#firma",{strokeDashoffset:1002},{strokeDashoffset:0,duration:.85,ease:"sine.inOut"},F.a2[0]+.95);
 
-// ---- 3. diciannove anni, il garage; il miliardo
-tl.fromTo("#porta",{y:0},{y:-446,duration:.85,ease:"power3.inOut"},F.b1[0]+1.2);
-tl.fromTo("#pizza",{x:900},{x:0,duration:1.0,ease:"power3.out"},F.b1[0]+.55);tl.fromTo("#pizza-g",{rotation:420},{rotation:-12,duration:1.0,ease:"power3.out"},F.b1[0]+.55);
-tl.fromTo("#ago-m",{y:0},{y:20,duration:.09,ease:"sine.inOut",yoyo:true,repeat:21},F.b1[0]+1.5);tl.fromTo("#ruota",{rotation:0},{rotation:720,duration:2,ease:"none"},F.b1[0]+1.5);tl.fromTo("#tela",{x:-26},{x:14,duration:2,ease:"none"},F.b1[0]+1.5);
 disegna(v3,V3[0],V3[1],"sine.inOut");
-entra("#t5>div:nth-child(1)",F.b2[0]+.15,.02);entra("#t5>div:nth-child(2)",F.b2[0]+.5,.03);
+
 tl.fromTo(".tacca",{opacity:0,y:20},{opacity:1,y:0,duration:.35,stagger:.05,ease:"power2.out"},F.b2[0]+.35);
-const conta={_v:0,get v(){return this._v;},set v(v){this._v=v;$("#conta").textContent=Math.round(v).toLocaleString("it-IT",{useGrouping:"always"})+" $";}};
-tl.fromTo(conta,{v:0},{v:1e9,duration:1.35,ease:"power3.in"},F.b2[0]+.75);tl.fromTo("#conta",{opacity:0},{opacity:1,duration:.25},F.b2[0]+.6);tl.fromTo("#conta",{scale:1},{scale:1.05,transformOrigin:"0% 50%",duration:.14,yoyo:true,repeat:1,ease:"power2.out"},F.b2[0]+2.1);
 tl.fromTo("#perno",{scale:0},{scale:1,duration:.4,ease:"back.out(2.4)"},V3[0]+V3[1]-.08);document.querySelectorAll(".cerchio").forEach((e,i)=>{tl.fromTo(e,{scale:.6,opacity:0},{scale:.6,opacity:.9,duration:.01},V3[0]+V3[1]+i*.22);tl.to(e,{scale:4.6,opacity:0,duration:.8,ease:"power2.out"},V3[0]+V3[1]+.02+i*.22);});
 
 // ---- 4. venticinque magliette, poi migliaia; una è la mia
 disegna(v4,V4[0],V4[1],"sine.inOut");
-entra("#t6>div",F.c1[0]-.02,.018);tl.fromTo("#t7",{y:150,opacity:0,rotation:3},{y:0,opacity:1,rotation:0,duration:.65,ease:"power4.out"},F.c1[0]+.8);entra("#t8>div",F.c1[0]+2.1,.018);
-document.querySelectorAll(".maglia").forEach((e,i)=>{const c=i%5-2,r=Math.floor(i/5)-2,t=F.c1[0]+1.95+i*.035;tl.fromTo(e,{x:330-c*CX,y:-1000-r*CY,rotation:120-i*9,scale:1.5,opacity:0},{x:0,y:0,rotation:0,scale:1,duration:.62,ease:"power3.out"},t);tl.to(e,{opacity:1,duration:.05,ease:"none"},t);});
+
 tl.set("#campo",{visibility:"visible"},F.c2[0]-.12);tl.fromTo("#campo",{clipPath:"circle(0px at 50% 50%)"},{clipPath:"circle(9000px at 50% 50%)",duration:1.15,ease:"power2.in"},F.c2[0]-.12);
 tl.fromTo("#mia-p",{scale:0},{scale:1.7,duration:.5,ease:"back.out(2)"},F.c2[0]+1.15);tl.fromTo("#mia-o",{scale:.5,opacity:1},{scale:6,opacity:0,duration:.9,ease:"power2.out",immediateRender:false},F.c2[0]+1.25);tl.set("#mia-o",{opacity:0},0);
-tl.fromTo("#pillola",{opacity:0,scale:.7,y:60},{opacity:1,scale:1,y:0,duration:.55,ease:"power4.out"},F.c2[0]+.55);tl.to("#pillola",{opacity:0,scale:.92,duration:.25,ease:"power2.in"},TAGLIO-.98);
-tl.fromTo("#buio",{opacity:0},{opacity:1,duration:.18,ease:"none"},TAGLIO-.2);tl.set("#buio",{opacity:0},TAGLIO);tl.set(["#campo","#mia","#maglie"],{visibility:"hidden"},TAGLIO);
+tl.fromTo("#buio",{opacity:0},{opacity:1,duration:.18,ease:"none"},TAGLIO-.2);tl.set("#buio",{opacity:0},TAGLIO);tl.set(["#campo","#mia"],{visibility:"hidden"},TAGLIO);
 
 // ---- 5. io, il quaderno, il ricamo
-tl.fromTo("#io>div:nth-child(1)",{opacity:0,scale:1.25},{opacity:1,scale:1,duration:.7,ease:"power4.out"},TAGLIO+.04);entra("#io>div:nth-child(2)",F.i1[0]+.38,.025);
 disegna(v5,V5[0],V5[1],"sine.inOut");
 tl.fromTo("#pagina",{rotation:-9,y:140},{rotation:-3,y:0,duration:1.0,ease:"power3.out"},F.i2[0]+.55);
-[[.95,1.15],[2.0,.28],[2.25,.42]].forEach(([t,d],i)=>tl.fromTo("#g7-"+i,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease:"power1.inOut"},F.i2[0]+t));
+[[.95,1.15],[2.13,.24],[2.42,.32]].forEach(([t,d],i)=>tl.fromTo("#g7-"+i,{strokeDashoffset:1002},{strokeDashoffset:0,duration:d,ease:"sine.inOut"},F.i2[0]+t));
 tl.set("#ricamo",{rotation:-3,transformOrigin:"50.23% 49.72%"},0);tl.fromTo("#ricamo",{clipPath:"circle(0px at 50.23% 49.72%)"},{clipPath:"circle(1260px at 50.23% 49.72%)",duration:.7,ease:"power3.inOut"},F.i3[0]-.12);tl.to("#ricamo",{rotation:0,duration:.7,ease:"power2.inOut"},F.i3[0]-.05);
 
 // ---- 6. galleria: le due linee, la parete, il commento
 tl.fromTo("#finale",{opacity:0},{opacity:1,duration:.14,ease:"none"},B0);
-entra("#f1>div:nth-child(1)",F.p1[0]+.05,.03);entra("#f1>div:nth-child(2)",F.p1[0]+.3,.03);tl.set("#f1",{opacity:0},F.p2[0]-.08);
-entra("#f2>div:nth-child(1)",F.p2[0]+.1,.025);entra("#f2>div:nth-child(2)",F.p2[0]+.4,.025);tl.set("#f2",{opacity:0},p3);
-entra("#f3>div:nth-child(1)",F.p3[0]+.02,.025);entra("#f3>div:nth-child(2)",F.p3[0]+.75,.025);esce("#f3",F.e1[0]-.3,.25);
+
+
+
 // la barra scende, si scrive, si restringe in una tessera, sboccia il G7, si riapre con l'invito (ui-to-brand-morph di video-shotcraft)
 const e0=F.e1[0]-.12;
 tl.fromTo("#barra",{y:-260,opacity:0,scale:1.12},{y:0,scale:1,opacity:1,duration:.6,ease:"power4.out"},e0);
-[..."FROST"].forEach((_,i)=>{const t=e0+.62+i*.105;tl.set("#parola b:nth-child("+(i+1)+")",{opacity:1},t);tl.set("#cursore",{left:LET[i]},t);});tl.set("#scrivi",{opacity:0},e0+.6);
-tl.to("#invia",{scale:.8,duration:.09,yoyo:true,repeat:1,ease:"power2.out"},e0+1.32);
-const m0=e0+1.5;tl.to(["#parola","#cursore","#invia"],{opacity:0,duration:.14},m0-.04);
-tl.fromTo("#fondo",{clipPath:"inset(0px 0px 0px 0px round 78px)"},{clipPath:"inset(0px 362px 0px 362px round 44px)",duration:.42,ease:"power3.inOut"},m0);tl.to("#ordito",{opacity:1,duration:.2,ease:"none"},m0+.26);
-tl.fromTo("#g7-b",{opacity:0,scale:.2,rotation:-40},{opacity:1,scale:1,rotation:0,duration:.6,ease:"back.out(1.9)"},m0+.42);
-tl.to("#ordito",{scale:1.08,duration:.16,yoyo:true,repeat:1,ease:"sine.inOut"},m0+.5);
-const m1=m0+1.15;tl.fromTo("#fondo",{clipPath:"inset(0px 362px 0px 362px round 44px)"},{clipPath:"inset(0px 52px 0px 52px round 78px)",duration:.55,ease:"power4.inOut",immediateRender:false},m1);tl.to("#ordito",{x:-287,scale:.82,duration:.55,ease:"power4.inOut"},m1);tl.to("#g7-b",{x:-287,scale:.8,duration:.55,ease:"power4.inOut"},m1);
-tl.fromTo("#ultima",{opacity:0,x:40},{opacity:1,x:0,duration:.4,ease:"power3.out"},m1+.3);
-tl.fromTo("#onda",{opacity:.0,scaleX:.86,scaleY:1},{opacity:.9,duration:.05,immediateRender:false},m1+.75).to("#onda",{opacity:0,scaleX:1.0,scaleY:1.5,duration:.8,ease:"power2.out"},m1+.8);
-tl.to("#barra",{scale:1.045,duration:.28,yoyo:true,repeat:1,ease:"sine.inOut"},m1+.7);
+[..."FROST"].forEach((_,i)=>{const t=e0+1.0+i*.14;tl.set("#parola b:nth-child("+(i+1)+")",{opacity:1},t);tl.set("#cursore",{left:LET[i]},t);});tl.set("#scrivi",{opacity:0},e0+.98);
+tl.to("#invia",{scale:.8,duration:.09,yoyo:true,repeat:1,ease:"power2.out"},e0+2.0);
+// inviato: un lampo attraversa la barra, la barra si chiude in una linea di luce, dalla linea nasce il G7
+const L0=e0+2.14;
+tl.fromTo("#lampo",{x:-420},{x:900,duration:.4,ease:"power2.inOut"},L0);
+tl.to(["#parola","#cursore","#invia"],{opacity:0,duration:.16,ease:"none"},L0+.24);
+tl.fromTo("#fondo",{clipPath:"inset(0px 0px 0px 0px round 78px)"},{clipPath:"inset(76px 0px 76px 0px round 3px)",duration:.26,ease:"power3.in",immediateRender:false},L0+.24);tl.set("#barra",{visibility:"hidden"},L0+.5);
+tl.fromTo("#scuro",{opacity:0},{opacity:1,duration:.7,ease:"power2.inOut"},L0+.22);
+tl.set("#luce",{opacity:1},L0+.48);tl.fromTo("#luce",{y:1470,scaleX:.88},{y:800,scaleX:1.12,duration:.52,ease:"power3.inOut"},L0+.48);
+tl.fromTo("#luce i:nth-child(1)",{y:0,x:0},{y:-9,x:70,duration:.3,ease:"power2.inOut"},L0+.86).fromTo("#luce i:nth-child(2)",{y:0,x:0},{y:9,x:-70,duration:.3,ease:"power2.inOut"},L0+.86);
+tl.to("#luce",{scaleX:0,duration:.3,ease:"power3.in"},L0+1.0);tl.set("#luce",{opacity:0},L0+1.3);
+tl.fromTo("#alone",{opacity:0,scale:.3},{opacity:1,scale:1,duration:.9,ease:"power2.out"},L0+.95);tl.to("#alone",{opacity:.55,duration:1.2,ease:"sine.inOut"},L0+1.9);
+tl.fromTo("#nome",{clipPath:"inset(-20px 540px -20px 540px)"},{clipPath:"inset(-20px 0px -20px 0px)",duration:.85,ease:"power3.inOut"},L0+1.62);tl.fromTo("#nome",{scale:1.1},{scale:1,duration:1.3,ease:"power3.out"},L0+1.62);
+tl.fromTo("#invito",{opacity:0,y:24},{opacity:1,y:0,duration:.5,ease:"power3.out"},L0+2.1);
+// punti per gli oggetti 3D che scrivono: cucitura, firma e tratti del G7, in coordinate del mondo
+const lungo=(e,n)=>{const l=e.getTotalLength();return Array.from({length:n+1},(_,i)=>{const p=e.getPointAtLength(l*i/n);return[p.x,p.y];});},ruota=(P,cx,cy,g)=>P.map(([x,y])=>{const a=g*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c];});
+const TRATTI=[[.95,1.15],[2.13,.24],[2.42,.32]].map(([a,d])=>[F.i2[0]+a,d]),PUNTI={cucito:lungo($("#cucito"),200),firma:ruota(lungo($("#firma"),160).map(([x,y])=>[-400+74+x*1.15,5150+430+y*1.15]),-60,5450,-4),g7:[0,1,2].map(i=>ruota(lungo($("#g7-"+i),120).map(([x,y])=>[-430+224+x*411/595,20140+280+y*411/595]),0,20700,-3))};
+// ---- lettere 3D
+const giro=(t0,d,n)=>(t)=>n*E("back.out(1.1)")(clamp((t-t0)/d)),SOLDI=(t)=>Math.round(1e9*E("power3.in")(clamp((t-F.b2[0]-.75)/1.35))).toLocaleString("it-IT",{useGrouping:"always"})+" $";
+const anni=(y,da,a,dura,t0)=>({x:-436,y,dura,gira:[[-9,20],[5,-10]],righe:[{testo:"ANNI",font:"N",corpo:104,tinta:"ghiaccio",dopo:.85,dopo0:.15},{testo:"",font:"I",corpo:560,spazio:-.05,tinta:"navy",spesso:.16,valori:Array.from({length:a-da+1},(_,i)=>da+i),rullo:giro(t0,.95,a-da)}]});
+const SCRITTE=[
+ {x:-448,y:-800,dura:[.02,F.h2[0]+.2],esce:.25,ombra:0,su:40,gira:[[-16,20],[4,-9]],righe:[{testo:"NON STAI COMPRANDO",font:"N",corpo:71,tinta:"neve",dopo:.5,passo:.014},{testo:"UN MAGLIONE.",font:"N",corpo:112,tinta:"neve",dopo0:.5}]},
+ {x:0,centro:1,y:300,dura:[F.h2[0]+.55,F.h3[0]+.02],esce:.22,ombra:.55,su:40,gira:[[-14,12],[3,-7]],righe:[{testo:"STAI COMPRANDO",font:"N",corpo:62,tinta:"neve",dopo:.75,passo:.016},{testo:"come ti fa sentire.",font:"C",corpo:128,tinta:"argento",dopo0:.4,passo:.022}]},
+ {x:-470,y:1362,dura:[F.h3[0]+.4,F.a1[0]+.3],righe:[{testo:"I MARCHI FORTI",font:"N",corpo:88,tinta:"navy",dopo:.5,passo:.016},{testo:"L'HANNO CAPITO.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:.42,passo:.016}]},
+ {x:-470,y:2000,dura:[F.h4[0]-.04,F.a1[0]+.6],righe:[{testo:"E ALCUNI",font:"N",corpo:112,tinta:"navy",dopo:.5,passo:.018},{testo:"SONO NATI",font:"N",corpo:112,tinta:"navy",dopo:.62,dopo0:.3,passo:.018},{testo:"COSÌ.",font:"I",corpo:214,tinta:"ghiaccio",dopo0:.75,passo:.035}]},
+ anni(2915,1,9,[F.a1[0]-1,F.a2[0]],F.a1[0]-.35),anni(4515,9,15,[F.a2[0]-.7,F.b1[0]+.1],F.a2[0]-.2),anni(6295,15,19,[F.b1[0]-.7,F.b2[0]],F.b1[0]-.3),
+ {x:-456,y:8405,dura:[F.b2[0]+.12,F.c1[0]+.1],righe:[{testo:"OTTO ANNI",font:"N",corpo:100,tinta:"navy",dopo:.45,passo:.02},{testo:"DOPO",font:"N",corpo:100,tinta:"ghiaccio",dopo0:.35}]},
+ {x:-470,y:9428,dura:[F.b2[0]+.6,F.c1[0]+.3],gira:[[-10,8],[2,-4]],righe:[{testo:"",largo:940,font:"N",corpo:108,spazio:-.03,tinta:"navy",numero:SOLDI}]},
+ {x:-470,y:10062,dura:[F.c1[0]-.04,F.c2[0]+.2],esce:.3,righe:[{testo:"DUE FRATELLI.",font:"N",corpo:106,tinta:"navy",dopo:.95,passo:.018},{testo:"150 £",font:"I",corpo:330,spazio:-.05,tinta:"navy",spesso:.18,dopo:.42,dopo0:.8,passo:.05},{testo:"25 MAGLIETTE.",font:"N",corpo:88,tinta:"ghiaccio",dopo0:2.05,passo:.018}]},
+ {fisso:1,centro:1,x:0,y:300,dura:[F.c2[0]+.5,TAGLIO-.5],esce:.25,ombra:.42,gira:[[-14,14],[4,-10]],righe:[{testo:"DECINE",font:"I",corpo:150,tinta:"navy",dopo:.35,passo:.03},{testo:"DI MILIONI",font:"I",corpo:150,tinta:"ghiaccio",dopo0:.2,passo:.03}]},
+ {centro:1,x:0,y:17640,dura:[TAGLIO+.01,F.i2[0]+.75],ombra:.35,gira:[[-18,26],[3,-12]],righe:[{testo:"IO",font:"I",corpo:560,tinta:"neve",spesso:.24,dopo:.26,passo:.07},{testo:"HO 18 ANNI.",font:"N",corpo:130,tinta:"cielo",dopo0:.38,passo:.024}]},
+ {fisso:1,centro:1,x:0,y:110,dura:[F.p1[0]+.04,F.p2[0]-.08],ombra:.4,gira:[[-14,14],[3,-8]],righe:[{testo:"Linea",font:"C",corpo:140,tinta:"argento",dopo:.6,passo:.03},{testo:"elegante",font:"C",corpo:140,tinta:"argento",dopo0:.24,passo:.03}]},
+ {fisso:1,centro:1,x:0,y:130,dura:[F.p2[0]+.08,p3],ombra:.4,gira:[[-14,14],[3,-10]],righe:[{testo:"LINEA",font:"I",corpo:124,tinta:"oro",dopo:.4,passo:.025},{testo:"SPORTIVA",font:"I",corpo:124,tinta:"oro",dopo0:.28,passo:.025}]},
+ {fisso:1,centro:1,x:0,y:405,dura:[F.p3[0]+.02,F.e1[0]-.04],esce:.25,ombra:0,gira:[[-14,12],[3,-6]],righe:[{testo:"Pochi segni,",font:"C",corpo:124,tinta:"argento",dopo:.6,passo:.022},{testo:"fatti bene.",font:"C",corpo:124,tinta:"argento",dopo0:.72,passo:.022}]}
+];
+const tela=$("#lettere"),L3=LETTERE.lettere(tela,${JSON.stringify(FORME)},SCRITTE,quadro.cam,{largo:1080,alto:1920,racconto:{F,taglio:TAGLIO,maglia:${JSON.stringify(SAGOMA)},cx:${CX},cy:${CY},yMaglie:${YG},tratti:TRATTI,punti:PUNTI},finale:{pezzi:${JSON.stringify(MARCHIO)},t0:L0+1.02,y:800-960,scala:3.3,fine:FINE}}),scrive={_t:0,get t(){return this._t;},set t(t){this._t=t;L3.disegna(t);tela.style.filter=t>=B0||L3.fissa?"none":$("#vista").style.filter;}};
+tl.fromTo(scrive,{t:0},{t:FINE,duration:FINE,ease:"none"},0);
 window.__timelines=window.__timelines||{};window.__timelines.video=tl;
 </script></body></html>`;
 await fs.writeFile(path.join(dir, "index.html"), html.replace("LET[i]", "[104,152,202,248,292][i]").replaceAll("CX,", `${CX},`).replace("-r*CY", `-r*${CY}`));

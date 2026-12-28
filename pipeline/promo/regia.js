@@ -56,5 +56,5 @@ const gira = (MOSSE, FINE, ESCLUSI) => {
   };
   const occhio = { _t: 0, get t() { return this._t; }, set t(x) { this._t = x; mostra(x); } };
   tl.fromTo(occhio, { t: 0 }, { t: FINE, duration: FINE, ease: "none" }, 0);
-  return () => mostra(0);
+  return Object.assign(() => mostra(0), { cam });
 };
