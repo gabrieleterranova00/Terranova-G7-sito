@@ -10,3 +10,5 @@ Rifatta da zero dopo i giudizi di Gemini, ChatGPT, Grok e Muse sulla versione da
 - `mats.py`, `svgpng.cjs`, `parole.cjs`, `voce.py`: rilievi, maschere e taglio della voce.
 
 Le risposte mostrate sono quelle vere del 28 dicembre 2026, accorciate; la frase di Claude è scritta per il video. Nessuno sfondo della galleria: non serve il credito «Created with Grok». Su TikTok va attivata l'etichetta dei contenuti IA.
+
+La maglietta ha un volume ricavato dalla foto (`mats.py capi` crea `tshirt-n.png` e `tshirt-z.png`): la camera esce dal ricamo e le gira attorno; sulla linea sportiva la doppia linea si accende salendo.

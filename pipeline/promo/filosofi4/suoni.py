@@ -42,7 +42,7 @@ for k in range(int(FINE/.25)):
         metti(mus,flt(rum(.05),8000,"high")*np.exp(-tt(.05)*85),s+.125,.13,.35 if k%2 else -.35)
     elif k%4==0: metti(mus,cassa(),s,.34); metti(mus,cassa(),s+.17,.20)   # cuore
 # --- suoni sui gesti ---
-stacchi=[T[k] for k in("quale","ti","due0","allo","chat","mi","volonta","grok","scelgo","ma","serve","claude","preferisco","io","linea1","elegante","linea2","sportiva","unsolo","lupo")]+T["diventi"]+T["v"][:4]
+stacchi=[T[k] for k in("quale","ti","due0","allo","chat","mi","volonta","grok","scelgo","ma","serve","claude","preferisco","io","linea1","capo1","linea2","capo2","unsolo","lupo")]+T["diventi"]+T["v"][:4]
 for i,s in enumerate(stacchi):
     d=.34 if s not in T["diventi"] else .16; metti(fx,soffio(d),s-d,.34,(-1)**i*.35); metti(fx,colpo(52,.5),s,.26)
 for s in T["loghi"]: metti(fx,colpo(48,.7),s,.62,0,.2); metti(fx,lama(.3),s,.16)
@@ -55,6 +55,7 @@ metti(fx,soffio(.6,False),T["scarto"]+.22,.35); metti(fx,colpo(40,1),T["non"],.6
 x=tt(1.25); metti(fx,flt(rum(1.25),[2200,5200],"band")*(.6+.4*np.sin(2*np.pi*9*x))*np.sin(np.pi*x/1.25),T["costruendo"],.10); metti(fx,colpo(40,1.2),T["zero"],.7,0,.3)
 for i,s in enumerate(T["v"][:4]): metti(fx,vetro((67,70,74,79)[i],1.3),s+.03,.11,0,.6)
 firma(T["seven"],.13); metti(fx,colpo(34,1.6),T["libero"],.55,0,.5); metti(fx,colpo(38,1.2),T["tu"],.8,0,.5)
+metti(fx,lama(.6),T["capo1"]+.10,.16,.3,.5); metti(fx,lama(.6),T["capo2"]+.12,.18,-.3,.5)
 # --- chiusura: lama, cerchio, un istante di silenzio, colpo e firma ---
 F,C=T["fine"],T["colpo"]; metti(fx,soffio(.22,a=900,z=11000),F-.02,.6); metti(fx,lama(.9),F+.20,.55,0,.6); metti(fx,colpo(50,.5),F+.20,.5)
 d=C-F-.24; x=tt(d); metti(fx,np.sin(2*np.pi*np.cumsum(np.geomspace(196,784,len(x)))/SR)*(x/d)**1.5*np.minimum(1,(d-x)/.01),F+.17,.11,0,.4); metti(fx,soffio(d,a=300,z=9000),F+.17,.5)

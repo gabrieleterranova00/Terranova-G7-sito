@@ -33,6 +33,12 @@ def quadri():
 def capi():
     for n in("tshirt","polo","maglione"):
         i=cv2.imread("/home/user/terranova-g7-sito/pipeline/galleria/sito/a/"+n+".webp",-1); cv2.imwrite(U+n+".png",i)
+    # volume della maglietta: busto e maniche gonfi, pieghe ricavate dalla foto; R G = normale, B = profondità
+    i=cv2.imread(U+"tshirt.png",-1).astype(np.float32)/255; a=i[...,3]; h,w=a.shape; L=i[...,:3].mean(2); d=nd.distance_transform_edt(np.pad(a>.5,2))[2:-2,2:-2]; b=np.sqrt(np.clip(1-(1-np.clip(d/235,0,1))**2,0,1)); H=g(b,16)*150
+    p=g(L*(a>.5),5)/np.maximum(g((a>.5)*1.,5),.05); H+=np.clip(p-g(p,60),-.05,.05)*80*(d>20); yy,xx=np.mgrid[0:h,0:w].astype(np.float32); X=(xx-w/2)/w
+    H+=(np.sin(X*19+yy*.0062+1.2)*np.sin(yy*.0051+X*3)*5+np.sin(X*31-yy*.0088)*2.6)*np.clip((yy-430)/420,0,1)*np.clip(d/90,0,1)
+    gy,gx=np.gradient(g(H,2.5)); nx,ny=-gx,gy; z=np.sqrt(1+nx*nx+ny*ny); cv2.imwrite(U+"tshirt-n.png",(np.clip(np.dstack([H/170,ny/z*.5+.5,nx/z*.5+.5]),0,1)*255+.5).astype(np.uint8)); cv2.imwrite(U+"tshirt-z.png",(np.clip(g(H,5)/170,0,1)*255).astype(np.uint8))
+    y0,x0=int(h/2-250),int(w/2+148); print("ricamo: profondita",H[y0-40:y0+40,x0-40:x0+40].mean(),"inclinazione",[(q[y0-40:y0+40,x0-40:x0+40]/z[y0-40:y0+40,x0-40:x0+40]).mean() for q in(nx,ny)])
     # ricamo del G7 finale: filo in diagonale, bordo bombato
     m=al("mask-g7.png"); m=cv2.dilate(m,np.ones((7,7)));m=np.pad(m,24); d=nd.distance_transform_edt(m>.5); h=np.sqrt(np.clip(1-(1-np.clip(d/17,0,1))**2,0,1)); yy,xx=np.mgrid[0:m.shape[0],0:m.shape[1]].astype(np.float32); R=np.random.default_rng(3); on=g(R.standard_normal(m.shape),22)*18; q=((xx*.62+yy+on)/9.5); f=np.abs(np.sin(q*np.pi)); fibra=g(R.standard_normal(m.shape),1)*.12
     e=(h*9+h*(f**.6*4.2+fibra*2)); gy,gx=np.gradient(g(e,.8)); nx,ny=-gx*1.1,gy*1.1; z=np.sqrt(1+nx*nx+ny*ny); scrivi("g7-filo",nx/z,ny/z,h*(.55+.45*f),np.clip(g(m,.8),0,1))
