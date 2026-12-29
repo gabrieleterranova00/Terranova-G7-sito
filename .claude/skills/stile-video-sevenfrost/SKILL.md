@@ -100,6 +100,18 @@ Testi importanti sopra y 1560 (sotto ci sono i comandi di TikTok).
 
 **Ritmo: bocciato.** «Troppo rapido», per esempio «La seconda scelta di Grok e ChatGPT» non si capiva. Ogni scritta nuova resta ferma e leggibile almeno 0,3 s per parola, mai meno di 1,8 s; se la voce corre, si allunga la voce o si taglia il testo. Meglio 55-60 s chiari che 46 s affannati.
 
+## 3-ter. Video che spiega con schemi: regole fisse (non farle ripetere)
+
+Richiesta: «clean e pulito e fluido come abbiamo sempre fatto con il tracking di telecamera, inquadrature».
+
+- **Un solo mondo, la telecamera non stacca mai.** Tutti gli schemi stanno sulla stessa superficie, in zone diverse. Un unico percorso di telecamera (punto, distanza, inclinazione, giro) ammorbidito per intero.
+- **Qualcosa guida lo sguardo da uno schema all'altro**: un oggetto o una linea parte da una zona e arriva in quella dopo; la telecamera lo segue. Il passaggio dura circa 1-1,6 s, mai meno di 0,8.
+- **Le foto stanno nello stesso mondo**, come quadri appoggiati: la telecamera ci arriva sopra finché riempiono lo schermo.
+- **Un oggetto che rotola deve rotolare davvero**: giro proporzionato allo spazio percorso, asse perpendicolare al moto, partenza al tocco, frenata, ombra di contatto. Il suono cade sul tocco.
+- **Un confronto si fa con lo stesso disegno due volte** (per esempio due anelli uguali, uno quasi vuoto e uno pieno), non con tanti oggetti.
+- **Fra una scritta e il disegno resta sempre spazio vuoto.**
+- Bocciati: zoom dentro la palla come passaggio, tanti palloni in volo, logo che si compone da schegge, persone vere animate, passaggi rapidi fra schemi scollegati, righe di testo sbiadite sopra e sotto la frase. Il logo disegnato da un punto di luce piace.
+
 ## 4. Luce e ambienti
 
 - Mondo bianco `#fcfcfa` con ombre morbide per raccontare; galleria di neve e vetro per i capi; marmo nero e linee d'oro per lo sport.
