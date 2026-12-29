@@ -2,6 +2,7 @@
 
 - Si risponde in italiano.
 - **Ogni volta che si progetta, si monta o si corregge un video** (SEVENFROST o cliente), prima si leggono le skill `inquadrature-sevenfrost` e `stile-video-sevenfrost`. Lo stile si basa soprattutto su quelle inquadrature e sul tracking della telecamera: non vanno richieste di nuovo.
+- **In ogni video ci sono sempre F3 e F4** di `inquadrature-sevenfrost`: carrellata laterale con freccia a pennello e frase che si compone nel vuoto, e mappa dall'alto con zone tratteggiate. La telecamera gira in un solo verso.
 - Mai inventare prezzi, misure o materiali; mai nomi o loghi di marchi altrui nei video.
 - Prima di consegnare un video si guardano i fotogrammi veri e si controlla la pronuncia dei nomi (`codice/pronuncia.py` nella skill delle inquadrature).
 - Il ramo `main` va online da solo: non si unisce nulla senza una richiesta esplicita.

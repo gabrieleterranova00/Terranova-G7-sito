@@ -1,13 +1,15 @@
 ---
 name: inquadrature-sevenfrost
-description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE video (SEVENFROST, clienti, presentazioni, TikTok, spiegazioni). Leggila sempre prima di progettare, montare o correggere un video, insieme a stile-video-sevenfrost. Contiene i quattro movimenti firma con i tempi misurati, le regole di tracking e il codice pronto (three.js e Blender).
+description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE video (SEVENFROST, clienti, presentazioni, TikTok, spiegazioni). Leggila sempre prima di progettare, montare o correggere un video, insieme a stile-video-sevenfrost. Carrellata laterale con freccia e frase nel vuoto (F3) e mappa dall'alto con zone tratteggiate (F4) vanno in ogni video. Contiene i quattro movimenti firma con i tempi misurati, le regole di tracking e il codice pronto (three.js e Blender).
 ---
 
 # Inquadrature firma
 
 Chi gestisce il marchio lo ha detto più volte: **lo stile si basa soprattutto su queste inquadrature e sul tracking della telecamera.** Non vanno richieste di nuovo e non serve rivedere i riferimenti: i movimenti sono stati misurati fotogramma per fotogramma e sono descritti qui.
 
-**Regola:** ogni video ne usa almeno tre su quattro. Ogni cambio di argomento passa da uno di questi movimenti. Se una scena entra con una dissolvenza o uno stacco qualsiasi, è da rifare.
+**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. A queste si aggiunge almeno una fra F1 e F2.
+
+Ogni cambio di argomento passa da uno di questi movimenti. Se una scena entra con una dissolvenza o uno stacco qualsiasi, è da rifare.
 
 ## F1. Allontanamento che rivela
 
@@ -33,27 +35,43 @@ Un luogo in piccolo, senza tetto, posato nel vuoto su una griglia di puntini, co
 
 Inclinazione da 15° a 25°; la miniatura passa dal 45% al 65% della larghezza. Codice: `giro()`, `paroleInCerchio()`.
 
-## F3. Carrellata laterale in prospettiva
+## F3. Carrellata laterale con freccia e frase nel vuoto (obbligatoria)
 
-Un solo mondo. La telecamera scivola verso destra e si gira: **ciò che resta indietro si vede sempre più di taglio ed esce a sinistra**, a destra c'è spazio vuoto dove arriva la cosa dopo. Una **freccia a pennello** si disegna in 0,35 s nel vuoto e «respira» (ridisegnata con piccole differenze ogni 0,35 s). Accanto si compone la frase, riga per riga: lettere piccole e distanziate che crescono e si stringono, 0,17 s fra una riga e l'altra.
+Un solo mondo. La telecamera scivola verso destra e si gira: **il luogo di prima si vede sempre più di taglio e resta sul bordo sinistro**, a destra c'è spazio vuoto. Nel vuoto si disegna una **freccia a pennello** e sotto si compone la frase, riga per riga.
 
-Durata 2,6 s, partenza e arrivo morbidi, velocità quasi costante al centro; nessuno stacco. Codice: `carrello()`.
+| Elemento | Posizione | Tempi |
+|---|---|---|
+| luogo di prima | 25-35% a sinistra, tagliato dal bordo, di taglio | arriva lì in 1,5-2 s, poi scorre piano verso sinistra |
+| freccia a pennello | nel vuoto, a circa un terzo dell'altezza, punta verso ciò che arriva dopo; larga due terzi dello schermo | si disegna in 0,35 s, poi «respira»: ridisegnata con piccole differenze ogni 0,35 s |
+| frase | subito sotto la freccia, centrata, 3-4 righe; parole forti più grandi e d'oro (o del colore del video) | ogni riga parte sulla voce; lettere al 34% e distanziate che crescono e si stringono in 0,4 s |
+| uscita | freccia e frase restano attaccate al mondo ed escono a sinistra quando la telecamera riparte | 0,3 s |
 
-## F4. Mappa con zone tratteggiate
+Serve posto: fra il luogo e quello dopo lasciare un vuoto di circa una volta e mezza la larghezza del luogo, e togliere pali o torri dietro le lettere. Freccia e frase sono ancorate a un punto del mondo (`proietta()`), non allo schermo. Codice: `carrello()` per la telecamera, `codice/freccia_frase.js` per freccia e frase.
 
-Si torna a vedere il luogo intero dall'alto (circa 55-65°), con l'insegna in fondo. Le zone si accendono una alla volta: contorno tratteggiato colorato che si disegna, nome in prospettiva **appoggiato sul piano**. La telecamera arretra piano per tutto il tempo.
+## F4. Mappa dall'alto con zone tratteggiate (obbligatoria)
+
+Il luogo intero visto dall'alto, 55-65°. In verticale il lato lungo sta in verticale, così riempie lo schermo. Le zone si accendono **una alla volta, sulla voce**.
+
+- Contorno **tratteggiato e arrotondato** che si disegna in 0,75 s, un colore per zona (azzurro, oro, bianco, verde), con un velo dello stesso colore dentro (opacità 0,13).
+- **Nome appoggiato sul piano**, in prospettiva, grande; uno può correre in verticale lungo il fianco. Mai sopra altre righe o oggetti.
+- Solo parole che la voce dice davvero.
+- La telecamera arretra pianissimo per tutto il tempo. Il titolo o l'insegna sta in alto, in fondo.
+- Da qui si riparte in F3 senza stacco: la mappa si inclina e scivola a sinistra.
+
+Codice: `codice/mappa_blender.py`.
 
 ## Regole di tracking
 
 1. **Un solo percorso di telecamera** per tutto il mondo: punto guardato, distanza, giro, inclinazione. Si scrivono poche chiavi e si ammorbidisce tutto insieme (`pista()`).
-2. **Mai ferma**: quando si legge, deriva lenta (1-3° o 2-4% di scala al secondo).
-3. Partenza veloce, frenata lunga. Rapporto fra scatto e frenata circa 1 a 3.
-4. Sfocatura di movimento solo nei tratti veloci.
-5. Un movimento principale per volta; mai lo stesso due volte di fila.
-6. La parola si accende quando la telecamera arriva, 0,05-0,15 s prima della voce.
-7. Foto e filmati stanno nello stesso mondo come pannelli: la telecamera ci arriva davanti finché riempiono lo schermo.
-8. Il colore del mondo segue il video (bianco per raccontare, blu notte e oro per lo sport); il movimento resta lo stesso.
-9. Ambienti e oggetti in 3D vero: Blender (vedi sotto) o three.js, non disegni piatti.
+2. **Un solo verso.** Se la telecamera comincia a girare in una direzione, continua in quella per tutta la scena: i gradi crescono sempre, mai avanti e indietro. Se dopo il giro serve un'altra vista, si sceglie quella che si incontra proseguendo, oppure si ruota l'oggetto d'arrivo. Controllo: la differenza dei gradi fra un fotogramma e il successivo non cambia mai segno.
+3. **Mai ferma**: quando si legge, deriva lenta (1-3° o 2-4% di scala al secondo).
+4. Partenza veloce, frenata lunga. Rapporto fra scatto e frenata circa 1 a 3.
+5. Sfocatura di movimento solo nei tratti veloci.
+6. Un movimento principale per volta; mai lo stesso due volte di fila.
+7. La parola si accende quando la telecamera arriva, 0,05-0,15 s prima della voce.
+8. Foto e filmati stanno nello stesso mondo come pannelli: la telecamera ci arriva davanti finché riempiono lo schermo.
+9. Il colore del mondo segue il video (bianco per raccontare, blu notte e oro per lo sport); il movimento resta lo stesso.
+10. Ambienti e oggetti in 3D vero: Blender (vedi sotto) o three.js, non disegni piatti.
 
 ## Parole pronunciate male
 
@@ -70,6 +88,7 @@ Che cosa ha funzionato:
 - **Fotogrammi come fondo**: Blender rende senza scritte; titoli, parole d'argento, frecce a pennello, bagliore e grana si aggiungono sopra, con la stessa telecamera esportata.
 - **Luci**: escludere il pavimento lucido dalle lampade (light linking), altrimenti compaiono macchie chiare; luci d'oro con forza 1,5-2,5, oltre diventano bianche.
 - **Oggetti dalle foto**: un ritaglio con trasparenza si gonfia in rilievo dalla distanza dal bordo; il bordo resta un poco sollevato, così non si vedono denti.
+- **Esempio completo**: campo → giro con le parole → mappa → carrellata con freccia → oggetto dopo, tutto con un unico giro di 360° distribuito in 17 secondi. Le targhe o medaglie sul piano si girano con la telecamera, così si leggono sempre.
 - Ciò che passa davanti alla telecamera durante il giro (torri, insegne) si abbassa o rientra a terra in tempo.
 
 I riferimenti servono per la tecnica: mai copiare marchi, testi o disegni altrui.
