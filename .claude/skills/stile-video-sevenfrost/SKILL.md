@@ -138,3 +138,7 @@ Testi importanti sopra y 1560 (sotto ci sono i comandi di TikTok).
 - Prima di consegnare: guardare i fotogrammi veri, soprattutto nei passaggi veloci.
 - Per una modifica piccola non rifare tutto: `hyperframes render --start A --end B` sui soli secondi cambiati, poi unire.
 - I riferimenti servono per la tecnica: non copiare un filmato altrui inquadratura per inquadratura.
+
+## 8. Voce fissa dei video
+
+Proposta del 29 dicembre 2026, da confermare con chi gestisce il marchio: voce Gemini «Puck», vivace, da ragazzo sui 22 anni. Ricetta in `pipeline/promo/voce-fissa.py`: indicazioni solo fra parentesi quadre dentro il testo, mai una riga di istruzioni prima, due riprese e poi controllo della trascrizione.
