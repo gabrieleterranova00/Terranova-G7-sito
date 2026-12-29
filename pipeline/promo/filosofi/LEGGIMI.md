@@ -25,3 +25,7 @@ Cartella di lavoro `W` (fuori dal repository) con `voce3.wav`, `busti/`, `loghi/
 - Socrate: busto in marmo, Pio-Clementino. `Socrates_Pio-Clementino_Inv314.jpg`
 - Marchi delle IA: `@lobehub/icons-static-svg` (MIT). Sfondi della galleria: «Created with Grok», scritta leggibile nel video.
 - Su TikTok va attivata l'etichetta dei contenuti creati con IA.
+
+## Voce registrata poco espressiva
+
+`piano.py` descrive, frase per frase, tono, accenti, rallentamenti, forza e pause; `espr.py piano.json uscita.wav` li applica alla registrazione con lo stesso timbro. Prima togliere la distorsione (`adeclip`). Migliora l'enfasi, non sostituisce una lettura recitata meglio.
