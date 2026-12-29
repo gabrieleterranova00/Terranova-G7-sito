@@ -63,4 +63,13 @@ Il giudizio di un'altra IA sull'audio non basta. `codice/pronuncia.py` misura il
 
 Prove in piccolo nell'ambiente cloud con il modulo `bpy` (Cycles, metà grandezza), rendering finale sul Mac con EEVEE a 1080x1920. La telecamera si esporta in JSON, così testi e foto si aggiungono in three.js con la stessa prospettiva. Codice: `codice/telecamera_blender.py`.
 
+Che cosa ha funzionato:
+
+- **Un solo mondo**: campo, oggetti, orologi e pannelli con le foto stanno in fila sullo stesso piano, uniti da strade di prato su cui il pallone rotola davvero. La telecamera non stacca mai.
+- **Scena → pannello**: l'ultimo fotogramma di una scena piatta diventa la foto di un pannello in Blender; la telecamera si allontana e accanto entra il mondo 3D. All'arrivo si fa il contrario: ci si ferma di fronte al pannello e la foto torna viva.
+- **Fotogrammi come fondo**: Blender rende senza scritte; titoli, parole d'argento, frecce a pennello, bagliore e grana si aggiungono sopra, con la stessa telecamera esportata.
+- **Luci**: escludere il pavimento lucido dalle lampade (light linking), altrimenti compaiono macchie chiare; luci d'oro con forza 1,5-2,5, oltre diventano bianche.
+- **Oggetti dalle foto**: un ritaglio con trasparenza si gonfia in rilievo dalla distanza dal bordo; il bordo resta un poco sollevato, così non si vedono denti.
+- Ciò che passa davanti alla telecamera durante il giro (torri, insegne) si abbassa o rientra a terra in tempo.
+
 I riferimenti servono per la tecnica: mai copiare marchi, testi o disegni altrui.
