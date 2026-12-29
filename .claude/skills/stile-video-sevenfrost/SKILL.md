@@ -141,4 +141,4 @@ Testi importanti sopra y 1560 (sotto ci sono i comandi di TikTok).
 
 ## 8. Voce fissa dei video
 
-Proposta del 29 dicembre 2026, da confermare con chi gestisce il marchio: voce Gemini «Puck», vivace, da ragazzo sui 22 anni. Ricetta in `pipeline/promo/voce-fissa.py`: indicazioni solo fra parentesi quadre dentro il testo, mai una riga di istruzioni prima, due riprese e poi controllo della trascrizione.
+Confermata il 29 dicembre 2026 da chi gestisce il marchio, per tutti i video: voce Gemini «Puck», vivace, da ragazzo sui 22 anni. Ricetta in `pipeline/promo/voce-fissa.py`: indicazioni solo fra parentesi quadre dentro il testo, mai una riga di istruzioni prima, due riprese e poi controllo della trascrizione.
