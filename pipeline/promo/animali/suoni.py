@@ -31,7 +31,7 @@ def frana(at,n,d,g,sale=True): # vetri che tintinnano
     for i in range(n):
         q=(i+rng.uniform())/n; metti(fx,vetro(rng.choice([79,82,86,87,91,94,98]),rng.uniform(.25,.7)),at+d*(q**.7 if sale else q),g*rng.uniform(.3,1),rng.uniform(-.7,.7),.5)
 # --- gesti ---
-metti(fx,colpo(40,1.6),.0,.55,0,.4); metti(fx,colpo(48,.8),T["che"],.40); metti(fx,soffio(.5,False),T["che"],.25)
+metti(fx,colpo(40,1.6),.0,.55,0,.4); metti(fx,colpo(48,.8),T["ho"]+.72,.40); metti(fx,soffio(.5,False),T["ho"]-.1,.25)
 def nome(k,f=40): metti(fx,soffio(.4,a=250),T[k]-.42,.34); metti(fx,colpo(f,1.5),T[k],.72,0,.4); metti(fx,lama(.6),T[k]+.02,.13,.2,.5)
 for k in("tardi","polpo","corvo","giard","lupo"): nome(k)
 metti(fx,vento(2.6,240,1500),T["eppure"],.55,-.25,.2); metti(fx,vento(2.2,900,4200),T["attr"],.32,.35,.2); metti(fx,colpo(35,2),T["resiste"],1.0,0,.5); metti(fx,lama(.9),T["resiste"],.22,0,.6)

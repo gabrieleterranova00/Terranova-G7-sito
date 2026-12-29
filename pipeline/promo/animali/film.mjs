@@ -13,8 +13,8 @@ const html = `<!doctype html><html lang="it"><meta charset="utf-8"><style>
 #barra{position:absolute;left:110px;right:110px;top:878px;height:132px;border-radius:69px;background:rgba(8,20,48,.72);border:3px solid rgba(140,205,255,.85);box-shadow:0 0 50px rgba(60,150,240,.38),inset 0 0 30px rgba(80,160,255,.16);display:flex;align-items:center;padding:0 54px;font:600 56px/1 M;letter-spacing:-.02em}#cursore{width:5px;height:66px;background:#8fd0ff;margin-left:8px}
 #velo{position:absolute;left:0;right:0;top:0;height:760px;background:linear-gradient(rgba(1,5,18,.62),rgba(1,5,18,.40) 55%,transparent)}
 </style><body><canvas id="tela" width="1080" height="1920"></canvas><div id="velo"></div>${"<div class=\"riga\"></div>".repeat(6)}
-<section data-da="0" data-fino="${T.che - .1}"><div class="S" style="top:205px;font-size:124px"><span>Ho chiesto a</span><br><span class="G az" style="position:static;font-size:236px;line-height:.92">4 IA</span></div></section>
-<section data-da="${T.che - .1}" data-fino="${T.chat - .08}"><div class="G" style="top:215px;font-size:150px;line-height:.92">${P(T.che, "Che ")}${P(T.che + .2, "animale")}<br>${P(T.che + .62, '<b class="az">sei?</b>')}</div></section>
+<section data-da="0" data-fino="${T.ho - .06}"><div class="G" style="top:215px;font-size:128px;line-height:.95"><span>Che animale</span><br><span class="az" style="font-size:236px;line-height:.92">sei?</span></div></section>
+<section data-da="${T.ho - .1}" data-fino="${T.chat - .08}"><div class="S" style="top:205px;font-size:124px">${P(T.ho, "Ho chiesto a")}<br><span class="G az" style="position:static;font-size:236px;line-height:.92">${P(T.ho + .72, "4 IA")}</span></div></section>
 ${await chi("ChatGPT", "chatgpt", T.chat, T.resiste - .05)}
 <section data-da="${T.minus - .1}" data-fino="${T.attr}"><div class="S" style="top:335px;font-size:150px">${P(T.minus, "Minuscolo,")}</div></section>
 <section data-da="${T.attr - .02}" data-fino="${T.resiste - .06}"><div class="S" style="top:320px;font-size:138px;line-height:.95">${P(T.attr, "attraversa")}<br>${P(T.ambienti, "ambienti ")}${P(T.ostili, "ostili.")}</div></section>
