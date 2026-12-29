@@ -85,6 +85,21 @@ Metodo che ha evitato di rifare tutto: testo → voce → `stringi.py` → `fras
 - **3D vero**: Montserrat 900, blu notte `#0a1c3e` con fianchi azzurri `#4aa9e6`, ombra sul foglio; corsivo per la parola forte. Crimson Text solo nella galleria. Testi grandi, leggibili da telefono.
 - **Grafico**: linea e colonne insieme, l'ultima d'oro.
 
+## 3-bis. Scritte approvate del video «quattro IA» v4 (salvate su richiesta: «molto belle»)
+
+Di quel video si tengono **solo le scritte**, non il ritmo né il resto. Codice: `pipeline/promo/filosofi4/film.mjs` (stili) e `film.js` (comparsa). Misure su 1080x1920.
+
+| Uso | Stile |
+|---|---|
+| **Pensiero citato** (le preferite) | Crimson Text 600, bianco, 100-230 px, interlinea 0,9-1,0, centrato, tra «caporali»; ombra blu notte `0 6px 34px rgba(2,8,26,.9)`. La parola decisiva molto più grande («Io no.»). Ogni parola entra quando viene detta, salendo di 34 px in 0,2 s |
+| **Risposta vera in pagina** | frase scelta a 142 px bianca, parole che si accendono con un alone azzurro a tempo di voce; il resto della risposta a 70 px, azzurro smorzato e leggermente sfocato; pagina un po' inclinata in prospettiva; in alto logo, nome e «Risposta originale» |
+| **Frase forte** | Montserrat 900 maiuscolo, 110-180 px, spaziatura -0,04em; una sola parola in azzurro `#7cc4ff` |
+| **Parola chiave** | argento a rilievo, larga quasi tutto lo schermo (EPITTETO, DA ZERO, VOLONTÀ), la luce la attraversa |
+
+Testi importanti sopra y 1560 (sotto ci sono i comandi di TikTok).
+
+**Ritmo: bocciato.** «Troppo rapido», per esempio «La seconda scelta di Grok e ChatGPT» non si capiva. Ogni scritta nuova resta ferma e leggibile almeno 0,3 s per parola, mai meno di 1,8 s; se la voce corre, si allunga la voce o si taglia il testo. Meglio 55-60 s chiari che 46 s affannati.
+
 ## 4. Luce e ambienti
 
 - Mondo bianco `#fcfcfa` con ombre morbide per raccontare; galleria di neve e vetro per i capi; marmo nero e linee d'oro per lo sport.
