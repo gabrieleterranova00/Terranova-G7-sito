@@ -1,0 +1,6 @@
+const {chromium}=require("playwright"),fs=require("fs"),F="/tmp/claude-0/s/968278816548/scratchpad/ragazzi/fonts/package/files/";
+const L=[["epitteto","EPITTETO"],["eraclito","ERACLITO"],["aristotele","ARISTOTELE"],["socrate","SOCRATE"],["volonta","VOLONTÀ"],["giudizio","GIUDIZIO"],["disciplina","DISCIPLINA"],["coraggio","CORAGGIO"],["nonloso","NON LO SO"],["tu","TU"],["dazero","DA ZERO"],["ogni","OGNI GIORNO"]];
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:2400,height:900}});const g=(n)=>"data:font/woff2;base64,"+fs.readFileSync(F+n).toString("base64");
+await p.setContent(`<style>@font-face{font-family:M;src:url(${g("montserrat-latin-900-normal.woff2")})}*{margin:0}body{background:transparent}span{font:400px M;letter-spacing:-.035em;white-space:nowrap;display:inline-block;padding:120px 60px 60px;line-height:1}</style><span id=s>A</span>`);await p.evaluate(()=>document.fonts.ready);
+for(const [n,t] of L){const w=await p.evaluate(t=>{const s=document.getElementById("s");s.style.fontSize="400px";s.textContent=t;const k=Math.min(1.35,1700/(s.offsetWidth-120));s.style.fontSize=400*k+"px";return[s.offsetWidth,s.offsetHeight]},t);await p.setViewportSize({width:w[0],height:w[1]});await p.screenshot({path:`mask-p-${n}.png`,omitBackground:true});console.log(n,w);}
+await b.close();})();

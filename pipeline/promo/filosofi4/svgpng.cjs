@@ -1,0 +1,7 @@
+// maschere nitide dai vettoriali ufficiali
+const {chromium}=require("playwright"),fs=require("fs"),L="/home/user/terranova-g7-sito/public/assets/img/logo/";
+(async()=>{const b=await chromium.launch(),p=await b.newPage();
+for(const [n,f,w,h,via] of [["lupo","lupo.svg",1452,1722,0],["nome","scritta-elegante-lupo.svg",2306,0,0]]){let s=fs.readFileSync(L+f,"utf8");const vb=s.match(/viewBox="([^"]+)"/)[1].split(/[ ,]+/).map(Number),H=h||Math.round(w*vb[3]/vb[2]);
+await p.setViewportSize({width:w,height:H});await p.setContent(`<style>*{margin:0}svg{width:${w}px;height:${H}px;display:block}</style>`+s);await p.screenshot({path:`mask-${n}.png`,omitBackground:true});console.log(n,w,H,vb);}
+const M=JSON.parse(fs.readFileSync("/home/user/terranova-g7-sito/pipeline/promo/ragazzi/marchio.json"));const d=M.map(([t,b,f])=>[b,...f].map(q=>"M"+q.map(v=>v.join(" ")).join("L")+"Z").join(""));
+await p.setViewportSize({width:1600,height:2134});await p.setContent(`<style>*{margin:0}</style><svg width="1600" height="2134" viewBox="25 17 150 200"><path fill-rule="evenodd" d="${d.join("")}"/></svg>`);await p.screenshot({path:"mask-g7.png",omitBackground:true});for(const [q,k] of [["g",0],["7",1]]){const e=M.filter(m=>m[0]===k).map(([t,b,f])=>[b,...f].map(q=>"M"+q.map(v=>v.join(" ")).join("L")+"Z").join("")).join("");await p.setContent(`<style>*{margin:0}</style><svg width="1600" height="2134" viewBox="25 17 150 200"><path fill-rule="evenodd" d="${e}"/></svg>`);await p.screenshot({path:`mask-g7-${q}.png`,omitBackground:true});}await b.close();})();
