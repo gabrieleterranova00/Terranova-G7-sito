@@ -20,7 +20,7 @@ def luce(nome, colore, forza, disegna=False, tratti=0):
     L.new(f, X.inputs[0]); L.new(T.outputs[0], X.inputs[1]); L.new(E.outputs[0], X.inputs[2]); L.new(X.outputs[0], O.inputs[0]); m.surface_render_method = "BLENDED"; return m
 
 def contorno(x0, x1, y0, y1, r, passo=.1):      # rettangolo ad angoli tondi, in senso orario, punti fitti
-    P = [(x0, y1 - r)]
+    P = [(x0 + r, y1)]
     for cx, cy, a in ((x1 - r, y1 - r, 90), (x1 - r, y0 + r, 0), (x0 + r, y0 + r, -90), (x0 + r, y1 - r, -180)): P += [(cx + r * math.cos(b), cy + r * math.sin(b)) for b in np.linspace(a * RAD, (a - 90) * RAD, 14)]
     Q = [P[0]]
     for q in P[1:]:
