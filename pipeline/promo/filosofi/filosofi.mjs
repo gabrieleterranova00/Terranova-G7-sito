@@ -129,7 +129,7 @@ ${riquadro({ id: "r-no", x: 0, y: 524, w: 760, h: 156, r: 50, bordo: N, fondo: `
 ${riquadro({ id: "r-dis", x: 0, y: 968, w: 960, h: 470, dentro: `<div style="left:0;top:0;width:960px;height:132px;background:#eaf4fb"></div>` + figura(`<div class="dent"><img src="assets/gemini.svg"><span>Gemini</span></div>`, "left:0;width:960px;top:34px") + testo("«Serve disciplina", `left:0;width:960px;text-align:center;top:160px;font:italic 900 88px/1 "M";letter-spacing:-.04em;color:${G}`, .02) + testo("pratica, non il rifiuto", `left:0;width:960px;text-align:center;top:262px;font:900 78px/1 "M";letter-spacing:-.045em;color:${N}`, .84) + testo("del sapere.»", `left:0;width:960px;text-align:center;top:358px;font:900 78px/1 "M";letter-spacing:-.045em;color:${N}`, 2.0) })}
 ${riquadro({ id: "r-sor", x: 0, y: 1318, w: 620, h: 146, r: 73, bordo: G, fondo: `linear-gradient(180deg,#4aa9e6,${G})`, dentro: testo("SORPRESA!", `left:0;width:620px;text-align:center;top:34px;font:italic 900 84px/1 "M";letter-spacing:-.035em;color:#fff`) })}
 ${[["r-g2", -240, "grok"], ["r-c2", 240, "chatgpt"]].map(([id, x, chi]) => riquadro({ id, x, y: 1490, w: 440, h: 150, r: 60, dentro: figura(`<div class="dent"><img src="assets/${chi}.svg"><span>${NOMI[chi]}</span></div>`, "left:0;width:440px;top:43px") })).join("")}
-${riquadro({ id: "r-ari", x: 0, y: 2030, w: 800, h: 540, vuoto: 1, fondo: "rgba(255,255,255,.72)", dentro: cerchio(400, 212, 176, .1) + figura(`<div style="width:240px;text-align:center;font:italic 900 270px/1 'M';color:${N}">?</div>`, "left:280px;top:76px", .16) + testo("LA STESSA SECONDA SCELTA", `left:0;width:800px;text-align:center;top:436px;font:900 47px/1 "M";letter-spacing:-.03em;color:${G}`, .5) })}
+${riquadro({ id: "r-ari", x: 0, y: 2030, w: 800, h: 540, vuoto: 1, fondo: "rgba(255,255,255,.72)", dentro: cerchio(400, 212, 176, .1) + figura(`<div style="width:240px;text-align:center;font:italic 900 270px/1 'M';color:${N}">?</div>`, "left:280px;top:76px", .16) + testo("LA STESSA SECONDA SCELTA", `left:0;width:800px;text-align:center;top:436px;font:900 47px/1 "M";letter-spacing:-.03em;color:${G}`, .06) })}
 </div></div>
 <div id="buio"></div>
 <div id="finale"><video id="galleria" class="clip" src="assets/galleria.mp4" data-start="${TG.toFixed(4)}" data-duration="${(TS + .5 - TG).toFixed(4)}" data-track-index="1" muted playsinline></video></div>
@@ -207,7 +207,7 @@ const piano=$("#piano"),mappa=$("#mappa"),vai={_t:0,get t(){return this._t;},set
 tl.fromTo(vai,{t:0},{t:FINE,duration:FINE,ease:"none"},0);const m=D("m1");
 nasce("r-gem",m-.12);nasce("r-gro",m+.14);tira("f1",m+.55,.28,TA);tira("f2",m+.62,.28,TA);nasce("r-no",m+.74,{passo:.018});alone("r-no",m+1.1,.4,.7);
 tira("f3",D("q3")-.22,.22,TA);nasce("r-dis",D("q3")-.26,{passo:.03});
-nasce("r-sor",D("s1b")-.24,{passo:.016});alone("r-sor",D("s1b")+.1,.4,.7);nasce("r-g2",D("s2")-.22);nasce("r-c2",D("s2")+.24);tira("f4",D("s3")-.12,.3,TA);tira("f5",D("s3")-.05,.3,TA);nasce("r-ari",D("s3")+.2,{vuoto:1,passo:.022});}
+nasce("r-sor",D("s1b")-.24,{passo:.016});alone("r-sor",D("s1b")+.1,.4,.7);nasce("r-g2",D("s2")-.22);nasce("r-c2",D("s2")+.24);tira("f4",D("s3")-.12,.3,TA);tira("f5",D("s3")-.05,.3,TA);nasce("r-ari",D("s3")+.2,{vuoto:1,passo:.012});}
 tl.fromTo("#bianco",{opacity:0},{opacity:0,duration:.01},0);
 for(const[e,a,z]of[["#om1",TA+.1,D("cla")-.1],["#om2",D("soc")-.3,D("nls")]]){tl.fromTo(e,{opacity:0},{opacity:1,duration:.5},a);tl.to(e,{opacity:0,duration:.3},z);}
 // ---- Claude, Socrate, la risposta inventata che si cancella
@@ -216,7 +216,7 @@ tl.fromTo("#cassa",{opacity:0,y:70,scale:.92},{opacity:1,y:0,scale:1,duration:.4
 {const s="La risposta è sicuramente…",a=D("inv")-.02,n=s.length,c=document.createElement("canvas").getContext("2d"),box=$("#scrive"),pu=$("#punta"),batti={_t:0,get t(){return this._t;},set t(t){this._t=t;const v=t-a,k=v<.72?Math.round(clamp(v/.68)*n):v<.98?n:Math.round((1-clamp((v-.98)/.30))*n);box.textContent=s.slice(0,Math.max(0,k));pu.style.transform="translateX("+box.offsetWidth+"px)";}};tl.fromTo(batti,{t:0},{t:FINE,duration:FINE,ease:"none"},0);}
 tl.fromTo("#buio",{opacity:0},{opacity:1,duration:.16,ease:"none"},TB-.17);tl.set("#buio",{opacity:0},TB);
 // ---- carta: la grana scorre con la telecamera e svanisce nelle corse
-tl.fromTo("#foglio",{opacity:0},{opacity:1,duration:.55,ease:"sine.out"},T1);
+tl.fromTo("#foglio",{opacity:0},{opacity:1,duration:.55,ease:"sine.out"},T1);tl.fromTo("#foglio",{opacity:0},{opacity:1,duration:.5,ease:"sine.inOut",immediateRender:false},TA);
 {const f=$("#foglio"),g={_t:0,get t(){return this._t;},set t(t){this._t=t;const c=quadro.cam(t),b=quadro.cam(t+1/60),v=Math.hypot(b.x-c.x,b.y-c.y)*c.z,l=640*c.z;f.style.backgroundImage=v>34?"none":'url("assets/carta.webp")';f.style.backgroundSize=l.toFixed(2)+"px";f.style.backgroundPosition=(540-c.x*c.z).toFixed(2)+"px "+(960-c.y*c.z).toFixed(2)+"px";}};tl.fromTo(g,{t:0},{t:FINE,duration:FINE,ease:"none"},0);}
 // ---- blu: quattro fili formano il lupo
 tl.set("#pieno",{opacity:0},0);tl.set("#nome2",{opacity:0},0);
