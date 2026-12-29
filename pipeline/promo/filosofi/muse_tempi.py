@@ -1,0 +1,13 @@
+# dai tempi delle frasi della voce Muse (B) a frasi.json: parola = (frase, inizio in V10, fine in V10)
+import json,sys
+A={q[0]:q for q in json.load(open("reg/V10.json"))}; B={q[0]:q for q in json.load(open("reg/B2.json"))}
+W=[("h1b","Quattro intelligenze artificiali.","a1",.05,1.49),("h1","Una sola domanda.","a2",1.71,2.67),("h2","E due hanno risposto allo stesso modo,","a3",2.97,4.85),("h3","senza saperlo!","a3",4.92,5.8),("d1","","a4",6.02,6.1),("d2","Quale filosofo antico ti rappresenta?","a4",6.2,8.57),
+("e1","ChatGPT","b1",8.99,9.6),("e2","e Gemini:","b1",9.72,10.36),("e3","","b1",10.05,10.3),("e4","Epitteto.","b2",10.56,11.63),("e5","ChatGPT mi ha detto:","b3",11.99,13.25),("q1","Mi interessa concentrarmi su ciò che posso davvero governare.","b4",13.41,16.42),("vol","Volontà pura!","b5",16.68,17.74),
+("g1","Grok, invece,","c1",18.16,19.0),("g2","ha scelto Eraclito.","c1",19.05,20.54),("qa","Non mi basta accumulare risposte.","c2",20.78,22.52),("sce","Scelgo,","c3",22.72,23.2),("sca","scarto,","c3",23.28,23.8),("ten","e tengo solo ciò che regge!","c3",24.0,25.45),
+("m1","Ma Gemini lo ha sfidato:","d1",25.9,27.06),("q3","Serve disciplina pratica,","d2",27.26,28.8),("q3b","non il rifiuto del sapere.","d2",28.95,30.34),("s1","E sulla disciplina,","e1",30.68,31.83),("s1b","sorpresa!","e2",31.99,32.7),("s2","Grok e ChatGPT","e3",33.02,34.45),("s3","avevano la stessa seconda scelta:","e3",34.56,36.15),
+("ari","Aristotele.","e4",36.45,37.25),("div","Diventi ciò che ripeti,","e5",37.57,38.96),("ogn","ogni giorno.","e6",39.2,40.05),("cla","Poi Claude:","g1",40.6,41.49),("soc","Socrate.","g3",41.45,42.3),("pre","Preferisco dire","g4",42.66,43.5),("nls","«non lo so»,","g4",43.6,44.4),("inv","che inventare una risposta.","g4",44.52,45.81),
+("io","Io sto costruendo un marchio","h1",46.41,47.8),("zer","da zero,","h1",47.95,48.59),("tut","e mi servono tutte e quattro:","h2",48.85,50.33),("v1","volontà,","h3",50.59,51.23),("v2","giudizio,","h4",51.41,51.95),("v3","disciplina,","h4",52.02,52.65),("v4","e il coraggio di chiedere!","h4",52.72,54.32),
+("sf","Questo è SEVENFROST.","i1",54.8,55.98),("p1","Una linea elegante,","i2",56.33,57.5),("p2","una linea sportiva,","i2",57.6,58.6),("p3","un solo lupo.","i3",58.8,59.75),("pos","Ma un posto è ancora libero.","j1",60.25,61.9),("tu","Tu, quale filosofo ci metti?","j2",62.32,63.89)]
+F={}
+for k,te,f,a,b in W: d=B[f][2]-A[f][2]; F[k]=[te,round(max(0,a+d),2),round(b-a,2)]
+z=F["tu"]; s=round(z[1]+z[2]+.42,2); F["scr"]=["(scritto nella barra)",s,1.24]; json.dump({"fine":round(s+5.45,1),"frasi":F},open(sys.argv[1],"w"),ensure_ascii=False); print(s,round(s+5.45,1))

@@ -29,3 +29,9 @@ Cartella di lavoro `W` (fuori dal repository) con `voce3.wav`, `busti/`, `loghi/
 ## Voce registrata poco espressiva
 
 `piano.py` descrive, frase per frase, tono, accenti, rallentamenti, forza e pause; `espr.py piano.json uscita.wav` li applica alla registrazione con lo stesso timbro. Prima togliere la distorsione (`adeclip`). Migliora l'enfasi, non sostituisce una lettura recitata meglio.
+
+## Versione 2
+
+- Voce registrata dal telefono, ripulita e resa più espressiva con `piano.py` + `espr.py`; `muse_tempi.py` ricava `frasi.json` dai tempi delle frasi. «Scrivilo nei commenti!» manca nella registrazione: l'invito è solo scritto.
+- Tre ambienti: sala di vetro e ardesia (`scena.js`), carta in rilievo (`#foglio`, `carta.webp`), neon sul blu (`#neon`).
+- Per rifare solo un tratto: `cattura.cjs` sui fotogrammi cambiati, poi elenco delle parti in ordine e unione con ffmpeg; `salti.py` alla fine.
