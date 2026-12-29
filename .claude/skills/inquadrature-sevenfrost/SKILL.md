@@ -7,7 +7,7 @@ description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE vi
 
 Chi gestisce il marchio lo ha detto più volte: **lo stile si basa soprattutto su queste inquadrature e sul tracking della telecamera.** Non vanno richieste di nuovo e non serve rivedere i riferimenti: i movimenti sono stati misurati fotogramma per fotogramma e sono descritti qui.
 
-**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. A queste si aggiunge almeno una fra F1 e F2.
+**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. **Fisse anche F5, F6, F7 e F8** (più sotto). A queste si aggiunge almeno una fra F1 e F2.
 
 Ogni cambio di argomento passa da uno di questi movimenti. Se una scena entra con una dissolvenza o uno stacco qualsiasi, è da rifare.
 
@@ -59,6 +59,22 @@ Il luogo intero visto dall'alto, 55-65°. In verticale il lato lungo sta in vert
 - Da qui si riparte in F3 senza stacco: la mappa si inclina e scivola a sinistra.
 
 Codice: `codice/mappa_blender.py`.
+
+## F5. Soggetto frontale, poi la telecamera ferma gira a destra (obbligatoria)
+
+Si guarda un soggetto **di fronte**, grande, al centro. La telecamera **non si sposta**: gira la testa verso destra, il primo soggetto esce a sinistra e il successivo entra e si ferma di fronte. Scatto di circa 0,7 s con frenata lunga, poi deriva di 1° al secondo. Sempre nello stesso verso. Codice: `codice/panoramica.js`.
+
+## F6. Allontanamento per vedere il concetto (obbligatoria)
+
+Il ragionamento si costruisce un pezzo alla volta: riquadro, freccia che si disegna, riquadro sotto. A ogni pezzo nuovo la telecamera **arretra quanto basta** per tenere tutto, e alla fine si vede lo schema intero. Alone colorato per il giudizio (rosso il problema, verde la soluzione). Il soggetto resta grande: niente schema piccolo in mezzo al vuoto. È diversa da F1, che rivela un oggetto enorme con uno scatto solo.
+
+## F7. Una forma diventa la successiva (obbligatoria, almeno una)
+
+La finestra si svuota fino a restare una sola barra, la barra diventa un quadrato, il quadrato diventa lo schermo di un telefono, poi un fumetto di messaggio. Stessa posizione al centro, forma continua, 0,3-0,5 s a passaggio, senza dissolvenze del tutto.
+
+## F8. Animazioni 3D dei video migliori (obbligatoria, almeno una)
+
+Il video lungo dei filosofi è quello che ha funzionato di più su TikTok fra i due. Si riprendono: sala con piedistalli e oggetti 3D in luce (dall'aggancio), busti o prodotti a tutto rilievo che ruotano davanti a parole in piedi, medaglioni uniti da linee di luce che disegnano il marchio, parole in cerchio attorno a una miniatura (F2). Un soggetto grande per scena, che cambia ogni pochi secondi.
 
 ## Regole di tracking
 
