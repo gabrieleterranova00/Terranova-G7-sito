@@ -11,6 +11,20 @@ Chi gestisce il marchio lo ha detto più volte: **lo stile si basa soprattutto s
 
 Ogni cambio di argomento passa da uno di questi movimenti. Se una scena entra con una dissolvenza o uno stacco qualsiasi, è da rifare.
 
+## F0. Un solo racconto, senza stacchi (regola numero uno, obbligatoria)
+
+Chiesta in modo esplicito e resa fissa: **è l'unione fra un concetto e l'altro che dà armonia e continuità.** Modello da imitare: il video «ragazzi» (`../stile-video-sevenfrost/riferimento-ragazzi-v5.jpg`, codice in `pipeline/promo/ragazzi/`). Vale più di ogni altra regola, anche per i clienti e per i lavori affidati ad altre IA.
+
+- **Tutto sta in un solo mondo**, con una sola telecamera. I concetti sono stazioni messe una accanto all'altra: non esistono «scene» che si sostituiscono.
+- **Un filo lega tutto**: una linea continua (o una rotta, una strada) esce da un concetto e arriva a quello dopo. La telecamera la segue e lo spettatore vede già dove sta andando.
+- **Il respiro della telecamera, su ogni concetto:** si **allontana** per inquadrare il concetto intero (e che cosa ha accanto), poi si **avvicina** piano per il focus sul punto di cui parla la voce, poi si riallontana e in quel movimento scopre il concetto dopo. Il focus deve riempire davvero lo schermo: fra largo e stretto la scala cambia di almeno 1,6 volte.
+- **Fra due concetti sono ammessi solo questi passaggi:** la telecamera si allontana e mostra l'insieme; si avvicina e il dettaglio diventa il concetto dopo (dal maglione al ricamo, dal ricamo alla linea); resta ferma e gira verso destra, dove compare l'elemento nuovo; scorre di lato seguendo il filo; una forma diventa la successiva.
+- **Durante il passaggio il concetto vecchio e quello nuovo si vedono insieme** per almeno 0,4 s.
+- **Vietati**: stacchi, dissolvenze fra scene, cambi rapidi di immagini, foto a tutto schermo una dopo l'altra. Le foto stanno su pannelli dentro il mondo.
+- **Poche cose, più a lungo**: un concetto resta almeno 3 s. Il passaggio dura 0,8-1,6 s, con frenata lunga.
+
+**Controllo prima di consegnare:** i fotogrammi sparsi non bastano, perché non mostrano gli stacchi. Eseguire `python codice/continuita.py video.mp4` (salti fra fotogrammi vicini: ogni punto segnalato si guarda, ed è ammesso solo se è un tuffo o un lampo voluto) e guardare una striscia di 8 fotogrammi per ogni passaggio. Se in una striscia non si capisce da dove si arriva, il passaggio è da rifare.
+
 ## F1. Allontanamento che rivela
 
 Si guarda un dettaglio molto da vicino (una scheda, un prezzo, un logo). La telecamera si tira indietro di colpo: il dettaglio diventa piccolo in basso a sinistra e **da destra entra un oggetto molto più grande**, con la parola o il numero luminoso che spunta **da dietro**.

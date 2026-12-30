@@ -7,6 +7,8 @@ description: Inquadrature, effetti e regole di stile approvati per i video SEVEN
 
 Questo è il gusto già scelto da chi gestisce il marchio, ricavato dai video di riferimento che ha mandato e dai suoi giudizi. **Non chiedere di rimandare i riferimenti**: sono descritti qui. Se arriva un riferimento nuovo, guardalo fotogramma per fotogramma e aggiungi una scheda a questo file.
 
+**Regola numero uno: un solo racconto, senza stacchi** (F0 in `inquadrature-sevenfrost`). Ogni concetto è unito al successivo dalla telecamera e da un filo continuo, come nel video «ragazzi».
+
 **Prima di tutto leggi la skill `inquadrature-sevenfrost`**: i quattro movimenti firma (allontanamento che rivela, giro attorno alla miniatura, carrellata laterale in prospettiva, mappa a zone) sono la base di ogni video, anche per i clienti. Ogni video ne usa almeno tre.
 
 Come si usa: scegli 5-8 schede adatte alla storia, assegna a ogni frase un'inquadratura, non ripetere la stessa mossa come effetto principale due volte di fila. Il codice indicato sta in `pipeline/promo/` del repository (o in `codice/`, se la skill è stata installata dal pacchetto). Per altre idee: skill `video-shotcraft`; per grafici e testi già pronti `componenti-ui`; come ultimo controllo contro l'aspetto «fatto dall'IA» l'elenco `references/signs.md` della skill `unslop`.
