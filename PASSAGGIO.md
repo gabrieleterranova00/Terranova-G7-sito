@@ -1,0 +1,35 @@
+# Passaggio di consegne (aggiornato il 30 dicembre 2026)
+
+Da leggere all'inizio di ogni chat nuova, insieme a `CLAUDE.md`. L'archivio è pubblico: qui non vanno nomi di persone, clienti, contatti, chiavi o percorsi del computer.
+
+## Come si lavora
+- Italiano, risposte brevi. Chi gestisce il marchio è perfezionista: controllare a vista prima di dire che è fatto.
+- Prima di un lavoro grosso dire quali skill servono. Per i video leggere `inquadrature-sevenfrost` e `stile-video-sevenfrost`.
+- Spese e generazioni: dire il costo, aspettare il sì, una alla volta. Vale per ogni servizio.
+- Niente si pubblica e `main` non si unisce senza richiesta esplicita. TikTok solo in bozza.
+- Mai il nome di chi gestisce il marchio, mai marchi altrui nei video (eccezione: le IA), mai prezzi, misure o materiali inventati.
+- I pareri di altre IA si riportano in chat e si applicano solo dopo il consenso.
+- «Created with Grok» va nella descrizione, la mette il proprietario; ricordarlo, con l'etichetta IA di TikTok.
+
+## Le altre IA
+| IA | Come si raggiunge | Per che cosa |
+|---|---|---|
+| Gemini | API gratuita dal cloud | secondo parere su audio e movimento; solo materiale del marchio |
+| ChatGPT (GPT-6.3 Astra) | Codex sul Mac, `codex exec`, sandbox `workspace-write`, in una cartella dentro quella del sito | costruire grafiche e video; ha già le due skill video in `~/.codex/skills` |
+| Grok | dal Mac | immagini e ambientazioni (chiedere ogni volta) |
+
+Regola: uno costruisce, l'altro controlla. Claude fa regia, tempi e controllo finale.
+
+## Consumo del piano Claude
+Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-90% Grok immagini, ChatGPT costruisce, Claude solo richieste brevi e controllo finale; oltre il 90% nessun lavoro nuovo, preparare solo le istruzioni da dare direttamente a ChatGPT o Grok.
+
+## Che cosa piace
+- Stile di riferimento: video «ragazzi» v5. Il video lungo dei filosofi ha reso più di quello corto.
+- Camera fluida in un solo verso, carrellata con freccia e frase, mappa dall'alto tratteggiata, panoramica da un soggetto frontale, allontanamento sul concetto, forme che si trasformano, 3D.
+- Nei primi 3 secondi una domanda o un dato, soggetto grande; invito finale preciso.
+
+## In sospeso
+- Confronto fra il video di presentazione sportiva v6 e la versione rifatta da ChatGPT: manca il giudizio del proprietario.
+- Prova alla cieca Grok contro ChatGPT su una sola immagine: proposta, manca il sì.
+- Promemoria quotidiano delle idee: spento su richiesta.
+- Sito: pubblicazioni ferme fino al 5 gennaio 2027, poi una sola richiesta di unione, solo se chiesta.

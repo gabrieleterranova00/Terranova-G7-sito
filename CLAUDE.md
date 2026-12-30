@@ -6,3 +6,5 @@
 - Mai inventare prezzi, misure o materiali; mai nomi o loghi di marchi altrui nei video.
 - Prima di consegnare un video si guardano i fotogrammi veri e si controlla la pronuncia dei nomi (`codice/pronuncia.py` nella skill delle inquadrature).
 - Il ramo `main` va online da solo: non si unisce nulla senza una richiesta esplicita.
+
+**All'inizio di ogni chat leggere `PASSAGGIO.md`** (come si lavora, altre IA, lavori in sospeso) e aggiornarlo quando cambia qualcosa.
