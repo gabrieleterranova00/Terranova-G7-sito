@@ -23,6 +23,10 @@ Chiesta in modo esplicito e resa fissa: **è l'unione fra un concetto e l'altro 
 - **Vietati**: stacchi, dissolvenze fra scene, cambi rapidi di immagini, foto a tutto schermo una dopo l'altra. Le foto stanno su pannelli dentro il mondo.
 - **Poche cose, più a lungo**: un concetto resta almeno 3 s. Il passaggio dura 0,8-1,6 s, con frenata lunga.
 
+**Quanto 3D (giudizio esplicito: «è troppo 3D, per alcune inquadrature ci sta ma non per tutto il video»):** il 3D serve all'aggancio e alla chiusura, circa un terzo del video. In mezzo c'è il mondo bianco pulito, con riquadri, scritte e filo. Oggetti e ambienti sono **immagini fotorealistiche** (ChatGPT per gli oggetti scontornati, Grok per gli ambienti), mai modellini 3D dall'aria di cartone né pavimenti a puntini.
+
+**Passaggio fra due mondi:** un elemento resta identico e fermo al centro (una targa, un logo) e un cerchio che si allarga cambia tutto il resto. La telecamera è la stessa nei due mondi, quindi non si vede lo stacco.
+
 **Controllo prima di consegnare:** i fotogrammi sparsi non bastano, perché non mostrano gli stacchi. Eseguire `python codice/continuita.py video.mp4` (salti fra fotogrammi vicini: ogni punto segnalato si guarda, ed è ammesso solo se è un tuffo o un lampo voluto) e guardare una striscia di 8 fotogrammi per ogni passaggio. Se in una striscia non si capisce da dove si arriva, il passaggio è da rifare.
 
 ## F1. Allontanamento che rivela

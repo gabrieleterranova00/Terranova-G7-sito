@@ -26,9 +26,11 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 ## Che cosa piace
 - Stile di riferimento: video «ragazzi» v5. Il video lungo dei filosofi ha reso più di quello corto.
 - Camera fluida in un solo verso, carrellata con freccia e frase, mappa dall'alto tratteggiata, panoramica da un soggetto frontale, allontanamento sul concetto, forme che si trasformano, 3D.
+- **Racconto unito, senza stacchi**: un filo lega i concetti, la telecamera si allarga per l'insieme e si stringe per il focus (F0). Poco 3D: solo aggancio e chiusura; in mezzo mondo bianco con foto realistiche.
 - Nei primi 3 secondi una domanda o un dato, soggetto grande; invito finale preciso.
 
 ## In sospeso
+- Video di presentazione per un cliente (dicembre 2026): terza versione montata da Claude, manca il giudizio del proprietario. Il materiale del cliente non va nel repository, che è pubblico.
 - Confronto fra il video di presentazione sportiva v6 e la versione rifatta da ChatGPT: manca il giudizio del proprietario.
 - Prova alla cieca Grok contro ChatGPT su una sola immagine: proposta, manca il sì.
 - Promemoria quotidiano delle idee: spento su richiesta.
