@@ -27,6 +27,8 @@ Chiesta in modo esplicito e resa fissa: **è l'unione fra un concetto e l'altro 
 
 **Passaggio fra due mondi:** un elemento resta identico e fermo al centro (una targa, un logo) e un cerchio che si allarga cambia tutto il resto. La telecamera è la stessa nei due mondi, quindi non si vede lo stacco.
 
+**Il filo che unisce (come farlo bene, versione approvata dopo correzione):** nastro piatto a spessore costante, con riga sottile parallela. La testa va solo avanti e sta sempre oltre il bordo destro dell'inquadratura: mai una punta tagliata a metà schermo, mai un filo che si accorcia quando la telecamera si stringe. Il colore cambia solo dietro un elemento o su un nodo, mai con una sfumatura fra due colori lontani (diventa grigia). Il filo non sparisce mai fra una scena e l'altra e non resta un pezzetto appeso nel finale.
+
 **Controllo prima di consegnare:** i fotogrammi sparsi non bastano, perché non mostrano gli stacchi. Eseguire `python codice/continuita.py video.mp4` (salti fra fotogrammi vicini: ogni punto segnalato si guarda, ed è ammesso solo se è un tuffo o un lampo voluto) e guardare una striscia di 8 fotogrammi per ogni passaggio. Se in una striscia non si capisce da dove si arriva, il passaggio è da rifare.
 
 ## F1. Allontanamento che rivela

@@ -30,7 +30,7 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Nei primi 3 secondi una domanda o un dato, soggetto grande; invito finale preciso.
 
 ## In sospeso
-- Video di presentazione per un cliente (dicembre 2026): terza versione montata da Claude, manca il giudizio del proprietario. Il materiale del cliente non va nel repository, che è pubblico.
+- Video di presentazione per un cliente (dicembre 2026): terza versione giudicata «perfetta» salvo ritocchi; quarta con i ritocchi consegnata, manca l'ultimo sì. La regola sul filo aggiunta a `inquadrature-sevenfrost` va ancora ricopiata in `~/.codex/skills` sul Mac. Il materiale del cliente non va nel repository, che è pubblico.
 - Confronto fra il video di presentazione sportiva v6 e la versione rifatta da ChatGPT: manca il giudizio del proprietario.
 - Prova alla cieca Grok contro ChatGPT su una sola immagine: proposta, manca il sì.
 - Promemoria quotidiano delle idee: spento su richiesta.
