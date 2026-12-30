@@ -15,7 +15,7 @@ Da leggere all'inizio di ogni chat nuova, insieme a `CLAUDE.md`. L'archivio è p
 | IA | Come si raggiunge | Per che cosa |
 |---|---|---|
 | Gemini | API gratuita dal cloud | secondo parere su audio e movimento; solo materiale del marchio |
-| ChatGPT (GPT-6.3 Astra) | Codex sul Mac, `codex exec`, sandbox `workspace-write`, in una cartella dentro quella del sito | costruire grafiche e video; ha già le due skill video in `~/.codex/skills` |
+| ChatGPT (GPT-6.3 Astra) | Codex sul Mac, `codex exec`, sandbox `workspace-write`, in una cartella dentro quella del sito | costruire grafiche e video; ha tutte le 40 skill del progetto in `~/.codex/skills` (copiate il 30/12/2026: se cambiano qui vanno ricopiate); nel compito dire quali usare |
 | Grok | dal Mac | immagini e ambientazioni (chiedere ogni volta) |
 
 Regola: uno costruisce, l'altro controlla. Claude fa regia, tempi e controllo finale.
