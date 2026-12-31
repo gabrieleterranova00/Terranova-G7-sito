@@ -49,3 +49,9 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Prova alla cieca Grok contro ChatGPT su una sola immagine: proposta, manca il sì.
 - Promemoria quotidiano delle idee: spento su richiesta.
 - Sito: pubblicazioni ferme fino al 5 gennaio 2027, poi una sola richiesta di unione, solo se chiesta.
+
+### Finiscila, prova "stile film" (1 gennaio 2027)
+- Gabriele: v4 "troppo IA", anche nelle animazioni e nella successione degli eventi. Prova di 15 s sul Mac: `cartone-lupo/film/prova-film.mp4` (xA fino al fotogramma 80, poi yA, poi t3). In attesa del suo giudizio prima di rifare il resto.
+- Cosa ha funzionato con Grok: movimento libero SENZA ultimo fotogramma per le azioni; la clip dopo parte dall'ultimo fotogramma vero di quella prima; ultimo fotogramma imposto solo per i momenti lenti; una reazione alla volta; sfondo sfocato. Con l'ultimo fotogramma imposto nelle azioni l'auto si sdoppia o la vernice torna indietro.
+- L'auto va descritta in positivo ("one uninterrupted plain glossy white surface"): altrimenti Grok ci mette uno stemma simile a marchi veri.
+- Skill installate in Grok sul Mac (`~/.grok/skills`), lette e controllate prima: `video` (smixs/visual-skills, commit df65a20, CC BY 4.0) e `animation-principles` (dylantarre/animation-principles, commit 4f0f15b, MIT). Copiati solo i testi e un esempio HTML, nessuno script.
