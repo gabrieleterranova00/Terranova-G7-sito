@@ -29,6 +29,18 @@ Chiesta in modo esplicito e resa fissa: **è l'unione fra un concetto e l'altro 
 
 **Il filo che unisce (come farlo bene, versione approvata dopo correzione):** nastro piatto a spessore costante, con riga sottile parallela. La testa va solo avanti e sta sempre oltre il bordo destro dell'inquadratura: mai una punta tagliata a metà schermo, mai un filo che si accorcia quando la telecamera si stringe. Il colore cambia solo dietro un elemento o su un nodo, mai con una sfumatura fra due colori lontani (diventa grigia). Il filo non sparisce mai fra una scena e l'altra e non resta un pezzetto appeso nel finale.
 
+## F9 Animazione trasformista (richiesta per i prossimi video)
+
+Riferimento mostrato dal proprietario (31/12/2026): un solo oggetto cambia forma e diventa la scena successiva, senza che nulla sparisca e ricompaia.
+
+Sequenza del riferimento, con i tempi misurati:
+1. un'icona piccola si scurisce e si allarga in un riquadro (circa 0,8 s, angoli arrotondati per tutto il tragitto);
+2. il riquadro resta fermo con un solo segno vivo al centro, per esempio una rotella (circa 1,4 s);
+3. il riquadro si allunga in uno schermo verticale e il contenuto compare dentro, in dissolvenza (circa 0,4 s);
+4. dopo una pausa lo schermo si schiaccia in una pillola (fumetto, etichetta) mentre il fondo cambia colore; la pillola si inclina, oscilla e si raddrizza, e il testo entra con lei (circa 0,6 s).
+
+Regole: cambiano insieme larghezza, altezza, raggio degli angoli e colore dello stesso elemento; il contenuto vecchio svanisce prima e quello nuovo entra a forma quasi arrivata; partenza e arrivo morbidi con un piccolo rimbalzo finale. Almeno due o tre trasformazioni per video, legate al filo del racconto (F0). Nel riferimento ci sono anche due stacchi netti: quelli non vanno copiati. Mai copiare loghi, icone di app o persone del riferimento.
+
 **Controllo prima di consegnare:** i fotogrammi sparsi non bastano, perché non mostrano gli stacchi. Eseguire `python codice/continuita.py video.mp4` (salti fra fotogrammi vicini: ogni punto segnalato si guarda, ed è ammesso solo se è un tuffo o un lampo voluto) e guardare una striscia di 8 fotogrammi per ogni passaggio. Se in una striscia non si capisce da dove si arriva, il passaggio è da rifare.
 
 ## F1. Allontanamento che rivela
