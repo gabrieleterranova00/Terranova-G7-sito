@@ -22,7 +22,8 @@ Regola: uno costruisce, l'altro controlla. Claude fa regia, tempi e controllo fi
 
 ## Prossimo video: chi fa cosa (deciso il 31/12/2026)
 1. **ChatGPT costruisce tutto il video**, immagini comprese. Modello di stile: il video «ragazzi» dell'attività (`pipeline/promo/ragazzi`), per come unisce i passaggi, più F9 (animazione trasformista). Skill da leggere: `stile-video-sevenfrost` e `inquadrature-sevenfrost`; controllo con `codice/continuita.py` prima di consegnare.
-2. **Claude fa solo i ritocchi finali e il doppiaggio** (`pipeline/promo/voce-fissa.py`), con correzioni brevi, senza rifare il montaggio.
+2. **Grok fa le ambientazioni e le immagini realistiche** (il proprietario le giudica le più credibili; esempio gradito: il video «che animale sei» con gli animali fotorealistici). ChatGPT le monta.
+3. **Claude fa solo i ritocchi finali e il doppiaggio** (`pipeline/promo/voce-fissa.py`), con correzioni brevi, senza rifare il montaggio.
 
 ## Consumo del piano Claude
 Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-90% Grok immagini, ChatGPT costruisce, Claude solo richieste brevi e controllo finale; oltre il 90% nessun lavoro nuovo, preparare solo le istruzioni da dare direttamente a ChatGPT o Grok.
