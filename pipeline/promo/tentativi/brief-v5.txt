@@ -1,0 +1,23 @@
+Rispondi in italiano. Leggi le skill inquadrature-sevenfrost e stile-video-sevenfrost. Adatta il video «A che tentativo sei?» alla NUOVA voce SENZA stravolgerlo: stesse scene, immagini, colori, caratteri, linea blu. Parti da montaggio/sorgenti/film.js, ma lavora su una copia in montaggio/sorgenti-v5/. Non modificare i file precedenti.
+
+VOCE: montaggio/racconto.m4a (53,7 s, comanda lei i tempi). Il video dura 55,5 s. Tempi di inizio e fine delle battute, in secondi:
+0,10-2,39 Una delle bibite più famose al mondo | 2,72-4,79 ha fallito due volte, prima di farcela!
+5,11-6,81 1923: | 7,07-8,87 la società che la produce fallisce
+9,18-11,29 Cambia proprietario, ci riprova | 11,61-13,32 e nel '31 fallisce di nuovo
+13,63-15,03 Poi, però, arriva un'idea | 15,19-17,69 il doppio di bibita, allo stesso prezzo | 17,94-19,08 e le vendite decollano
+19,39-20,66 E non è l'unica | 20,83-22,94 Anche un'azienda famosissima di auto (qui la pillola «E ORA LE AUTO?»)
+23,16-25,46 Tutto parte da un uomo con un'idea fissa
+25,77-28,00 Nel 1901 la sua prima società chiude | 28,32-29,16 Ne apre una seconda | 29,50-30,70 un anno dopo lo mandano via
+31,01-32,05 Ma lui non molla | 32,37-35,05 nel 1903 fonda la terza | 35,36-37,06 e stavolta ce la fa
+37,36-39,24 La bibita: due fallimenti | 39,57-41,12 Le auto: tre tentativi
+41,44-42,83 E la mia t-shirt? | 43,15-43,96 Come va a finire? | 44,26-45,17 Io non lo so
+45,47-47,72 Non so quante volte fallirò | 48,02-49,45 Ma se un giorno ce la farò | 49,76-51,78 voi avrete visto ogni tentativo
+52,06-53,65 E tu... a che tentativo sei? (poi la barra dei commenti fino a 55,5)
+Ogni scritta compare con la sua battuta (tolleranza 0,15 s) e resta leggibile. Niente momenti fermi: sulla parte della t-shirt il ritmo è serrato.
+
+1. PRIMA TRANSIZIONE (bibita -> 1923), da RIFARE: oggi un pannello bianco col bordo netto entra da destra come una diapositiva, e al proprietario non piace. Nuova: la telecamera si tuffa dentro la cola; le bollicine le vengono incontro; UNA bolla cresce, prende dentro la luce chiara, si apre fino a riempire lo schermo e diventa il mondo bianco; il suo bordo si squadra e diventa la carta «1923» (animazione trasformista F9). La linea blu passa attraverso la bolla senza interrompersi. Nessun bordo verticale che scorre, nessuna dissolvenza secca, circa 1,2 s, finita quando la voce dice «1923».
+2. TELECAMERA migliore in TUTTO il video: un unico movimento continuo che segue la linea blu, con curve morbide (accelerazione e frenata, velocità sempre continua, mai scatti né arresti secchi). Si avvicina per il particolare, si allarga per il concetto, gira in un solo verso, verso destra. Anche quando «sta ferma» resta una deriva lenta. Profondità vera tra primo piano, soggetto e sfondo. Niente rotazione che renda illeggibili i testi, niente soggetti o parole tagliati dal bordo quando sono protagonisti.
+3. Correggi anche i rettangoli grigi vuoti che si vedono nelle trasformazioni bicchieri -> pillola e pillola -> officina: l'immagine deve trasformarsi, senza passare da un riquadro grigio vuoto.
+4. AUDIO: rigenera musica ed effetti sui nuovi tempi, poi mixa la voce; la musica si abbassa sotto la voce. Voce sempre chiara. Circa -15 LUFS, picco massimo -1,5 dBTP.
+
+Niente marchi altrui o nomi di aziende. Consegna: montaggio/a-che-tentativo-sei-v5.mp4 (1080x1920, 60 fps, H.264, AAC) e montaggio/v5.md con controlli e dubbi. Prima di consegnare guarda i fotogrammi della prima transizione a 10 al secondo e di tutto il video a 2 al secondo, e correggi ciò che non va.
