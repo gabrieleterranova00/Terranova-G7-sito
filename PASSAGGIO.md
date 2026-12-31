@@ -26,7 +26,7 @@ Regola: uno costruisce, l'altro controlla. Claude fa regia, tempi e controllo fi
 3. **Claude fa solo i ritocchi finali e il doppiaggio** (`pipeline/promo/voce-fissa.py`), con correzioni brevi, senza rifare il montaggio.
 
 - **Provato il 31/12/2026:** ChatGPT (Codex sul Mac) riceve davvero l'audio dei video e lo può giudicare; genera anche voce ed effetti con «OpenAI Sound», incluso nell'abbonamento con limiti d'uso. Il suo giudizio va confrontato con le misure.
-- **Video «A che tentativo sei?»:** sul Mac in `idee-video/montaggio/`, ultima versione `a-che-tentativo-sei-v5.mp4` (55,5 s, sorgenti in `sorgenti-v5/`). Voce e istruzioni in `pipeline/promo/tentativi/`. In attesa del parere del proprietario, non pubblicato.
+- **Video «A che tentativo sei?»:** sul Mac in `idee-video/montaggio/`, ultima versione `a-che-tentativo-sei-v6.mp4` (55,5 s, sorgenti in `sorgenti-v6/`; v5 giudicata «perfetta», la v6 aggiunge i contorni LED ai riquadri e alla sagoma delle case). Voce e istruzioni in `pipeline/promo/tentativi/`. In attesa del parere del proprietario, non pubblicato.
 - Il proprietario vende t-shirt, non felpe. Vuole una voce da racconto, senza pause lunghe, e transizioni che trasformano la scena: mai pannelli che scorrono come diapositive.
 
 ## Consumo del piano Claude
