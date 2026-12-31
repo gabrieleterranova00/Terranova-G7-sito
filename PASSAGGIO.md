@@ -1,4 +1,4 @@
-# Passaggio di consegne (aggiornato il 30 dicembre 2026)
+# Passaggio di consegne (aggiornato il 31 dicembre 2026)
 
 Da leggere all'inizio di ogni chat nuova, insieme a `CLAUDE.md`. L'archivio è pubblico: qui non vanno nomi di persone, clienti, contatti, chiavi o percorsi del computer.
 
@@ -27,6 +27,8 @@ Regola: uno costruisce, l'altro controlla. Claude fa regia, tempi e controllo fi
 
 - **Provato il 31/12/2026:** ChatGPT (Codex sul Mac) riceve davvero l'audio dei video e lo può giudicare; genera anche voce ed effetti con «OpenAI Sound», incluso nell'abbonamento con limiti d'uso. Il suo giudizio va confrontato con le misure.
 - **Video «A che tentativo sei?»:** sul Mac in `idee-video/montaggio/`, ultima versione `a-che-tentativo-sei-v6.mp4` (55,5 s, sorgenti in `sorgenti-v6/`; v5 giudicata «perfetta», la v6 aggiunge i contorni LED ai riquadri e alla sagoma delle case). Voce e istruzioni in `pipeline/promo/tentativi/`. In attesa del parere del proprietario, non pubblicato.
+- **Video lunghi per YouTube: skill `cinematic-film`** (Moh4696/cinematic-skill, licenza MIT, letta prima di installarla). Documentari narrati fatti di codice, una sola telecamera su un unico mondo di foto, documenti, mappe e numeri. Serve `skia-python` (su Linux anche `libgl1 libegl1`). Le nostre regole (F0-F9) valgono comunque; per la voce usare Gemini.
+- **Cartone SEVENFROST «Finiscila»:** lavori sul Mac in `cartone-lupo/`, voci e istruzioni in `pipeline/promo/cartone-lupo/`. Metodo che funziona: Grok fa le schede dei personaggi, poi i fotogrammi chiave, poi `GenerateVideo` con primo e ultimo fotogramma (ogni scena finisce dove comincia la seguente, niente stacchi); voci Gemini, una per personaggio; montaggio e trasformazione nel logo vero a ChatGPT.
 - Il proprietario vende t-shirt, non felpe. Vuole una voce da racconto, senza pause lunghe, e transizioni che trasformano la scena: mai pannelli che scorrono come diapositive.
 
 ## Consumo del piano Claude
