@@ -1,0 +1,17 @@
+Monta il cartone «Finiscila» di SEVENFROST. Lavora in questa cartella (cartone-lupo). Leggi storia.md e le skill inquadrature-sevenfrost e stile-video-sevenfrost.
+MATERIALE
+- Scene (Grok, 720x1280, 24 fps, con audio ambiente): scene/v1.mp4, v2, v3, v4b, v5b, v6, v7. Ogni scena finisce sul fotogramma da cui parte la successiva. Non usare v4 e v5.
+- Voci (Gemini): voci/1-padre ... 7-finale (.m4a).
+- Marchio VERO in ../idee-video/materiale: public/assets/img/logo/lupo.svg, scritta-elegante-avorio.svg (o la scritta ufficiale piu' adatta su scuro), asse-oro.svg, public/assets/entrata/ (lupo-filo, lupo-alone, lupo-luce...), suoni in pipeline/galleria/sito/a/suoni/. Il logo va usato dai file, MAI ridisegnato o deformato.
+CONSEGNA: montaggio/finiscila.mp4, 1080x1920, 30 fps, H.264, audio AAC, circa -15 LUFS, picco massimo -1.5 dBTP.
+1. UNIONE: un solo racconto continuo, niente stacchi, niente dissolvenze visibili. Togli l'eventuale fotogramma doppio alle giunzioni e i rallentamenti a zero: se una scena parte o finisce ferma, accorcia o regola la velocita' (0.9-1.25) per tenere il ritmo. Se il colore cambia alla giunzione, uniformalo.
+2. AUDIO ORIGINALE: ascoltalo. Tieni ambiente, passi, vernice, folla; elimina o copri le frasi parlate inventate da Grok, che non devono sentirsi sotto le nostre voci. Aggiungi tuoi effetti leggeri: tonfo e splash, pennellate, accensione dei fari, ululato lontano al lupo finito, colpo grave quando entra il logo. Musica originale semplice e bassa (tesa all'inizio, silenzio prima di «Allora... finiscila», crescendo sul disegno, comica sull'asta, silenzio prima di «Non e' in vendita», finale solenne). Nessuna musica altrui.
+3. VOCI, in sincrono con le labbra quando il personaggio parla: 1-padre in v2 mentre sgrida; 2-proprietario in v4b quando parla; 3-uomo, 4-donna (la signora col portafoglio), 5-uomo2 in v6, possono accavallarsi appena; 6-proprietario in v7; 7-finale sul logo. Una frase non deve mai essere tagliata: se serve allunga la scena di poco.
+4. SCRITTE poche e grandi, nello stile delle regole, dentro la zona sicura di TikTok, senza coprire visi o lupo:
+ - all'inizio, legata all'auto: «2 MILIONI DI DOLLARI».
+ - NESSUNA cifra durante il disegno.
+ - SOLO dopo il lupo finito, durante l'asta, un contatore che sale da 2 a 4 MILIONI seguendo le offerte (2,5 - 3 - 4).
+ - sottotitoli brevi delle battute, corretti con accenti e apostrofi.
+5. TRANSIZIONE FINALE, la parte piu' importante, dall'ultima inquadratura di v7, senza stacco: la telecamera va avanti verso il cofano fino al lupo dipinto a tutto schermo (allinealo e raddrizzalo mentre ti avvicini); i tratti dipinti si ricompongono nel VERO lupo.svg, agganciato con precisione su occhi, naso e orecchie; gli occhi azzurri restano accesi per tutto il passaggio e sono il filo; il bianco del cofano si scurisce fino allo sfondo notte SEVENFROST con qualche cristallo di neve; il lupo si allontana al suo posto e sotto si compone la scritta vera con la linea oro. Sopra parla 7-finale. Schermata finale leggibile per almeno 2,5 secondi, con la scritta «Non tutti vedono subito quello che hai in testa.» Non deve sembrare una dissolvenza tra due immagini: e' una trasformazione.
+6. CONTROLLO: guarda i fotogrammi veri a ogni giunzione e nella transizione, ascolta il mix finale, verifica che non ci siano stacchi, frasi tagliate, scritte fuori margine o voci estranee. Correggi e solo dopo consegna.
+Non modificare file fuori da montaggio/. Rispondi in italiano, breve: cosa hai fatto, tempi delle scene, problemi rimasti.
