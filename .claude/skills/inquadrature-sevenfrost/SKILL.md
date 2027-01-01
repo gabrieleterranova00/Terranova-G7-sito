@@ -1,13 +1,13 @@
 ---
 name: inquadrature-sevenfrost
-description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE video (SEVENFROST, clienti, presentazioni, TikTok, spiegazioni). Leggila sempre prima di progettare, montare o correggere un video, insieme a stile-video-sevenfrost. Carrellata laterale con freccia e frase nel vuoto (F3) e mappa dall'alto con zone tratteggiate (F4) vanno in ogni video, e il finale torna sempre all'inizio per creare un loop (F10). Contiene i quattro movimenti firma con i tempi misurati, le regole di tracking e il codice pronto (three.js e Blender).
+description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE video (SEVENFROST, clienti, presentazioni, TikTok, spiegazioni). Leggila sempre prima di progettare, montare o correggere un video, insieme a stile-video-sevenfrost. Carrellata laterale con freccia e frase nel vuoto (F3) e mappa dall'alto con zone tratteggiate (F4) vanno in ogni video, e nei video brevi il finale torna all'inizio per creare un loop (F10). Contiene i quattro movimenti firma con i tempi misurati, le regole di tracking e il codice pronto (three.js e Blender).
 ---
 
 # Inquadrature firma
 
 Chi gestisce il marchio lo ha detto più volte: **lo stile si basa soprattutto su queste inquadrature e sul tracking della telecamera.** Non vanno richieste di nuovo e non serve rivedere i riferimenti: i movimenti sono stati misurati fotogramma per fotogramma e sono descritti qui.
 
-**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. **Fisse anche F5, F6, F7, F8 e F10, il finale che torna all'inizio** (più sotto). A queste si aggiunge almeno una fra F1 e F2.
+**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. **Fisse anche F5, F6, F7, F8 e, nei video brevi, F10, il finale che torna all'inizio** (più sotto). A queste si aggiunge almeno una fra F1 e F2.
 
 Ogni cambio di argomento passa da uno di questi movimenti. Se una scena entra con una dissolvenza o uno stacco qualsiasi, è da rifare.
 
@@ -108,10 +108,11 @@ La finestra si svuota fino a restare una sola barra, la barra diventa un quadrat
 
 Il video lungo dei filosofi è quello che ha funzionato di più su TikTok fra i due. Si riprendono: sala con piedistalli e oggetti 3D in luce (dall'aggancio), busti o prodotti a tutto rilievo che ruotano davanti a parole in piedi, medaglioni uniti da linee di luce che disegnano il marchio, parole in cerchio attorno a una miniatura (F2). Un soggetto grande per scena, che cambia ogni pochi secondi.
 
-## F10. Il finale torna all'inizio: loop perfetto (obbligatoria in ogni video)
+## F10. Il finale torna all'inizio: loop perfetto (obbligatoria nei video brevi)
 
-Richiesta di chi gestisce il marchio, vale per tutte le IA: **ogni video finisce esattamente come comincia**, così quando riparte da solo non si vede il punto di giunzione e chi guarda resta per un altro giro.
+Richiesta di chi gestisce il marchio, vale per tutte le IA: **ogni video breve (TikTok, Reel, Short) finisce esattamente come comincia**, così quando riparte da solo non si vede il punto di giunzione e chi guarda resta per un altro giro.
 
+- **Video lunghi per YouTube: il loop non è obbligatorio.** Possono chiudere con pausa, schermo nero e invito a iscriversi.
 - **Si progetta per primo.** Prima di creare le scene si sceglie il fotogramma di apertura e si scrive come il racconto ci ritorna. Non è un effetto aggiunto alla fine.
 - **Immagine:** ultimo fotogramma uguale al primo: stessa inquadratura, luce, colori, posizione dei soggetti. Con Grok il fotogramma di apertura è il `last_frame_path` dell'ultima clip, se il momento è lento. Ci si arriva con un movimento (F6, F7 o F9), mai con uno stacco o una dissolvenza.
 - **Movimento:** la telecamera arriva con la stessa direzione e velocità con cui riparte. Nessuna pausa ferma sul finale.

@@ -148,7 +148,7 @@ Richiesta: «clean e pulito e fluido come abbiamo sempre fatto con il tracking d
 
 ## 7. Regole fisse
 
-- **Loop obbligatorio:** ogni video finisce esattamente come comincia, in immagine, movimento e suono (F10 di `inquadrature-sevenfrost`, controllo con `codice/loop.py`). Vince su ogni indicazione che faccia chiudere il video sul logo fermo o con una sfumatura.
+- **Loop obbligatorio nei video brevi** (TikTok, Reel, Short; non nei video lunghi per YouTube): il video finisce esattamente come comincia, in immagine, movimento e suono (F10 di `inquadrature-sevenfrost`, controllo con `codice/loop.py`). Vince su ogni indicazione che faccia chiudere il video sul logo fermo o con una sfumatura.
 
 - Mai nomi o loghi di marchi altrui; mai prezzi, misure o materiali non confermati; mai il nome di chi parla.
 - Niente lampeggi ripetuti a tutto schermo.
