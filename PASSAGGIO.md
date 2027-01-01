@@ -83,6 +83,11 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 
 ## "La nave nel ghiaccio" (Shackleton, video breve da 45 s, in loop) – avviato il 1 gennaio 2027
 
-- Sul Mac in `nave-ghiaccio/` (non nel repository): incarico in `BRIEF-1.md`, voce definitiva `voce.wav` (Gemini, voce Charon, 44,6 s), immagini di Grok in `grok/key` e livelli in `grok/img`. `work/chain.sh` aspetta Grok e poi avvia ChatGPT; registri `chain.log` e `codex-1.log`, risposta `risposta-1.md`, video atteso `out/nave-v1.mp4`.
+- Sul Mac in `nave-ghiaccio/` (non nel repository): incarico in `BRIEF-1.md`, voce della v1 `voce.wav` (Gemini, voce Charon, 44,6 s), immagini di Grok in `grok/key` e livelli in `grok/img`. `work/chain.sh` aspetta Grok e poi avvia ChatGPT; registri `chain.log` e `codex-1.log`, risposta `risposta-1.md`, video atteso `out/nave-v1.mp4`.
 - **Ruoli ribaditi dal proprietario:** Grok solo ambientazioni e immagini realistiche, ChatGPT anima e monta tutto il video con le skill. Non far animare le scene a Grok senza chiedere.
 - Fatti controllati sulle fonti: 28 uomini della nave tutti salvi, barca di circa 7 m, circa 1.300 km, 17 giorni, 36 ore a piedi in tre, quarto tentativo riuscito. "Nessuno" vale solo per i 28 della nave.
+- **Storia rifatta da capo su richiesta del proprietario** (`BRIEF-3.md`): telecronaca in diretta (voce Gemini Puck, testo definitivo con 22 che aspettano e 6 che cercano aiuto), ritorno in Cile, finale in sospeso "Commenta FROST per la parte 2". Legame con il marchio: branco = SEVENFROST (28 punti d'oro che incidono il lupo vero).
+- **Versione finale: `out/nave-v3.mp4`** (55,8 s, in loop, 0 stacchi, -14,1 LUFS), senza voce in `out/nave-v3-senza-voce.mp4`. ChatGPT ha finito il limite a metà, il montaggio lo ha chiuso Claude. Per rifarla: `work/py work/sound4.py` e `work/py work/render4.py 0 1674 work/picture-v3.mp4` (45 secondi), scene e testi in `work/film4.py`.
+- Le transizioni di ghiaccio che si spacca, inventate da ChatGPT, piacciono al proprietario **per questa storia**. Per i video brevi non si usa `cinematic-film`. Il doppiaggio lo fa Claude.
+- Licenza narrativa: che la guerra non fosse finita Shackleton lo seppe alla stazione baleniera, prima del salvataggio; nel video si scopre alla fine. Sulla nave del ritorno erano in 25, gli altri 3 già in salvo. Non scrivere "28 sulla stessa nave".
+- Possibile parte 2: il ritorno in Europa in guerra. Nomi e fatti ancora da verificare.
