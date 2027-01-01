@@ -80,3 +80,9 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Nel montaggio: via il fotogramma doppio, colore raccordato in 16 fotogrammi, velocità 1,25, uscita a 30 fotogrammi al secondo.
 - Sul Mac: cartella `scatola/` (incarichi, immagini in `key/`, scene in `clips/`), non nel repository.
 - Possibile aggiunta: logo SEVENFROST vero sulla t-shirt, da mettere dopo e non con l'IA.
+
+## "La nave nel ghiaccio" (Shackleton, video breve da 45 s, in loop) – avviato il 1 gennaio 2027
+
+- Sul Mac in `nave-ghiaccio/` (non nel repository): incarico in `BRIEF-1.md`, voce definitiva `voce.wav` (Gemini, voce Charon, 44,6 s), immagini di Grok in `grok/key` e livelli in `grok/img`. `work/chain.sh` aspetta Grok e poi avvia ChatGPT; registri `chain.log` e `codex-1.log`, risposta `risposta-1.md`, video atteso `out/nave-v1.mp4`.
+- **Ruoli ribaditi dal proprietario:** Grok solo ambientazioni e immagini realistiche, ChatGPT anima e monta tutto il video con le skill. Non far animare le scene a Grok senza chiedere.
+- Fatti controllati sulle fonti: 28 uomini della nave tutti salvi, barca di circa 7 m, circa 1.300 km, 17 giorni, 36 ore a piedi in tre, quarto tentativo riuscito. "Nessuno" vale solo per i 28 della nave.
