@@ -1,13 +1,13 @@
 ---
 name: inquadrature-sevenfrost
-description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE video (SEVENFROST, clienti, presentazioni, TikTok, spiegazioni). Leggila sempre prima di progettare, montare o correggere un video, insieme a stile-video-sevenfrost. Carrellata laterale con freccia e frase nel vuoto (F3) e mappa dall'alto con zone tratteggiate (F4) vanno in ogni video. Contiene i quattro movimenti firma con i tempi misurati, le regole di tracking e il codice pronto (three.js e Blender).
+description: Inquadrature e movimenti di telecamera obbligatori per QUALUNQUE video (SEVENFROST, clienti, presentazioni, TikTok, spiegazioni). Leggila sempre prima di progettare, montare o correggere un video, insieme a stile-video-sevenfrost. Carrellata laterale con freccia e frase nel vuoto (F3) e mappa dall'alto con zone tratteggiate (F4) vanno in ogni video, e il finale torna sempre all'inizio per creare un loop (F10). Contiene i quattro movimenti firma con i tempi misurati, le regole di tracking e il codice pronto (three.js e Blender).
 ---
 
 # Inquadrature firma
 
 Chi gestisce il marchio lo ha detto più volte: **lo stile si basa soprattutto su queste inquadrature e sul tracking della telecamera.** Non vanno richieste di nuovo e non serve rivedere i riferimenti: i movimenti sono stati misurati fotogramma per fotogramma e sono descritti qui.
 
-**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. **Fisse anche F5, F6, F7 e F8** (più sotto). A queste si aggiunge almeno una fra F1 e F2.
+**Regola fissa: F3 e F4 ci sono in ogni video, senza eccezioni e senza chiederlo.** È la coppia preferita: carrellata laterale con freccia e frase nel vuoto, mappa dall'alto con zone tratteggiate. Vanno usate per intero: la sola carrellata senza freccia e frase, o la sola freccia, non contano. **Fisse anche F5, F6, F7, F8 e F10, il finale che torna all'inizio** (più sotto). A queste si aggiunge almeno una fra F1 e F2.
 
 Ogni cambio di argomento passa da uno di questi movimenti. Se una scena entra con una dissolvenza o uno stacco qualsiasi, è da rifare.
 
@@ -107,6 +107,20 @@ La finestra si svuota fino a restare una sola barra, la barra diventa un quadrat
 ## F8. Animazioni 3D dei video migliori (obbligatoria, almeno una)
 
 Il video lungo dei filosofi è quello che ha funzionato di più su TikTok fra i due. Si riprendono: sala con piedistalli e oggetti 3D in luce (dall'aggancio), busti o prodotti a tutto rilievo che ruotano davanti a parole in piedi, medaglioni uniti da linee di luce che disegnano il marchio, parole in cerchio attorno a una miniatura (F2). Un soggetto grande per scena, che cambia ogni pochi secondi.
+
+## F10. Il finale torna all'inizio: loop perfetto (obbligatoria in ogni video)
+
+Richiesta di chi gestisce il marchio, vale per tutte le IA: **ogni video finisce esattamente come comincia**, così quando riparte da solo non si vede il punto di giunzione e chi guarda resta per un altro giro.
+
+- **Si progetta per primo.** Prima di creare le scene si sceglie il fotogramma di apertura e si scrive come il racconto ci ritorna. Non è un effetto aggiunto alla fine.
+- **Immagine:** ultimo fotogramma uguale al primo: stessa inquadratura, luce, colori, posizione dei soggetti. Con Grok il fotogramma di apertura è il `last_frame_path` dell'ultima clip, se il momento è lento. Ci si arriva con un movimento (F6, F7 o F9), mai con uno stacco o una dissolvenza.
+- **Movimento:** la telecamera arriva con la stessa direzione e velocità con cui riparte. Nessuna pausa ferma sul finale.
+- **Voce:** l'ultima frase si aggancia alla prima, come se il discorso continuasse. Niente saluti o chiusure tipo «fine».
+- **Musica e ambiente:** nessuna sfumatura a zero; l'ultimo accordo porta al primo e il volume resta simile.
+- **Logo e invito:** stanno prima del ritorno. Il logo si trasforma (F9) nella scena di apertura, non è mai l'ultima immagine ferma. Deve però restare leggibile il tempo che serve.
+- **Il racconto non si rompe:** se alla fine qualcosa è cambiato (auto dipinta, oggetto finito), il ritorno va motivato: un dettaglio comune ai due momenti, un ricordo, un nuovo inizio uguale al primo.
+
+Controllo prima di consegnare: `python codice/loop.py video.mp4`, poi guardare il video ripetuto due volte di fila: `ffmpeg -stream_loop 1 -i video.mp4 -c copy due-giri.mp4`. Se si nota la giunzione, si corregge.
 
 ## Regole di tracking
 
