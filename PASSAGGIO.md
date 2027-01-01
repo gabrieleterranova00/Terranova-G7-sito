@@ -72,3 +72,11 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - **Ferdinandea, terzo giro avviato** (1 gennaio 2027, ore 12 circa): meno scene ripetute, 12 scene nuove di Grok (`m01`–`m12`), lapide in 12 pezzi esatti. `work/chain3.sh` sul Mac aspetta Grok e poi avvia ChatGPT con `BRIEF-3.md`; registri `chain3.log` e `codex-4.log`, consegna `film/out/preview-v2.mp4` e `ferdinandea-v2-full.mp4`, resoconto `REPORT-3.md`.
 - **Ferdinandea, versione 2 consegnata** (1 gennaio 2027): `film/out/ferdinandea-v2-full.mp4` (1080p con sottotitoli), `ferdinandea-v2-clean.mp4`, `preview-v2.mp4`, `captions.srt`. Scene ripetute dimezzate, lapide in 12 pezzi. In attesa del giudizio di Gabriele.
 - Gabriele ha attivato **Gemini Plus** (abbonamento dell'app); la chiave API usata qui per le voci è un servizio separato, quote da verificare.
+
+## "La scatola" (corto animato verticale, 45 s, in loop) – 1 gennaio 2027
+
+- Versione 1 consegnata in chat. Scene fatte da Grok, montaggio, voci e suoni fatti da Claude.
+- Metodo che ha funzionato: prima le immagini chiave approvate (stesso personaggio in tutte), poi ogni scena va **dall'immagine N all'immagine N+1** (`image_path` + `last_frame_path`, 720p). L'ultima scena finisce sulla prima immagine: giunzioni e loop vengono da soli.
+- Nel montaggio: via il fotogramma doppio, colore raccordato in 16 fotogrammi, velocità 1,25, uscita a 30 fotogrammi al secondo.
+- Sul Mac: cartella `scatola/` (incarichi, immagini in `key/`, scene in `clips/`), non nel repository.
+- Possibile aggiunta: logo SEVENFROST vero sulla t-shirt, da mettere dopo e non con l'IA.
