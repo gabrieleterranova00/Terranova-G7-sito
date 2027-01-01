@@ -1,3 +1,5 @@
 .dati-locali/
 node_modules/
 __pycache__/
+
+.playwright-mcp/

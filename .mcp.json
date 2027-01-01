@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.88", "--headless", "--isolated", "--no-sandbox", "--executable-path", "/opt/pw-browsers/chromium"]
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@1.17.0", "--headless", "--isolated", "--executablePath", "/opt/pw-browsers/chromium", "--chromeArg=--no-sandbox", "--no-usage-statistics", "--no-performance-crux"]
+    },
+    "firecrawl": {
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp@3.47.0"]
+    }
+  }
+}
