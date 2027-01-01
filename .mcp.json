@@ -10,7 +10,8 @@
     },
     "firecrawl": {
       "command": "npx",
-      "args": ["-y", "firecrawl-mcp@3.47.0"]
+      "args": ["-y", "firecrawl-mcp@3.47.0"],
+      "env": { "NODE_USE_ENV_PROXY": "1" }
     }
   }
 }
