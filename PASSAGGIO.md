@@ -91,3 +91,11 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Le transizioni di ghiaccio che si spacca, inventate da ChatGPT, piacciono al proprietario **per questa storia**. Per i video brevi non si usa `cinematic-film`. Il doppiaggio lo fa Claude.
 - Licenza narrativa: che la guerra non fosse finita Shackleton lo seppe alla stazione baleniera, prima del salvataggio; nel video si scopre alla fine. Sulla nave del ritorno erano in 25, gli altri 3 già in salvo. Non scrivere "28 sulla stessa nave".
 - Possibile parte 2: il ritorno in Europa in guerra. Nomi e fatti ancora da verificare.
+
+## "Il Re del Ghiaccio" (Frederic Tudor, video breve da 59 s, in loop) – consegnato il 1 gennaio 2027
+
+- Montato da Claude al posto di ChatGPT, su richiesta. Immagini realistiche di Grok, voce Gemini «Puck». Consegnato in chat; sul Mac `re-del-ghiaccio/out/re-v3.mp4` e `re-v3-senza-voce.mp4` (cartella non nel repository).
+- Idea che regge tutto: il blocco di ghiaccio resta fermo al centro e il mondo gli cresce intorno; la lastra con il lupo ritorna il blocco della prima scena (loop).
+- Codice riutilizzabile in `re-del-ghiaccio/work/`: `su.py` (ingrandisce le immagini di Grok da 720 a 2160 punti), `depth.py` (profondità, per dare movimento vero alle foto), `scena.py` (telecamera in profondità, neve, gocce, passaggio di ghiaccio), `film.py` (scene, mappa con coste vere, scritte), `tempi.py` (unico posto dei tempi), `render.py` (circa 1 minuto), `suono.py`.
+- Musica: loop di GarageBand «Rise Up», già sul Mac; 5 giri portati a 59 s esatti. L'inizio battuta è spostato di 1,6 s, così la giunzione non si sente.
+- Fatti storici controllati solo su riassunti di ricerca; cifre di perdite e tonnellate lasciate fuori perché le fonti non concordano.
