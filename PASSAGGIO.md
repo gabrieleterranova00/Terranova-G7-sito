@@ -119,3 +119,7 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - **Le voci devono restare le stesse in tutti gli episodi** (richiesta del proprietario): Luca = Gemini «Puck», Giulia = Gemini «Leda». Un altro modello o un'indicazione diversa cambia il timbro: confrontare il tono prima di usare una ripresa. Il limite gratuito è di 10 riprese al giorno per modello.
 - Attenzione alle parole sussurrate: «bussa» si sentiva «puzza». Ogni battuta si riascolta da sola, non solo dentro il testo intero.
 - Regola ribadita: **il tracking della telecamera è tutto** e deve accentuare la tensione (F11 nelle inquadrature).
+
+## «12 messaggi» in inglese e prova in Blender (2 gennaio 2027)
+- Versioni valide: `12-messages-episode-1-EN-v2` (comincia con i pugni alla porta), `12-messages-episode-2-EN-v3` (40,4 s, mappa e guinzaglio più veloci), `12-messages-episode-3-EN`. Codice in `pipeline/promo/messaggi/en/`: `apertura.py`, poi `apertura1.py` per l'1 e `ritmo2.py` per il 2.
+- Prova in Blender in `pipeline/promo/messaggi/blender/` (modulo `bpy` 5.3.1, Python 3.13, Cycles su processore): pianerottolo, corridoio, Luca con jeans e scarpe rosse, Otto. Scelta ancora da fare: serie inglese in Blender oppure no. Un episodio intero conviene renderizzarlo sul Mac.
