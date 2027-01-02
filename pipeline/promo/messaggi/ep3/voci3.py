@@ -23,7 +23,7 @@ L2="""[whispering, tense] Con Otto in braccio. E in mano... il guinzaglio che av
 
 Ma se Aldo è nella foto... chi l'ha scattata?
 
-Una bambina!
+Nel riflesso... un'ombra!
 
 È ancora... in casa.
 

@@ -294,7 +294,7 @@ def otto_dietro(t,passo=0.,annusa=0.,coda=0.):
         q=curva([(0,.40),(.05+.13*w,.56),(.03+.30*w,.74-.06*abs(w))]);k.drawPath(q,P_(INK,.10));k.drawPath(q,P_(SCU,.056));k.drawCircle(.03+.30*w,.74-.06*abs(w),.026,P_(MUS));k.restore()
     return f
 def nina(t,tel=0.,occhi=1.,sguardo=(0,0),pup=.42,cap=1.):
-    """bambina di 8 anni, impermeabile viola, stivaletti. tel: telefono davanti al viso, luce accesa"""
+    """personaggio del prossimo episodio: non si anticipa"""
     def f(k):
         r=.205;y=.98
         for s in(-1,1):
@@ -330,10 +330,10 @@ def aldo_seduto(t,lente=0.):
             k.drawPath(pa,P_(K(176,220,246,70)))
             k.save();k.clipPath(pa,True)
             if s>0 or lente>0:
-                g=P_(K(24,34,52,int(40+205*lente)));k.drawPath(pa,g);k.save();k.translate(X+(0 if s>0 else .004),ey-r*.25);z=.0865;k.scale(z,z)
+                g=P_(K(30,42,64,int(40+215*lente)));k.drawPath(pa,g);k.save();k.translate(X+(0 if s>0 else .004),ey-r*.25);z=.0865;k.scale(z,z)
                 # salone riflesso: pavimento, parete, finestra
                 a=int(60+195*lente);k.drawRect(skia.Rect.MakeLTRB(-1.2,.0,1.2,.18),P_(K(40,30,26,a)));k.drawRect(skia.Rect.MakeLTRB(-.78,.62,-.40,1.10),P_(K(70,96,140,a)));k.drawLine(-.59,.62,-.59,1.10,P_(K(20,28,44,a),.03))
-                k.saveLayerAlpha(None,a);nina(t,1)(k);k.restore();k.restore()
+                k.saveLayerAlpha(None,a);ombra_tel(t)(k);k.restore();k.restore()
             for dx in(-.25,.05):
                 pp=skia.Path();pp.moveTo(X+dx*r,ey+r*.27);pp.lineTo(X+(dx+.10)*r,ey+r*.27);pp.lineTo(X+(dx-.14)*r,ey-r*.27);pp.lineTo(X+(dx-.24)*r,ey-r*.27);pp.close();k.drawPath(pp,P_(K(236,248,255,int(120-70*lente))))
             k.restore()
@@ -377,3 +377,24 @@ def foto_dis(k,t,lente=0.):
     # velo caldo del flash
     k.drawRect(skia.Rect.MakeLTRB(60,60,940,940),P_(K(255,190,110,26)));k.restore()
     k.drawRect(skia.Rect.MakeLTRB(60,60,940,940),P_(K(120,110,96),3))
+def ombra_tel(t):
+    """solo una sagoma scura che tiene un telefono: non si capisce chi sia"""
+    def f(k):
+        c=K(8,10,16);rim=P_(K(88,116,166,150),.022);p=skia.Path();p.moveTo(-.66,-.6);p.lineTo(-.50,.36);p.cubicTo(-.47,.62,-.30,.70,-.17,.76);p.cubicTo(-.36,.98,-.25,1.27,0,1.28);p.cubicTo(.25,1.27,.36,.98,.17,.76);p.cubicTo(.30,.70,.47,.62,.50,.36);p.lineTo(.66,-.6);p.close();k.drawPath(p,P_(c));k.drawPath(p,rim)
+        for s in(-1,1):k.drawCircle(s*.088,.85,.040,P_(K(20,25,37)))
+        R=skia.Rect.MakeLTRB(-.062,.80,.062,1.03);k.drawRoundRect(R,.018,.018,P_(K(70,86,118),.016));k.drawRoundRect(R,.018,.018,P_(K(26,32,46)));b=.85+.15*sin(5*t)
+        for r_,a in((.34,46),(.17,90),(.07,170)):g=P_(K(255,252,236,int(a*b)));g.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,r_*.45));k.drawCircle(.030,.992,r_*.8,g)
+        for an in(0,45,90,135):L=.20 if an%90==0 else .10;k.drawLine(.030-L*cos(radians(an)),.992-L*sin(radians(an)),.030+L*cos(radians(an)),.992+L*sin(radians(an)),P_(K(255,252,236,120),.010))
+        k.drawCircle(.030,.992,.024,P_(K(255,255,250)))
+    return f
+def piedi_ombra(t):
+    """due piedi in controluce sotto la tenda"""
+    def f(k):
+        for s in(-1,1):
+            q=skia.Path();q.addRoundRect(skia.Rect.MakeLTRB(s*.105-.060,.03,s*.105+.060,.42),.03,.03);k.drawPath(q,P_(K(5,6,9)));q=skia.Path();q.addRoundRect(skia.Rect.MakeLTRB(s*.115-.082,.0,s*.115+.082,.095),.045,.045);k.drawPath(q,P_(K(5,6,9)))
+    return f
+def occhio_buio(t,occhi=1.,pup=.34):
+    """un occhio nel buio, niente altro"""
+    def f(k):
+        r=.205;X=r*.40;Y=.95+r*.05;h=max(.02,r*.24*occhi);q=skia.Rect.MakeLTRB(X-r*.19,Y-h,X+r*.19,Y+h);k.drawOval(q,P_(skia.ColorWHITE));pa=skia.Path();pa.addOval(q);k.save();k.clipPath(pa,True);k.drawCircle(X,Y,r*pup*.34,P_(INK));k.restore();k.drawOval(q,P_(K(40,46,58),r*.05))
+    return f

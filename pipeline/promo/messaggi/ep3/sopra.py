@@ -1,5 +1,6 @@
 from film import *
 import film
+from tempi import PRO
 OROc,AZZ,BIA,ROSSO=K(255,196,84),K(110,196,255),K(244,244,248),K(255,62,58)
 fnt=lambda z,b=True:skia.Font(TF if b else TF7,z)
 def molla(u):return 0 if u<=0 else 1-exp(-9*u)*cos(13*u)
@@ -39,21 +40,40 @@ def pennello(k,pts,w,col,seme,p=1.):
             x,y=X[i]-dy[i]/nn[i]*(o+wb[i]),Y[i]+dx[i]/nn[i]*(o+wb[i]);pa.moveTo(x,y) if i==a else pa.lineTo(x,y)
         k.drawPath(pa,P_(col,w*r.uniform(.24,.36)))
 
-# =============== scritta finale
+# =============== scelta finale: scopro chi e' -> mi piace ; scappo -> commenti (solo scritto, mai doppiato)
+tMP=fin("c'è")+.15;tM2=tMP+.60;tMF=tTor-.58
 def mipiace(sf,t):
-    z=1-ease(tPp+.45,tPp+.80,t);u=molla(t-tMP)
-    if t<tMP or z<=.05 or u<=0:return
-    k=sf.getCanvas();k.save();k.translate(540,430);k.scale(u*z,u*z);k.translate(-540,-430);RO=K(255,62,84)
-    o=P_(K(0,0,0,165));o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,26));R_=skia.Rect.MakeXYWH(70,255,940,330);k.drawRoundRect(R_.makeOffset(0,14),70,70,o);k.drawRoundRect(R_,70,70,P_(K(248,249,252)));k.drawRoundRect(R_.makeInset(6,6),64,64,P_(RO,11))
-    tp=tMP+.75;pi_=ease(tp,tp+.10,t);bt=1-.16*sin(pi*min(1,max(0,(t-tp)/.2)))+.11*max(0,sin(2*pi*1.5*(t-tp-.2)))**2*(t>tp+.2)
-    k.save();k.translate(228,418);k.scale(1.72*bt,1.72*bt);p=skia.Path();p.moveTo(0,52);p.cubicTo(-88,-8,-58,-66,-22,-56);p.cubicTo(-8,-52,0,-38,0,-30);p.cubicTo(0,-38,8,-52,22,-56);p.cubicTo(58,-66,88,-8,0,52);p.close()
-    if pi_>0:k.save();k.clipPath(p,True);k.drawCircle(0,0,90*pi_,P_(RO));k.restore()
-    k.drawPath(p,P_(RO,8));k.restore()
-    for j in range(8):       # schizzi quando si riempie
-        v=(t-tp-.06)/.45
-        if 0<v<1:an=j*pi/4+.3;r=95+70*rush(0,1,v);k.drawCircle(228+r*cos(an),418+r*sin(an),9*(1-v),P_(RO if j%2 else OROc))
-    f=fnt(68);k.drawString('METTI MI PIACE',358,398,f,P_(K(14,20,38)));g=fnt(66);k.drawString('per la ',358,500,fnt(58,False),P_(K(60,70,96)));k.drawString('PARTE 4',358+fnt(58,False).measureText('per la '),502,g,P_(RO));k.restore()
-tMP=fin("c'è")+.45
+    z=1-ease(tMF,tMF+.24,t)
+    if not tMP-.1<t or z<=.08:return
+    k=sf.getCanvas();a=ease(tMP-.05,tMP+.2,t)*z;f=fnt(84);x=540-f.measureText('PARTE 4')/2;o=P_(K(0,0,0,int(235*a)));o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,16))
+    for _ in(0,1):k.drawString('PARTE 4',x,214,f,o)
+    p=P_(OROc);p.setAlphaf(a);k.drawString('PARTE 4',x,210,f,p)
+    for i,(t0,x,tx,sub) in enumerate(((tMP,50,('SCOPRO','CHI È'),'MI PIACE'),(tM2,560,('SCAPPO',),'COMMENTA'))):
+        u=molla(t-t0)
+        if u<=0:continue
+        col=(K(255,70,84),K(70,150,255))[i];k.save();k.translate(x+235,470);k.scale(u*z,u*z);k.translate(-235,-220)
+        o=P_(K(0,0,0,150));o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,22));k.drawRoundRect(skia.Rect.MakeXYWH(0,12,470,440),54,54,o);k.drawRoundRect(skia.Rect.MakeWH(470,440),54,54,P_(K(246,248,252)));k.drawRoundRect(skia.Rect.MakeXYWH(5,5,460,430),50,50,P_(col,10))
+        f=fnt(84 if i==0 else 92)
+        for r,w in enumerate(tx):k.drawString(w,235-f.measureText(w)/2,(104+84*r) if i==0 else 150,f,P_(K(14,20,38)))
+        b=1+.13*max(0,sin(2*pi*1.5*(t-t0)-i*pi))**2;k.save();k.translate(235,280);k.scale(b,b)
+        if i==0:
+            p=skia.Path();p.moveTo(0,50);p.cubicTo(-88,-8,-58,-66,-22,-56);p.cubicTo(-8,-52,0,-38,0,-30);p.cubicTo(0,-38,8,-52,22,-56);p.cubicTo(58,-66,88,-8,0,50);p.close();k.drawPath(p,P_(col))
+        else:
+            k.drawRoundRect(skia.Rect.MakeLTRB(-66,-52,66,30),34,34,P_(col));p=skia.Path();p.moveTo(-34,20);p.lineTo(-44,58);p.lineTo(4,26);p.close();k.drawPath(p,P_(col))
+            for d in(-30,0,30):k.drawCircle(d,-11,8,P_(skia.ColorWHITE))
+        k.restore();f=fnt(54);k.drawString(sub,235-f.measureText(sub)/2,400,f,P_(col));k.restore()
+    q=min(1,max(0,(t-tM2-.3)/(tMF-tM2-.3)))        # il tempo scade
+    if t>tM2+.1:g=ease(tM2+.1,tM2+.35,t)*z;k.drawRoundRect(skia.Rect.MakeXYWH(50,728,980,16),8,8,P_(K(255,255,255,int(60*g))));k.drawRoundRect(skia.Rect.MakeXYWH(50,728,980*(1-q)+1,16),8,8,P_(K(255,196,84,int(255*g))))
+def aggancio(sf,t):        # per chi non ha visto gli altri episodi
+    a=ease(.40,.62,t)*(1-ease(4.72,4.95,t))
+    if a<=0:return
+    k=sf.getCanvas()
+    for tx,z,y,col,t0 in(('MIA SORELLA È CHIUSA',70,212,BIA,.40),('IN CASA CON QUALCUNO',70,296,OROc,.62)):
+        u=rush(t0,t0+.35,t)
+        if u<=.01:continue
+        f=fnt(z);x=540-f.measureText(tx)/2;o=P_(K(0,0,0,int(235*a*u)));o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,16));dy=22*(1-u)
+        for _ in(0,1):k.drawString(tx,x,y+4+dy,f,o)
+        p=P_(col);p.setAlphaf(a*u);k.drawString(tx,x,y+dy,f,p)
 def titolo(sf,t):
     a=ease(tGi+.75,tGi+1.1,t)*(1-ease(tGiu-.1,tGiu+.2,t))
     if a<=0:return
@@ -72,7 +92,7 @@ def _gruppi():
             n=sum(len(q)+1 for _,q in cur)
             if x[-1] in '.!?' and not(x.endswith('...') and n<16) or n>24 and x[-1] in ',:' or n>38:chiudi()
         if fl=='G3.wav' or w[-1]=='dentro?':chiudi()
-    chiudi();return g
+    chiudi();return PRO+g
 GR=_gruppi()
 def sottotitoli(sf,t):
     for i,g in enumerate(GR):
@@ -84,7 +104,7 @@ def sottotitoli(sf,t):
         for T,x in g:
             if cur and F.measureText(' '.join(q for _,q in cur)+' '+x)>860:R.append(cur);cur=[]
             cur.append((T,x))
-        R.append(cur);gi=s.startswith(('Nessuno','non c','Non c'));y=1478-(len(R)-1)*38
+        R.append(cur);gi=s.startswith(('Nessuno','non c','Non c','Aiuto'));y=1478-(len(R)-1)*38
         for r in R:
             x=540-F.measureText(' '.join(q for _,q in r))/2
             for T,q in r:
@@ -128,7 +148,7 @@ def foto(a,t):
     k.restore();a=sopra(a,sf)
     if z>5:a=np.clip(a*film.VG**(.55*min(1,(z-5)/5)),0,255).astype(np.uint8)
     return a
-# =============== telefono: e' quello della bambina riflessa, diventa il mio (F9)
+# =============== telefono: e' quello riflesso, diventa il mio (F9)
 def schermo(k,t):
     sec=t>PHM;P=not sec
     k.drawRoundRect(skia.Rect.MakeWH(UW,UH),110,110,P_(K(8,9,14)));k.drawRoundRect(skia.Rect.MakeXYWH(5,5,UW-10,UH-10),106,106,P_(K(86,94,116),5))
@@ -210,4 +230,4 @@ def zone(img,t):
                     if u>m:pp=P_(OROc,.08*(1-u/.8)+.01);pp.setAlphaf(max(0,1-u/.8));q.drawCircle(1.4,1.4,.25+1.15*rush(0,.8,u-m),pp)
             piano_skia(img,k,(-.5,.04,4.75),(0,0,-2.8),(2.8,0,0),on,1)
 def fotogramma(t):
-    a=quadro(t);frase(a,t);zone(a,t);a=foto(a,t);a=telefono(a,t);sf=skia.Surface(W,H);sf.getCanvas().clear(0);mipiace(sf,t);titolo(sf,t);sottotitoli(sf,t);return sopra(a,sf)
+    a=quadro(t);frase(a,t);zone(a,t);a=foto(a,t);a=telefono(a,t);sf=skia.Surface(W,H);sf.getCanvas().clear(0);mipiace(sf,t);aggancio(sf,t);titolo(sf,t);sottotitoli(sf,t);return sopra(a,sf)

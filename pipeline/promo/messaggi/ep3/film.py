@@ -1,10 +1,10 @@
 from utili import *
 from motore import _x,_y
-from tempi import V as VO,DUR,N,ini,fin
+from tempi import V as VO,DUR,N,ini,fin,ZA,BOT
 motore.NFOT=N
 # ---- momenti
 tAp=ini('Si apre');tGi=ini('Giulia!');tAb=ini('Ma abbraccia');tNm=ini('Non mi ha');tCh=ini("Chi c'era");tNe=ini('Nessuno');tNn=ini("non c'è nessuno");tMn=ini("Non c'è mai");tCo=ini('Controllo');tCr=ini('Corridoio');tCm=ini('Camera');tSa=ini('Salone');tVu=ini('Vuoti')
-tOt=ini('Otto ha');tAn=ini("nell'angolo");tFo=ini('Una foto');tAl=ini("C'è Aldo");tDv=ini('seduto');tBr=ini('Con Otto');tLe=ini('E in mano');tMs=ini('Ma se');tSc=ini("chi l'ha");tBa=ini('Una bambina');tIc=ini('È ancora');tEo=ini('E Otto');tSd=ini('scodinzola');tDt=ini('Dietro');tQu=ini("c'è qualcuno");tPp=ini('La tenda')
+tOt=ini('Otto ha');tAn=ini("nell'angolo");tFo=ini('Una foto');tAl=ini("C'è Aldo");tDv=ini('seduto');tBr=ini('Con Otto');tLe=ini('E in mano');tMs=ini('Ma se');tSc=ini("chi l'ha");tBa=fin('Nel riflesso')-.94;tIc=ini('È ancora');tEo=ini('E Otto');tSd=ini('scodinzola');tDt=ini('Dietro');tQu=ini("c'è qualcuno");tPp=ini('La tenda')
 tGiu=fin('Non mi ha')+.15          # Giulia si rialza
 tTor=tPp+2.06           # dalla tenda alla porta: il giro ricomincia
 tFe=tPp+.75                        # la tenda comincia ad aprirsi
@@ -13,9 +13,10 @@ CZT,CXT=3.25,6.52                  # la tenda: fessura e piano
 GX0,GZ0=12.33,GAP+.082             # Giulia dietro la porta
 NX,NZ=6.74,CZT-.082                # dietro la tenda
 OCG=1.50-.03+.205*.05;OCN=.98-.03+.205*.05      # altezza degli occhi
-F0_=3700.;X0_=13.70;FE_=F0_/(X0_-GX0)*(NX-5.45)  # stessa grandezza dell'occhio all'inizio e alla fine
+F0_=3700.;X0_=13.70;PX0=13.585;FE_=F0_/(X0_-GX0)*(NX-5.45)  # stessa grandezza dell'occhio all'inizio e alla fine
 FOT=dict(O=(.16,.66,3.78),U=(0,0,-.56),V=(.20,-.655,0))      # la foto appoggiata nell'angolo
-CAM=[(-1.2,X0_+.03,OCG,GAP,270,0,0,F0_),(.16,X0_,OCG,GAP,270,0,0,F0_),(.55,14.10,1.49,.55,270,.3,.6,2500),(tGi+.25,15.55,1.36,.92,270,1.2,0,1230),(tAb-.15,15.60,1.34,.95,270,1.5,0,1220),
+CAM=[(-1.2,PX0+.004,1.555,.90,270,0,0,2300),(.03,PX0,1.555,.90,270,0,0,2300),(.55,14.75,1.45,.93,270,0,-2.2,1420),(1.5,15.20,1.40,.94,270,.8,-2.5,1350),(3.3,14.95,1.44,.94,270,.5,1.5,1400),(4.75,14.65,1.47,.90,270,0,2.5,1420),(ZA-.42,14.45,1.48,.74,270,0,1,1650),
+ (ZA-.04,X0_+.03,OCG,GAP,270,0,0,F0_),(ZA+.16,X0_,OCG,GAP,270,0,0,F0_),(ZA+.55,14.10,1.49,.55,270,.3,.6,2500),(tGi+.25,15.55,1.36,.92,270,1.2,0,1230),(tAb-.15,15.60,1.34,.95,270,1.5,0,1220),
  (tAb+.9,14.55,1.02,.86,270,3,-.8,1330),(fin('Ma abb')+.15,14.40,.98,.85,270,3,-.8,1350),(tNm+.45,15.45,1.38,1.06,270,2,.6,1200),(fin('Non mi ha')-.05,15.50,1.40,1.07,270,2,.6,1190),
  (tCh-.10,13.95,1.43,.84,270,1.5,0,1200),(tNe-.15,13.70,1.44,.80,270,1.5,0,1210),(tNn+.1,13.00,1.42,.68,270,1,-.6,1230),(tMn+.1,12.90,1.41,.66,270,.8,-1,1240),(fin("Non c'è mai")-.1,12.78,1.41,.64,270,.5,-1.3,1260),
  (tCo+.30,14.5,12.2,2.15,270,65,0,1330),(tCr,14.75,12.8,2.3,270,65,0,1340),(tVu+.45,14.3,12.2,2.35,270,65,0,1340),(tOt+.55,11.0,11.0,2.3,270,65,.5,1330),(tAn-.25,7.2,6.9,2.75,270,56,1,1330),
@@ -29,7 +30,7 @@ def _percorso():
     from scipy.ndimage import gaussian_filter1d as gf
     K=_k;tt=_TI+np.arange(0,_M+49)/_HZ;P=np.stack([PC(K[:,0],K[:,i])(np.minimum(tt,K[-1,0])) for i in range(1,8)],1)
     A_=gf(P,.16*_HZ,axis=0,mode='nearest');B_=gf(P,.03*_HZ,axis=0,mode='nearest');w=np.zeros(len(tt))
-    for c0,r in((0.,.25),(DUR-.1,.4)):w=np.maximum(w,np.clip(1.6-np.abs(tt-c0)/r,0,1))
+    for c0,r in((0.,.25),(ZA+.05,.25),(DUR-.1,.4)):w=np.maximum(w,np.clip(1.6-np.abs(tt-c0)/r,0,1))
     w=w*w*(3-2*w);P=A_*(1-w[:,None])+B_*w[:,None];P[:,3]=np.maximum.accumulate(P[:,3]);return tt,P
 _tt,_PP=_percorso()
 def scossa(t,L,a,d,w):
@@ -38,11 +39,11 @@ def scossa(t,L,a,d,w):
         u=t-u0
         if 0<u<.35:s+=a*exp(-d*u)*sin(w*u)
     return s
-def tens(t):return float(np.interp(t,[0,.3,tGi+.3,tAb,tNm,tCh,tMn,tCo+.3,tOt,tFo,tBa+1,tIc,tEo,tSd,tDt,tQu,fin("c'è"),tPp,DUR-.5,DUR],[.5,1.6,1,.7,.9,1.1,1.3,.7,.9,1.1,1.5,1.9,1,1.1,1.3,1.8,2.2,1.9,.9,.5]))
+def tens(t):return float(np.interp(t,[0,.3,4.7,5.0,ZA+.2,ZA+.4,tGi+.3,tAb,tNm,tCh,tMn,tCo+.3,tOt,tFo,tBa+1,tIc,tEo,tSd,tDt,tQu,fin("c'è"),tPp,DUR-.5,DUR],[.5,2.3,2.3,.5,.5,1.6,1,.7,.9,1.1,1.3,.7,.9,1.1,1.5,1.9,1,1.1,1.3,1.8,2.2,1.9,.9,.5]))
 def camera(t):
     t=min(max(t,_TI),DUR+.35);x,y,z,a,p,r,f=[np.interp(t,_tt,_PP[:,i]) for i in range(7)];tele=1300/exp(f);h=(.0075*min(1,tele*1.1) if y<2.6 else .03)*tens(t)
     w=2*pi/DUR;h*=min(1,tele**1.5);x+=h*.6*sin(w*23*t);y+=h*(sin(w*33*t)+.4*sin(w*87*t));z+=h*(.8*sin(w*29*t)+.3*sin(w*71*t))*(y<2.6)
-    sc=scossa(t,[tVu+.02+.16*j for j in range(3)],.05,14,60)+scossa(t,[tIc-.30],.014,8,60)+scossa(t,[tQu+.05],.03,9,55)
+    sc=scossa(t,BOT,.030,15,64)+scossa(t,[tVu+.02+.16*j for j in range(3)],.05,14,60)+scossa(t,[tIc-.30],.014,8,60)+scossa(t,[tQu+.05],.03,9,55)
     return cam(x+sc*.3,y+sc,z,a,p,r+.35*tens(t)*sin(w*41*t)*min(1,tele*1.2)+sc*18,exp(f))
 def lampo(t):
     L=0
@@ -51,8 +52,8 @@ def lampo(t):
         if 0<=u<.7:L+=f*(exp(-16*u)+.7*exp(-abs(u-.2)*22))
     return L
 def porta_a(t):       # gradi di apertura della porta d'ingresso
-    if t<.20:return 30.+.5*sin(2*pi*9*t/DUR)
-    return 30+66*ease(.20,1.15,t)+1.2*sin(2*t)*ease(1.1,1.6,t)
+    if t<ZA+.20:return 30*ease(ZA-.40,ZA-.06,t)+.5*sin(9*t)*ease(ZA-.1,ZA,t)
+    return 30+.5*sin(9*(ZA+.2))+66*ease(ZA+.20,ZA+1.15,t)+1.2*sin(2*t)*ease(ZA+1.1,ZA+1.6,t)
 def luci(t):
     l=lampo(t);al=ease(tCo-.35,tCo+.25,t)*(1-ease(tAn-.15,tAn+.35,t));liv=ease(tAn-.2,tAn+.3,t);lam=.52+.03*sin(7*t)
     u=t-(tQu-.15);lam*=1-.55*(0<u<.5)*(sin(64*u)>.1)            # la lampada trema quando si scopre
@@ -122,7 +123,7 @@ def porte(t,w):
         q.two=False;o.append(q)
     A_=cardine(a,.9,H_,0);o.append(volante(cardine(a,.9,H_,.045),A_-cardine(a,.9,H_,.045),(0,-H_+.012,0),legnop(0)[:,:40],lu_e,n='ing'));return o
 def maniglia(img,k,t,lu,est=False):
-    a=porta_a(t);r=30*(1-ease(.25,.7,t)) if t<1 else 0;b=lu
+    a=porta_a(t);r=32*ease(ZA-.62,ZA-.44,t)*(1-ease(ZA+.25,ZA+.7,t))+(12*abs(scossa(t,BOT,1,12,50)) if est and t<5.1 else 0);b=lu
     def f(q):
         g=lambda *v:K(*[int(min(255,z*b)) for z in v])
         q.drawRoundRect(skia.Rect.MakeLTRB(0,0,.075,.27),.02,.02,P_(g(10,11,16),.012));q.drawRoundRect(skia.Rect.MakeLTRB(0,0,.075,.27),.02,.02,P_(g(118,108,86)));q.drawRoundRect(skia.Rect.MakeLTRB(.008,.008,.067,.262),.014,.014,P_(g(150,138,108)));q.drawCircle(.0375,.19,.011,P_(g(12,12,16)));q.drawRect(skia.Rect.MakeLTRB(.033,.19,.042,.218),P_(g(12,12,16)))
@@ -131,8 +132,15 @@ def maniglia(img,k,t,lu,est=False):
     else:O=cardine(a,.835,1.13,-.01);U=cardine(a,.585,1.13,-.01)-O
     n=cardine(a,0,0,1)-cardine(a,0,0,0);v=(k.p-O)@n
     if (v>.02)==est:piano_skia(img,k,O,U,(0,-.27,0),f,masc=MASK.get('porta'))
+def spio(img,k,t,lu):       # spioncino: anello d'ottone, vetro chiaro, un punto scuro in mezzo
+    a=porta_a(t)
+    if a>40 or k.p[0]<13.1:return
+    def f(q):
+        g=lambda *v:K(*[int(min(255,z*lu)) for z in v]);o=P_(K(0,0,0,150));o.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,.006));q.drawCircle(.05,.055,.040,o)
+        q.drawCircle(.05,.05,.039,P_(g(14,12,12)));q.drawCircle(.05,.05,.0365,P_(g(176,150,98)));q.drawCircle(.05,.05,.0325,P_(g(232,208,150),.0022));q.drawCircle(.05,.05,.029,P_(g(16,14,14)));q.drawCircle(.05,.05,.0258,P_(g(238,232,214)));q.drawCircle(.05,.05,.0150,P_(g(26,26,32)));q.drawCircle(.0455,.0445,.0042,P_(g(255,255,250)))
+    O=cardine(a,.40,1.605,.05);piano_skia(img,k,O,cardine(a,.50,1.605,.05)-O,(0,-.1,0),f)
 def veloce(t):
-    a,b=camera(t),camera(t+1/30);P=a.p+a.M[2]*(1.3 if t<.3 or t>tTor else 2.2);q=[pr(b,P+a.M[0]*u) for u in(-.3,.3)];p=[pr(a,P+a.M[0]*u) for u in(-.3,.3)];return max(hypot(q[i][0]-p[i][0],q[i][1]-p[i][1]) for i in(0,1))
+    a,b=camera(t),camera(t+1/30);P=a.p+a.M[2]*(1.3 if t<.15 or abs(t-ZA-.05)<.25 or t>tTor else 2.2);q=[pr(b,P+a.M[0]*u) for u in(-.3,.3)];p=[pr(a,P+a.M[0]*u) for u in(-.3,.3)];return max(hypot(q[i][0]-p[i][0],q[i][1]-p[i][1]) for i in(0,1))
 def quadro(t):
     v=veloce(t);n=min(9,4+int(v/16)) if v>26 else 1
     if n==1:return quadro1(t)
@@ -150,9 +158,9 @@ def quadro1(t):
 def via(P):       # percorso a tappe: [(t,x,z)]
     P=np.array(P,float);return PC(P[:,0],P[:,1]),PC(P[:,0],P[:,2]),P[0,0],P[-1,0]
 def dove(v,t):t=min(max(t,v[2]),v[3]);x,z=float(v[0](t)),float(v[1](t));x1,z1=float(v[0](min(t+.03,v[3]))),float(v[1](min(t+.03,v[3])));return x,z,hypot(x1-x,z1-z)/.03
-vG=via([(-2,GX0,GZ0),(.30,GX0,GZ0),(1.15,12.66,1.10),(tGiu,12.66,1.10),(tCh-.15,11.72,.46),(tCo+9,11.72,.46)])
-vO=via([(-2,14.05,1.22),(.45,14.05,1.22),(1.45,12.72,.74),(tGiu,12.72,.74),(tCh+.1,11.95,1.02),(tCo-.2,11.95,1.02),(tCr+.3,9.2,.9),(tSa+.2,5.0,1.9),(tVu+.3,1.05,2.95),(tEo-1.2,1.05,2.95),(tEo-.3,2.85,2.15),(fin('scodinzola')+.05,2.95,2.12),(tDt+.3,4.3,3.0),(tQu,6.02,3.74),(DUR+1,6.02,3.74)])
-vL=via([(-2,14.15,1.66),(tGiu+.05,14.15,1.66),(tGiu+.62,13.25,1.02),(tCh-.05,12.52,1.28),(tCo-.1,12.45,1.30),(tCr,11.1,.95),(tCm-.25,11.45,1.9),(tCm+.1,11.0,3.0),(tSa-.38,11.45,1.9),(tSa-.2,10.8,.95),(tSa+.35,6.2,1.1),(tVu,4.3,2.5),(tVu+.6,4.1,2.6)])
+vG=via([(-9,GX0,GZ0),(ZA+.30,GX0,GZ0),(ZA+1.15,12.66,1.10),(tGiu,12.66,1.10),(tCh-.15,11.72,.46),(tCo+9,11.72,.46)])
+vO=via([(-9,13.95,1.52),(4.9,13.95,1.52),(ZA-.05,14.05,1.22),(ZA+.45,14.05,1.22),(ZA+1.45,12.72,.74),(tGiu,12.72,.74),(tCh+.1,11.95,1.02),(tCo-.2,11.95,1.02),(tCr+.3,9.2,.9),(tSa+.2,5.0,1.9),(tVu+.3,1.05,2.95),(tEo-1.2,1.05,2.95),(tEo-.3,2.85,2.15),(fin('scodinzola')+.05,2.95,2.12),(tDt+.3,4.3,3.0),(tQu,6.02,3.74),(DUR+1,6.02,3.74)])
+vL=via([(-9,13.40,1.66),(.02,13.40,1.66),(.42,13.42,1.02),(4.80,13.42,1.02),(ZA-.12,14.15,1.66),(tGiu+.05,14.15,1.66),(tGiu+.62,13.25,1.02),(tCh-.05,12.52,1.28),(tCo-.1,12.45,1.30),(tCr,11.1,.95),(tCm-.25,11.45,1.9),(tCm+.1,11.0,3.0),(tSa-.38,11.45,1.9),(tSa-.2,10.8,.95),(tSa+.35,6.2,1.1),(tVu,4.3,2.5),(tVu+.6,4.1,2.6)])
 def tenda(t):
     """due teli con le pieghe; si gonfia dove c'e' qualcuno e si apre a fessura"""
     o=[];g=apertura(t);zi,zf=2.12,3.97;y0,y1=.20,2.33;h,w=430,360
@@ -166,7 +174,16 @@ def tenda(t):
         tx=np.clip(s[:,:,None]*np.array((.30,.20,.47),'f'),0,1).astype('f');dx=.012*sin(1.3*t+lato)
         o.append(volante((CXT+dx,y1,a),(0,0,b-a),(0,y0-y1,0),tx,[.95,.05,0,0,0,0,.95,0],n='tenda'))
     return o
-BUIO=np.full((8,8,3),.018,'f')
+_yb=2.33*(1-(np.arange(64)+.5)/64);BUIO=(np.full((64,8,3),.018,'f')+(.55*np.clip(1-_yb/.45,0,1)**1.2)[:,None,None]*np.array((.42,.62,1.),'f')).astype('f')
+def sotto(t):return (.85+.10*sin(2.3*t)+.05*sin(7.1*t))*(1-ease(tFe-.35,tFe+.10,t))     # luce fredda che filtra sotto la tenda, poi si spegne
+def luce_sotto(img,zb,k,t,f):
+    if f<.02:return
+    x0,x1,z0,z1=5.35,6.88,2.14,3.95;O=np.array([x0,.012,z0]);M=omo(k,O,np.array([x1-x0,0,0]),np.array([0,0,z1-z0]))
+    if min((k.M@(np.array([x,.012,z])-k.p))[2] for x in(x0,x1) for z in(z0,z1))<.1:return
+    n=256;u=(np.arange(n)+.5)/n;X=(x0+(x1-x0)*u)[None,:]*np.ones((n,1));Z=(z0+(z1-z0)*u)[:,None]*np.ones((1,n));I=np.clip((X-x0)/(6.50-x0),0,1)**2.6;d=np.clip(6.74-X,0,2);w=.060+.05*d
+    for s_ in(-1,1):I=I*(1-.94*np.exp(-np.abs((Z-NZ-s_*(.110+.03*d))/w)**4)*np.exp(-.35*d))
+    I*=np.clip((Z-z0)/.25,0,1)*np.clip((z1-Z)/.25,0,1);T_=np.dstack([I,X,Z]).astype('f');m=c.warpPerspective(T_,M@np.diag([1/n,1/n,1]),(W,H),flags=c.INTER_LINEAR,borderValue=(0,0,0));ok=m[:,:,1]>1
+    P=np.dstack([m[:,:,1],np.full((H,W),.012,'f'),m[:,:,2]])-k.p.astype('f');inv=1/np.maximum(.05,P@k.M[2].astype('f'));v=m[:,:,0]*ok*(inv+.004>zb);img[:]=np.clip(img+v[:,:,None]*np.array([.34,.50,.80])*150*f,0,255).astype(np.uint8)
 def torcia(img,k,P,r0,r1,f):       # alone morbido attorno a un punto: il resto va in ombra
     x,y,d=pr(k,P);s=k.f/max(.2,d);m=np.clip(1-(np.hypot(_x-x,_y-y)/s-r0)/(r1-r0),0,1);m=m*m*(3-2*m);return (img*((1-f)+f*m)[:,:,None]).astype(np.uint8)
 def foto_mondo(img,k,t,zb):
@@ -179,28 +196,29 @@ def mondo(t,k):
     if k.p[0]>7 or alto:ex+=porte(t,w)
     a=radians(70);y=2.05;ex.append(volante((11.02,y,1.80),(.86*cos(a),0,.86*sin(a)),(0,-y+.01,0),anta(),[.10,0,0,0,0,.30,.55,0],n='anta'))
     if k.p[1]>2.2:ex.append(volante((2.5,0,-4.5),(2.3,0,0),(0,0,1.45),balc(),[.9+1.5*l,0,0,.55,0,0,0,0],n='balc'))
-    if sal and t>tIc-.5:ex+=tenda(t);ex.append(volante((6.90,2.33,2.12),(0,0,1.85),(0,-2.33,0),BUIO,[1,0,0,0,0,0,0,0],n='buio'));ex.append(volante((CXT,2.33,2.12),(.4,0,0),(0,-2.33,0),BUIO,[1,0,0,0,0,0,0,0],n='buio'))
+    if sal and t>tIc-.5:ex+=tenda(t);ex.append(volante((6.90,2.33,2.12),(0,0,1.85),(0,-2.33,0),BUIO,[.1+.9*sotto(t),0,0,0,0,0,0,0],n='buio'));ex.append(volante((CXT,2.33,2.12),(.4,0,0),(0,-2.33,0),BUIO,[.1+.9*sotto(t),0,0,0,0,0,0,0],n='buio'))
     img,zb=rendi(k,w,t,l,extra=ex);fuori(img,k,t,l);am=np.array([.34,.27,.22])*(1+2.2*l);am=am*(1+.9*ease(1.9,3.4,k.p[1]));lp=np.array([.10,.24,.42])*w[2]*1.2;cal_=np.array([.42,.52,.66])
     pn=np.array([.44,.47,.415])*(.35+.75*w[3]);po=np.array([.29,.32,.275])*(.35+.75*w[3]);inn=np.array([.31,.32,.335]);ins=np.array([.20,.21,.235])
     lu=float(np.clip(.34+.5*w[7]+1.2*l,.1,1.2));
-    if k.p[0]>7 and not alto:maniglia(img,k,t,lu);maniglia(img,k,t,.35+.7*w[3],True)
-    gx,gz,gv=dove(vG,t);ox,oz,ov=dove(vO,t);lx,lz,lv=dove(vL,t);ing=ease(.95,1.65,t)*(1-ease(tGiu,tGiu+.55,t));abb=ease(1.30,1.95,t)*(1-ease(tGiu-.05,tGiu+.30,t))
+    if k.p[0]>7 and not alto:maniglia(img,k,t,lu);maniglia(img,k,t,.35+.7*w[3],True);spio(img,k,t,.35+.7*w[3])
+    gx,gz,gv=dove(vG,t);ox,oz,ov=dove(vO,t);lx,lz,lv=dove(vL,t);ing=ease(ZA+.95,ZA+1.65,t)*(1-ease(tGiu,tGiu+.55,t));abb=ease(ZA+1.30,ZA+1.95,t)*(1-ease(tGiu-.05,tGiu+.30,t))
     if k.p[0]>7 or alto:
         gd=(k.p[0]>12.9)*0+ease(12.45,12.75,gx);tg=mix(inn,pn*1.05,gd);og=mix(ins,po,gd)
-        if t<1.0:tg=mix(np.array([.215,.235,.23]),tg,ease(.25,.9,t));og=tg*.85
+        if t<ZA+1.0:tg=mix(np.array([.215,.235,.23]),tg,ease(ZA+.25,ZA+.9,t));og=tg*.85
         if alto:tg,og=np.array([.42,.46,.50]),np.array([.33,.37,.41])
-        ins_=abb>.02 or (1.45<t<tGiu+.2)
-        ombraterra(img,zb,k,(gx,.02,gz),.34,.24,.55);ombraterra(img,zb,k,(ox,.02,oz),.3,.2,.5)
+        ins_=abb>.02 or (ZA+1.45<t<tGiu+.2)
+        t>ZA-.30 and ombraterra(img,zb,k,(gx,.02,gz),.34,.24,.55);ombraterra(img,zb,k,(ox,.02,oz),.3,.2,.5)
         passo_g=(gx-11)*2.1 if gv>.25 else 0;sg=(0,0)
-        if t<.5:g_=giulia3(t,0,0,0,0,1.18,.75,0,pup=.34,sguardo=(.25*ease(.05,.16,t),-.75*ease(.05,.16,t)))
+        qg=ease(ZA+.38,ZA+.85,t);g1=ease(ZA+.08,ZA+.20,t)
+        if t<ZA+.94:g_=giulia3(t,0,0,.55*qg,-.55*qg,mix(1.18,.95,qg),mix(.75,.85,qg),0,False,(gx-11)*2.1*ease(ZA+.4,ZA+.6,t) if gv>.05 else 0,pup=mix(.34,.42,qg),sguardo=(mix(.25*g1,.55,qg),mix(-.75*g1,-.55,qg)))
         elif ins_:g_=None
         else:g_=giulia3(t,ing,0,.55,-.55,.95+.1*(tMn<t),.85,.55*(tNe<t<fin("Non c'è mai"))*max(0,sin(21*t)),False,passo_g)
-        ot=lambda:metti(img,zb,k,(ox,.03,oz),(otto_dietro(t,0,1,.15) if tVu+.35<t else otto_dietro(t,(ox-9)*3.2,0,0) if (tCo<t or t<1.5) and ov>.3 else otto_quieto(t,(ox-9)*3.2 if ov>.3 else 0)),tinta=mix(inn,pn,ease(12.5,13.2,ox)) if not alto else np.array([.48,.46,.44]),ombra=mix(ins,po,ease(12.5,13.2,ox)) if not alto else np.array([.38,.37,.36]))
+        ot=lambda:metti(img,zb,k,(ox,.03,oz),(otto_dietro(t,0,1,.15) if tVu+.35<t else otto_dietro(t,(ox-9)*3.2,0,0) if (tCo<t or t<ZA+1.5) and ov>.3 else otto_quieto(t,(ox-9)*3.2 if ov>.3 else 0)),tinta=mix(inn,pn,ease(12.5,13.2,ox)) if not alto else np.array([.48,.46,.44]),ombra=mix(ins,po,ease(12.5,13.2,ox)) if not alto else np.array([.38,.37,.36]))
         if g_ is not None:
             metti(img,zb,k,(gx,0,gz),g_,tinta=tg,ombra=og);ot()
         else:metti(img,zb,k,(gx,0,gz),abbraccio(t,ing,abb),tinta=tg,ombra=og)
         if t<tCo+8:
-            pl=(lx*2.0-lz) if lv>.3 else 0;tl=mix(inn*.95,pn,ease(12.7,13.3,lx)) if not alto else np.array([.50,.45,.40]);metti(img,zb,k,(lx,0 if lx<12.9 else .02,lz),luca_spalle(t,0,0,pl),tinta=tl,ombra=tl*.72)
+            pl=(lx*2.0-lz) if lv>.3 else 0;tl=mix(inn*.95,pn,ease(12.7,13.3,lx)) if not alto else np.array([.50,.45,.40]);metti(img,zb,k,(lx,0 if lx<12.9 else .02,lz),luca_spalle(t,0,1-ease(4.74,4.98,t),pl,0,sum(exp(-16*(t-u))*(1 if i%2 else -1) for i,u in enumerate(BOT) if 0<t-u<.3)),tinta=tl,ombra=tl*.72)
     elif sal:
         cn=am*1.05+lp*1.35;an=1. if t<tFo+.2 else 0.;cn=cn*.85;ca=ease(tEo-.25,tEo+.1,t)
         if t<tEo-.9:ombraterra(img,zb,k,(1.05,.02,2.95),.3,.2,.5);metti(img,zb,k,(1.05,.01,2.95),otto_dietro(t,0,an,.15),tinta=cn,ombra=cn*.75);foto_mondo(img,k,t,zb)
@@ -208,7 +226,10 @@ def mondo(t,k):
             fa=ox>3.05 or t>tDt-.5;lo=cn*(1.0-.25*ease(3,5.5,ox))+np.array([.05,.05,.06])
             if t>fin('È ancora')+.05 and t<tDt+.4:metti(img,zb,k,(1.72,0,1.75),luca_fronte(t,0,.35*ease(tEo-.1,tEo+.3,t),-.55*(1-ease(tEo-.1,tEo+.25,t)),1.1,.85,0,0,0,1-ease(tEo+.1,tEo+.6,t)),tinta=cn*.66,ombra=cn*.46)
             if t>tQu-.6:       # dietro la tenda
-                ombraterra(img,zb,k,(NX-.10,.02,NZ),.30,.20,.6);ni=ease(tFe-.1,tFe+.5,t);metti(img,zb,k,(NX,0,NZ),nina(t,0,.25+.93*ease(tFe+.25,tFe+.55,t),(0,0),.34),tinta=np.array([.215,.235,.23]),ombra=np.array([.215,.235,.23])*.85)
+                luce_sotto(img,zb,k,t,sotto(t))
+                if t<tFe+.1:metti(img,zb,k,(NX,0,NZ),piedi_ombra(t))
+                oa=ease(tFe+.35,tFe+.60,t)*(1-.95*max(0,1-abs(t-tFe-.98)/.07));
+                if oa>.02:metti(img,zb,k,(NX,0,NZ),occhio_buio(t,1.18*oa),tinta=np.array([.215,.235,.23])*1.1)
             if t<tTor+.2:ombraterra(img,zb,k,(ox,.02,oz),.3,.2,.55);metti(img,zb,k,(ox,.01,oz),otto_dietro(t,(ox+oz)*3.2 if ov>.3 else 0,0,ca),tinta=lo*1.1,ombra=lo*.8)
         if t>tQu-.3:
             f=.42*ease(tQu+.1,tQu+.9,t)*(1-ease(tTor-.3,tTor+.1,t));

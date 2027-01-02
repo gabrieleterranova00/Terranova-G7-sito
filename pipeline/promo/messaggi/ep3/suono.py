@@ -4,7 +4,8 @@ from scipy.signal import butter,sosfilt,fftconvolve
 import scipy.io.wavfile as wf
 from film import *
 from film import VO
-from sopra import PH0,PHM,PHZ,tMP
+from tempi import ZA,PRO,BOT,tS0,tU0
+from sopra import PH0,PHM,PHZ,tMP,tM2
 import skia
 from math import *
 R=48000;N=int(round(DUR*R));rg=np.random.default_rng(7)
@@ -45,18 +46,22 @@ q_=fin("c'è")
 est=inv([(0,.35),(tCh,.45),(tCo,.9),(tOt,.9),(tAn,.6),(tFo,.5),(tEo,.8),(tQu,.55),(DUR,.35)])
 for c_ in(0,1):fx[:,c_]+=(rumore(900,7000)*.010+rumore(150,700)*.016)*est
 for t0,g in((tMn+1.85,.35),(tFo-.40,.3),(tDt-.5,.6),(q_+.3,.5)):add(fx,t0,tuono(),g*.5)
-for t0,d in((.15,.9),(tAb-.2,.9),(fin('Ma abb')+.1,.9),(tCh-.9,1.0),(tCo-.35,1.1),(tOt+.4,1.3),(tAn-.25,.9),(tBr-.05,.7),(tLe+.1,.8),(tMs-.1,.8),(PHZ-.05,.7),(tSd-.6,.8),(tDt-.95,1.0),(tQu-.25,.8),(q_+.05,.9),(tPp-.7,.8)):add(fx,t0,soffio(d),.085)
+for t0,d in((.03,.7),(ZA-.50,.55),(ZA+.18,.9),(tAb-.2,.9),(fin('Ma abb')+.1,.9),(tCh-.9,1.0),(tCo-.35,1.1),(tOt+.4,1.3),(tAn-.25,.9),(tBr-.05,.7),(tLe+.1,.8),(tMs-.1,.8),(PHZ-.05,.7),(tSd-.6,.8),(tDt-.95,1.0),(tQu-.25,.8),(q_+.05,.9),(tPp-.7,.8)):add(fx,t0,soffio(d),.085)
 for t0,d,g in((tFo+.05,.75,.13),(tSc+.15,1.3,.16),(PH0-.05,.65,.13)):add(fx,t0,soffio(d,500,4200),g)
 for t0 in(tCr-.1,tCm-.1,tSa-.1,tDt-1.0,ini('E in mano')+.75):add(fx,t0,graffio(.34),.10)
 for j in range(3):add(fx,tVu+.01+.16*j,graffio(.22),.20);add(fx,tVu+.02+.16*j,toc(.8),.30)
 for j in range(4):v=T(.6);add(fx,tOt-.25+.42*j,np.sin(2*pi*523*v)*np.exp(-v*9)*np.minimum(1,v*200),.035,-.3)
 # porta, passi, unghie, abbraccio
-po=bus();add(po,.80,cigolio(.75,360,90,27),.07);add(po,.18,toc(.6),.3)
-for j,b in enumerate(np.arange(.5,1.45,.13)):v=T(.05);add(po,b,bp(rg.normal(0,1,len(v)),1500,5000)*np.exp(-v*110),.09,.3)
-add(po,1.45,lp(soffio(.35,150,1500),1500),.30)
+po=bus();add(po,ZA-.40,cigolio(.36,300,60,22),.05);add(po,ZA+.80,cigolio(.75,360,90,27),.07)
+for d_,g in((0,1.),(.07,.7)):v=T(.10);add(po,ZA-.60+d_,bp(rg.normal(0,1,len(v)),1400,6500)*np.exp(-v*90)+.8*np.sin(2*pi*620*v)*np.exp(-v*55),.20*g,.15)      # la maniglia scatta
+pu=bus()
+for i,b in enumerate(BOT):add(pu,b,toc(1.05+.15*(i%2)),.50+.10*(b>tU0),-.15 if i%2 else .15)
+add(pu,.80,abbaio(),.17,-.4);add(pu,1.35,abbaio(300),.14,-.4);add(pu,3.55,abbaio(),.13,-.4);fx+=riv(pu,1.6,2200,.40)
+for j,b in enumerate(np.arange(ZA+.5,ZA+1.45,.13)):v=T(.05);add(po,b,bp(rg.normal(0,1,len(v)),1500,5000)*np.exp(-v*110),.09,.3)
+add(po,ZA+1.45,lp(soffio(.35,150,1500),1500),.30)
 def guaito(f=620,d=.38):u=T(d);ph=2*pi*np.cumsum(f*(1+.35*np.sin(pi*u/d)))/R;return bp(np.sin(ph)+.3*np.sin(2*ph),300,3000)*np.sin(pi*u/d)**1.3
-add(po,1.75,guaito(),.05,.2);add(po,2.25,guaito(560,.3),.04,.2);add(po,tFo-1.3,guaito(700,.25),.035)
-for t0,t1,p,g in((tGiu+.1,tCh-.1,.27,.28),(tCr-.3,tVu+.4,.24,.13)):
+add(po,ZA+1.75,guaito(),.05,.2);add(po,ZA+2.25,guaito(560,.3),.04,.2);add(po,tFo-1.3,guaito(700,.25),.035)
+for t0,t1,p,g in((4.86,ZA-.1,.17,.22),(tGiu+.1,tCh-.1,.27,.28),(tCr-.3,tVu+.4,.24,.13)):
     for j,b in enumerate(np.arange(t0,t1,p)):v=T(.16);add(po,b,np.sin(2*pi*82*v)*np.exp(-v*38)+.4*lp(rg.normal(0,1,len(v)),700)*np.exp(-v*45),g,(-1)**j*.15)
 fx+=riv(po,1.4,2800,.30)
 # Otto annusa
@@ -82,27 +87,28 @@ for j,b in enumerate(np.arange(q_+.25,tTor+.5,.62)):
     for d_,g in((0,1),(.17,.7)):v=T(.22);add(fx,b+d_,np.sin(2*pi*54*v)*np.exp(-v*17),.34*g)
 for j in range(9):b=tFe+.1+1.5*(j/9)**.8;v=T(.06);add(fx,b,np.sin(2*pi*(2600+300*rg.random())*v)*np.exp(-v*80),.022,rg.uniform(-.4,.4))      # anelli sul bastone
 add(fx,tFe,bp(rg.normal(0,1,int(1.9*R)),1200,5200)*np.sin(pi*T(1.9)/1.9)**1.5,.030)
-v=T(.22);add(fx,tMP+.02,np.sin(2*pi*(420+900*v)*v)*np.exp(-v*18),.14);add(fx,tMP+.77,np.sin(2*pi*(620+1500*v)*v)*np.exp(-v*16),.14)
+v=T(.22);add(fx,tMP+.02,np.sin(2*pi*(420+900*v)*v)*np.exp(-v*18),.14);add(fx,tM2+.02,np.sin(2*pi*(620+1500*v)*v)*np.exp(-v*16),.14)
+u=T(tFe-.10-tQu);add(fx,tQu,bp(np.sign(np.sin(2*pi*100*u)),300,3000)*np.minimum(1,u*3)*(.8+.2*np.sin(2*pi*.37*u)),.010,.1);v=T(.12);add(fx,tFe-.12,bp(rg.normal(0,1,len(v)),1500,7000)*np.exp(-v*110)+.5*np.sin(2*pi*300*v)*np.exp(-v*60),.16,.1)      # clic: buio
 # ---- musica del proprietario, tagliata sui momenti di questo episodio
 mu=bus()
 _r,_g=wf.read('gem_in.wav');assert _r==R;_g=_g.astype(float)/32768
 def pezzo(a,b,d,ent,usc,vol):
     x=_g[int(a*R):int((a+d)*R)].copy();n,m=max(1,int(ent*R)),max(1,int(usc*R));x[:n]*=np.sin(np.linspace(0,pi/2,n))[:,None]**2;x[-m:]*=np.cos(np.linspace(0,pi/2,m))[:,None]**2
     idx=(int(round(b*R))+np.arange(len(x)))%N;np.add.at(mu,idx,x*vol)
-CL=DUR+.9-tQu                                      # il colmo degli archi cade quando la porta si apre
-pezzo(52.95,1.15,tCh-.25-1.15,.35,.8,1.15)           # pianoforte: l'abbraccio
+CL=DUR+4.80-tQu                                    # archi dalla tenda al giro dopo: il colmo cade quando i pugni si fermano
+pezzo(52.95,ZA+1.15,tCh-.25-ZA-1.15,.35,.8,1.15)           # pianoforte: l'abbraccio
 NOTA=tCo+.05;pezzo(8.95,NOTA-7.05,tAn-NOTA+7.05+.1,1.0,.6,1.0)     # violoncello e orologio; la nota forte apre la mappa
 pezzo(18.6,tAn-.3,tAl-tAn+.35,.4,.3,1.35)            # quasi silenzio: l'angolo
 pezzo(23.75,tAl-.25,tBa-.22-tAl+.25,.06,.12,.95)     # archi: la foto
-pezzo(17.0,tBa+.35,tEo-tBa-.45,.8,.6,1.5)            # la bambina, il messaggio
+pezzo(17.0,tBa+.75,tEo-tBa-.85,.8,.6,1.5)            # l'ombra, il messaggio
 pezzo(66.95,tEo-.2,tQu-.12-tEo+.2,.10,.25,1.05)      # Otto scodinzola, dietro la tenda...
-pezzo(51.35-CL,tQu,CL+1.6,.01,1.2,.95)              # c'e' qualcuno: archi fino al giro dopo
-mu*=inv([(0,.6),(.10,.20),(.88,.20),(1.15,1),(tQu-.25,1),(tQu,.62),(tQu+.28,.45),(q_,.55),(q_+.6,.75),(tPp-.1,.42),(tPp+1.9,.45),(tTor+.1,1),(DUR-.35,1),(DUR,.6)])[:,None]
+pezzo(51.35-CL,tQu,CL+.25,.3,.35,1.05)              # c'e' qualcuno: archi fino al giro dopo
+mu*=inv([(0,.85),(1.9,.85),(4.7,1.0),(5.1,1.0),(ZA+.1,.4),(ZA+.95,.4),(ZA+1.15,1),(tQu-.25,1),(tQu,.8),(tPp-.1,.8),(tPp+1.9,.65),(tTor+.1,.95),(DUR,.85)])[:,None]
 m2=bus()
 def stri(t0,g,F,d=1.6):
     for f in F:u=T(d);add(m2,t0,bp(sum(np.sin(2*pi*f*k*u*(1+.002*np.sin(2*pi*6*u)))/k for k in range(1,8)),500,7500)*np.minimum(1,u*80)*np.exp(-u*2.2),g,rg.uniform(-.7,.7))
-stri(tBa-.05,.015,(932.3,987.8,1318.5));stri(tQu-.28,.016,(880,932.3,987.8,1396.9),1.0)
-for t0,g in((.18,.35),(tCo-.1,.35),(tVu,.30),(tAl-.2,.35),(tLe+.9,.25),(tBa-.1,.55),(PHM,.55),(tQu-.28,.62),(tTor+.02,.5)):add(m2,t0,bum(41,2.0),g)
+stri(tBa-.12,.011,(932.3,987.8,1318.5));stri(tQu-.28,.016,(880,932.3,987.8,1396.9),1.0)
+for t0,g in((.02,.55),(4.84,.55),(ZA+.20,.30),(tCo-.1,.35),(tVu,.30),(tAl-.2,.35),(tLe+.9,.25),(tBa-.1,.30),(PHM,.55),(tQu-.28,.62),(tTor+.02,.5)):add(m2,t0,bum(41,2.0),g)
 mu=mu*.55+riv(m2,3.2,4200,.40)
 # ---- voce
 L=np.load('luca.npy').astype(float)[:N];G=np.load('giu.npy').astype(float)[:N]
@@ -111,9 +117,17 @@ def voce(x,c=.5):
 for v_ in VO:          # battute tutte alla stessa forza, con un filo di dinamica
     X=G if v_[5]=='G3.wav' else L;i0,i1=int((v_[0]-.05)*R),int((v_[1]+.05)*R);z_=X[max(0,i0):i1];l_=20*np.log10(np.sqrt((z_**2).mean())+1e-9);p_=' '.join(v_[2])
     if p_.startswith(("Chi c'era","Ma abb","Vuoti","La tenda","c'è qual")):z_=z_+hp(z_,2200)*.6
-    X[max(0,i0):i1]=z_*10**((-24.5+.18*(l_+24.5)-l_+(1.5 if p_[0]=='È' else 4 if p_[:5]=='Si ap' else 0))/20)
+    X[max(0,i0):i1]=z_*10**((-24.5+.18*(l_+24.5)-l_+(1.5 if p_[0]=='È' else 2.5 if p_[:5]=='Nel r' else 4 if p_[:5]=='Si ap' else 0))/20)
 vo=voce(L)*.135;gi=voce(G)*.135
 vs=np.stack([vo,vo],1)+bp(vo,2500,7000)[:,None]*.25;vs=riv(vs,.5,3000,.05);gs=np.stack([gi*.9,gi*1.05],1)+bp(gi,2500,7000)[:,None]*.2;gs=riv(gs,.9,3000,.12);V=vs+gs
+def carica(f,a,b):
+    import wave
+    from scipy.signal import resample_poly
+    x=np.frombuffer(wave.open(f).readframes(-1),'<i2')/32768;x=x[int(a*24000):int(b*24000)].copy();x[:240]*=np.linspace(0,1,240);x[-1200:]*=np.linspace(1,0,1200);x=resample_poly(x,2,1);return x*.11/np.sqrt((x[np.abs(x)>.02]**2).mean())
+U_,S_=np.zeros(N+R),np.zeros(N+R);x=carica('UL0.wav',6.07,9.02);i=int((tU0-.03)*R);U_[i:i+len(x)]=x;x=carica('D1.wav',.85,2.94);i=int((tS0-.02)*R);S_[i:i+len(x)]=x
+gr=lambda x,g:np.tanh(x*g*2.2)/2.2*1.25;vu=gr(voce(U_[:N],.35),.34);gg=gr(voce(S_[:N],.35),.34);gg=lp(gg,2600)*1.35+hp(gg,2600)*.6      # Giulia e' dietro la porta
+ur=riv(np.stack([vu,vu],1)+bp(vu,2000,6000)[:,None]*.35,1.3,3600,.22)+riv(np.stack([gg*.8,gg*1.05],1),1.2,3000,.26);fo=inv([(0,0),(.05,1),(4.9,1),(5.3,0),(DUR,0)])[:,None];V=V+ur*.95*fo
+fx=fx*(1-.25*fo);mu=mu*(1-.15*fo)
 env=lp(np.abs(V).max(1),6);env=env/(np.percentile(env,90)+1e-9);du=1-.60*np.clip(env,0,1);base=mu*du[:,None]*.95+fx*(1-.40*np.clip(env,0,1))[:,None]
 def salva(n,x,lufs=-14.6):
     import subprocess,json
@@ -123,3 +137,5 @@ def salva(n,x,lufs=-14.6):
 g=salva('mix.wav',V+base);rr=lambda z,a,b:round(20*np.log10(np.sqrt((z[int(a*R):int(b*R)]**2).mean())+1e-9))
 for v_ in VO:a,b=v_[0],v_[1];print('%-28s voce %d musica %d effetti %d'%(' '.join(v_[2])[:28],rr(V,a,b),rr(mu*du[:,None],a,b),rr(fx,a,b)))
 wf.write('senza-voce.wav',R,np.clip((mu*.95+fx)*g*.95,-.95,.95).astype('f'))
+print('urla: voce %d musica %d effetti %d'%(rr(V,.1,4.8),rr(mu*du[:,None],.1,4.8),rr(fx,.1,4.8)))
+wf.write('giunta.wav',R,(lambda y:np.concatenate([y[int(-5*R):],y[:int(8*R)]]))(wf.read('mix.wav')[1]))
