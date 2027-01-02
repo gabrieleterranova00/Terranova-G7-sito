@@ -1,7 +1,6 @@
 # Il G7 ricamato, disegnato dal marchio vero: per la galleria (g7-filo, g7-filo-blu) e per le foto ravvicinate del tessuto.
 # uso: python3 ricamo_g7.py <maschere.png> <maschere-piene.png> <cartella prodotti> <uscita>
 import sys, os, cv2, numpy as np
-M, MP, P, O = sys.argv[1:5]; os.makedirs(O, exist_ok=True)
 K = 12                                             # punti per unità del marchio
 def apri(f):
     global G, S, y0, y1, x0, x1
@@ -27,15 +26,6 @@ def filo(h, passo):                                # h: altezza finale in punti;
 COL = {"argento": (224, 220, 216), "oro": (104, 158, 198), "blu": (74, 40, 24)}     # blu, verde, rosso
 colora = lambda l, c: np.clip(np.array(COL[c], np.float32)*l[..., None]*1.12 + 255*np.clip(l[..., None]-1, 0, .3)*.5, 0, 255)
 
-apri(MP)
-# ---- galleria: stesso riquadro di prima
-for n, c in (("g7-filo", "argento"), ("g7-filo-blu", "blu")):
-    l, a = filo(579, 6.2); h, w = a.shape; q = np.zeros((640, 640, 4), np.float32); x, y = 321-w//2, 320-h//2
-    q[..., :3] = COL[c]; q[y:y+h, x:x+w, :3] = colora(l, c); q[y:y+h, x:x+w, 3] = a*255
-    cv2.imwrite(f"{O}/{n}.png", np.clip(q, 0, 255).astype(np.uint8)); cv2.imwrite(f"{O}/{n}.webp", np.clip(q, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
-
-apri(M)
-# ---- foto ravvicinate: via il ricamo vecchio (la trama viene da un pezzo uguale più in basso), poi quello nuovo con la sua ombra
 def foto(nome, c):
     im = cv2.imread(f"{P}/{nome}-dettaglio-1200.webp").astype(np.float32); x, y, w, h = 440, 375, 340, 450
     grana = im - cv2.GaussianBlur(im, (0, 0), 9); lato = grana[y:y+h, 60:400].ravel()
@@ -55,4 +45,16 @@ def foto(nome, c):
     z = im[Y0:Y0+hh, X0:X0+ww]; z[:] = z*(1-al[..., None]) + colora(l, c)*al[..., None]
     im = np.clip(im, 0, 255).astype(np.uint8); print(nome, "spostamento trama", dx, "somiglianza", round(float(r), 3))
     for s, q in ((1200, 88), (600, 84)): cv2.imwrite(f"{O}/{nome}-dettaglio-{s}.webp", im if s == 1200 else cv2.resize(im, (600, 600), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, q])
-for n, c in (("polo-bianca-g7-oro", "oro"), ("polo-nera-g7-argento", "argento"), ("maglietta-bianca-g7-oro", "oro"), ("maglietta-nera-g7-argento", "argento"), ("maglione-nero-g7-argento", "argento")): foto(n, c)
+
+if __name__ == "__main__":
+    M, MP, P, O = sys.argv[1:5]; os.makedirs(O, exist_ok=True)
+    apri(MP)
+    # ---- galleria: stesso riquadro di prima
+    for n, c in (("g7-filo", "argento"), ("g7-filo-blu", "blu")):
+        l, a = filo(579, 6.2); h, w = a.shape; q = np.zeros((640, 640, 4), np.float32); x, y = 321-w//2, 320-h//2
+        q[..., :3] = COL[c]; q[y:y+h, x:x+w, :3] = colora(l, c); q[y:y+h, x:x+w, 3] = a*255
+        cv2.imwrite(f"{O}/{n}.png", np.clip(q, 0, 255).astype(np.uint8)); cv2.imwrite(f"{O}/{n}.webp", np.clip(q, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
+
+    apri(M)
+    # ---- foto ravvicinate: via il ricamo vecchio (la trama viene da un pezzo uguale più in basso), poi quello nuovo con la sua ombra
+    for n, c in (("polo-bianca-g7-oro", "oro"), ("polo-nera-g7-argento", "argento"), ("maglietta-bianca-g7-oro", "oro"), ("maglietta-nera-g7-argento", "argento"), ("maglione-nero-g7-argento", "argento")): foto(n, c)

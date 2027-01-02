@@ -33,6 +33,7 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Galleria: sorgente in `pipeline/galleria/sito`, si prepara con `ESBUILD=... node scripts/galleria.mjs` (esce in `public/assets/galleria`). L'unione con la pagina è in `public/assets/js/galleria.js`.
 - Schede dei capi: modello in `site.js`, stile in `collezione.css`. Dopo ogni modifica al modello o al catalogo: `node scripts/collezione.mjs`.
 - Capi ritagliati `pipeline/capi/ritaglia.py`, stampe `stampa.py`, G7 ricamato `ricamo_g7.cjs` + `ricamo_g7.py`. La Linea dietro è tutta nera.
+- T-shirt Doppia Linea: `pipeline/capi/doppia_linea.py` su due foto di maglia vuota fatte da ChatGPT (vestibilità asciutta, righe sull'orlo della manica).
 - Catalogo salvato: migrazione alla versione 7.
 
 ## In sospeso
