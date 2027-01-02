@@ -273,8 +273,8 @@ def bordi(img,t):
     k=camera(t);c_=sum(exp(-7*(t-p)) for p in PUGNI if 0<=t-p<.8)
     def f(q):
         for w,a,col in((.34,14+60*c_,K(255,140,50)),(.11,26+80*c_,K(255,176,86)),(.018,110+120*c_,K(255,222,170))):
-            p=P_(col,w);p.setAlphaf(min(1,a/255));p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,w*.35));pa=skia.Path();pa.moveTo(.5,2.60);pa.lineTo(.5,.5);pa.lineTo(1.4,.5);pa.lineTo(1.4,2.60);pa.close();q.drawPath(pa,p)
-    piano_skia(img,k,(12.90,2.62,0),(0,0,1.9),(0,-2.9,0),f)
+            p=P_(col,w);p.setAlphaf(min(1,a/255));p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,w*.35));pa=skia.Path();pa.moveTo(.45,2.615);pa.lineTo(.45,.545);pa.lineTo(1.35,.545);pa.lineTo(1.35,2.615);pa.close();q.drawPath(pa,p)
+    piano_skia(img,k,(12.93,2.62,0),(0,0,1.9),(0,-2.9,0),f)
 def bam(sf,t):
     k=sf.getCanvas()
     for p0,x,y,r,z in zip(PUGNI,(390,690,540),(760,960,1200),(-12,9,-5),(190,220,290)):
