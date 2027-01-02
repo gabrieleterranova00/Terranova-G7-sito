@@ -38,7 +38,7 @@ def vecchio(n,col,macchie=.75,ruv=.88):
 def mondo():
     vecchio('verde',(96,112,88));vecchio('blu',(70,88,92));vecchio('soffitto',(96,98,90),.8);vecchio('zocc',(50,64,70),.55,.55);vecchio('rosa',(140,104,96),.6);vecchio('cornice',(124,116,96),.55,.6)
     w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;G['w']=w.node_tree.nodes['Background'];G['w'].inputs[0].default_value=(.16,.26,.46,1)
-    wt=w.node_tree;lp=wt.nodes.new('ShaderNodeLightPath');b2=wt.nodes.new('ShaderNodeBackground');b2.inputs[0].default_value=(.004,.007,.014,1);b2.inputs[1].default_value=1;ms=wt.nodes.new('ShaderNodeMixShader');wt.links.new(lp.outputs['Is Camera Ray'],ms.inputs[0]);wt.links.new(G['w'].outputs[0],ms.inputs[1]);wt.links.new(b2.outputs[0],ms.inputs[2]);wt.links.new(ms.outputs[0],wt.nodes['World Output'].inputs[0])
+    wt=w.node_tree;lp=wt.nodes.new('ShaderNodeLightPath');b2=wt.nodes.new('ShaderNodeBackground');b2.inputs[0].default_value=(.0012,.002,.005,1);b2.inputs[1].default_value=1;ms=wt.nodes.new('ShaderNodeMixShader');wt.links.new(lp.outputs['Is Camera Ray'],ms.inputs[0]);wt.links.new(G['w'].outputs[0],ms.inputs[1]);wt.links.new(b2.outputs[0],ms.inputs[2]);wt.links.new(ms.outputs[0],wt.nodes['World Output'].inputs[0])
     V=mat('verde',(112,132,112),.85,.25,60);Z=mat('zocc',(64,92,112),.5,.06,30);C=mat('cornice',(150,146,120),.5,.06,30);O=mat('ottone',(190,160,100),.25,met=1);SF=mat('soffitto',(120,128,120),.9,.2,50);BL=mat('blu',(58,82,104),.85,.25,60);CI=mat('cima',(44,58,74),.9);HH=2.6
     LE=legno('parq',(92,66,46),(1.2,14,1));R=mat('rosso',(214,26,38),.35,coat=.5);AC=mat('acciaio',(210,212,218),.2,met=1);NE=mat('nero',(14,12,16),.3)
     a,p=nuovi(pianerottolo)
@@ -169,7 +169,7 @@ def posa(i):
     """mette in scena il fotogramma i"""
     t=i/30;q=Q[i];amb,lun,lam,pia,fil,giu,nott=q['w'];l=q['l'];P=q['p'];alto=P[1]>2.62;fuori=q['sp']>=.6
     G['w'].inputs[1].default_value=.02+.09*amb+.05*l
-    for k,e in(('luna',150*lun),('e1',52*lam),('pl',60*pia),('plf',26*pia),('e2',46*giu),('e2b',30*giu),('sotto',9.5*fil),('n1',130*nott*(1-alto)*(1-fuori)),('n2',(190+420*ease(tApri-.1,tApri+.3,t)*(1-ease(tCasa,tCasa+.3,t)))*nott*(1-alto)*(1-.45*ease(W0-.05,W0+.05,t)*(t<DUR-.45))),('alto',520*nott*alto),('cor',(120*nott+9*l)*(1-fuori)*(1-alto)),('ott',2.6*(5.5*ease(tMor-.35,tMor-.1,t)*(1-ease(tChi+.3,tSp-.1,t))+3.2*ease(tAbb-.3,tAbb+.3,t)*(1-ease(tMor-.35,tMor-.1,t)))*(1-fuori)),('viso',24*(.35+lam)*(1-alto)*(1-ease(W0-.1,W0+.1,t))),('gdav',26*q['g'])):G[k].data.energy=e;G[k].hide_render=e<.01
+    for k,e in(('luna',150*lun),('e1',52*lam),('pl',60*pia),('plf',26*pia),('e2',46*giu),('e2b',30*giu),('sotto',9.5*fil),('n1',130*nott*(1-alto)*(1-fuori)),('n2',(190+420*ease(tApri-.1,tApri+.3,t)*(1-ease(tCasa,tCasa+.3,t)))*nott*(1-alto)*(1-.45*ease(W0-.05,W0+.05,t)*(t<DUR-.45))),('alto',900*nott*alto),('cor',(120*nott+9*l)*(1-fuori)*(1-alto)),('ott',2.6*(5.5*ease(tMor-.35,tMor-.1,t)*(1-ease(tChi+.3,tSp-.1,t))+3.2*ease(tAbb-.3,tAbb+.3,t)*(1-ease(tMor-.35,tMor-.1,t)))*(1-fuori)),('viso',24*(.35+lam)*(1-alto)*(1-ease(W0-.1,W0+.1,t))),('gdav',26*q['g'])):G[k].data.energy=e;G[k].hide_render=e<.01
     G['l1'].default_value=7*lam;G['l2'].default_value=7*giu;G['lpl'].default_value=.1+13*pia;mat('filoluce',(0,0,0)).node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=16*fil
     vis(G['sof'],not alto);vis(G['davanti'],P[2]>.02)
     mx,e=G['cielo'];mx.inputs['Fac'].default_value=min(.92,.75*l);e.inputs[1].default_value=.28+2.2*l;vis([G['cieloo'],G['piove']],not alto)
