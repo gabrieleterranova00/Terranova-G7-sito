@@ -54,7 +54,7 @@ def lupo(x, y, w):                                 # FROST con il lupo, preso da
     import base64; b = base64.b64encode(cv2.imencode(".png", (m*255).astype(np.uint8))[1]).decode(); h = w*m.shape[0]/m.shape[1]; return f'<image href="data:image/png;base64,{b}" x="{x-w/2}" y="{y}" width="{w}" height="{h}"/>'
 P = R + "../prodotti/"; RIC = os.environ.get("RITAGLI", R+"../../../../sorgenti/foto-prodotti/ritagli/")
 CAPI = {
- "sport-01-la-linea-nera-oro-retro": (lambda: leggi("sport-retro-nera"), "retro-nera", f'<path d="M150 {{0}} H409 M150 {{1}} H409" stroke="#fff" stroke-width="5.85"/>'.format(299.6, 311.4) + frost(622, 297, 430), ORO),
+ "sport-01-la-linea-nera-oro-retro": (lambda: leggi("sport-retro-nera"), "retro-nera", "", ORO),   # dietro è tutta nera
  "sport-05-verticale-bianca-oro-retro": (lambda: leggi("sport-retro-bianca"), "retro-bianca", asse(622, 190, 110) + '<path d="M617 335 V1140 M628 335 V1140" stroke="#fff" stroke-width="5"/>', ORO),
  "maglietta-nera-lupo-retro": (lambda: leggi("elegante-retro-nera"), "elegante-retro-nera", lupo(622, 196, 118), (214, 218, 222)),
  "maglietta-bianca-lupo-retro": (lambda: leggi("elegante-retro"), "elegante-retro", lupo(622, 196, 118), (38, 48, 70)),
@@ -96,5 +96,5 @@ def posa(n, alt=1000, y0=118):
     c = cv2.resize(c, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); h, w = c.shape[:2]; x = (N-w)//2; T = np.zeros((N, N, 4), np.float32); T[y0:y0+h, x:x+w] = c; a = T[..., 3]/255
     f = np.ones((N, N, 3), np.float32)*np.array((204., 213, 217)); o = np.roll(cv2.GaussianBlur(a, (0, 0), 16), (20, 4), (0, 1))*.30 + np.roll(cv2.GaussianBlur(a, (0, 0), 5), 7, 0)*.16; f = f*(1-o[..., None]*.8)
     return np.clip(f*(1-a[..., None]) + T[..., :3], 0, 255).astype(np.uint8), a*255
-for r, n, (x, y, l) in (("g7oro", "sport-01-la-linea-nera-oro", (372, 240, 500)), ("spalle", "sport-06-spalle-grigia-nero", (372, 215, 500)), ("verticale", "sport-05-verticale-bianca-oro", (240, 610, 500))):
+for r, n, (x, y, l) in (("g7oro", "sport-01-la-linea-nera-oro", (417, 262, 410)), ("spalle", "sport-06-spalle-grigia-nero", (372, 215, 500)), ("verticale", "sport-05-verticale-bianca-oro", (240, 610, 500))):
     im, a = posa(r); cv2.imwrite(f"{O}/{n}-fronte-maschera.png", a); salva({n+"-fronte": im, n+"-dettaglio": cv2.resize(im[y:y+l, x:x+l], (1200, 1200), interpolation=cv2.INTER_CUBIC)})

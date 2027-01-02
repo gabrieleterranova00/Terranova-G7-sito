@@ -503,7 +503,7 @@ export default {
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt La Linea",
-   "description": "La barra della F parte dalla manica, attraversa il petto, corre sopra FROST e scende nel 7. Dietro, una doppia linea passa da manica a manica e si ferma sul simbolo.",
+   "description": "Davanti una doppia linea attraversa il petto e si ferma sul G7. Dietro è tutta nera, senza scritte.",
    "price": null,
    "colors": [
     "Nero"
@@ -541,7 +541,7 @@ export default {
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt Asse",
-   "description": "Stile ringer. Davanti il simbolo Asse grande con FROST7 sotto, dietro FROST7 piccolo sotto il collo.",
+   "description": "Stile ringer. FROST7 sale lungo il fianco, il simbolo piccolo sul petto. Dietro il simbolo sotto il collo e una doppia linea lungo la schiena.",
    "price": null,
    "colors": [
     "Bianco · collo e maniche nere"
@@ -579,7 +579,7 @@ export default {
    "line": "sportiva",
    "category": "t-shirt",
    "name": "T-shirt Maniche",
-   "description": "Una doppia linea argento parte dal collo, passa sulla spalla e scende lungo tutta la manica; FROST7 piccolo sul petto. Dietro il simbolo grande.",
+   "description": "Una doppia linea argento parte dal collo e scende sul bordo della spalla e della manica; FROST7 piccolo sul petto. Dietro il simbolo piccolo sotto il collo.",
    "price": null,
    "colors": [
     "Blu notte"

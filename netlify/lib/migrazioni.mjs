@@ -1,13 +1,13 @@
 // Aggiornamenti del catalogo già salvato: versione 2 (rebranding SEVENFROST), versione 3 (nuova schermata iniziale),
 // versione 4 (foto nuove delle polo), versione 5 (Maglione Lupo: colori come nelle foto nuove e retro di ogni colore),
-// versione 6 (testi più brevi della pagina rifatta).
+// versione 6 (testi più brevi della pagina rifatta), versione 7 (tre maglie sport ridisegnate).
 // Il database tiene il catalogo scritto alla prima visita: senza questo passo il sito pubblicato
 // continuerebbe a mostrare i testi TERRANOVA anche dopo il rebranding.
 // Si sostituisce solo ciò che è ancora identico al catalogo iniziale TERRANOVA (riconosciuto dalla sua
 // impronta): un prodotto o un testo modificato dal pannello resta com'è. Si fa una volta sola.
 import crypto from "node:crypto";
 
-export const VERSIONE = 6;
+export const VERSIONE = 7;
 const impronta = (v) => crypto.createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 20);
 const PRODOTTI_V1 = {
   "tshirt-g7-argento": "85e7c8d672e031ab787d",
@@ -47,6 +47,9 @@ const TESTI_V5 = {
   "ordini": "5ca648ce59d4180dc0c3"
 };
 
+// versione 7: La Linea dietro è tutta nera, Asse e Maniche hanno il simbolo piccolo sotto il collo
+const PRODOTTI_V6 = { "sport-la-linea": "c5a12ff75f31252e7734", "sport-asse": "057a286c6d771190e731", "sport-maniche": "4dfdae41a024accb2f4d" };
+
 const leggi = (o, k) => k.split(".").reduce((x, y) => (x ? x[y] : undefined), o);
 const scrivi = (o, k, v) => { const p = k.split("."); const u = p.pop(); p.reduce((x, y) => (x[y] ||= {}), o)[u] = v; };
 
@@ -62,6 +65,7 @@ export function aggiornaProdotti(salvati, seed, da = 1) {
   if (da < 3) fuori = passo(fuori, PRODOTTI_V2);
   if (da < 4) fuori = passo(fuori, PRODOTTI_V3);
   if (da < 5) fuori = passo(fuori, PRODOTTI_V4);
+  if (da < 7) fuori = passo(fuori, PRODOTTI_V6);
   return fuori;
 }
 
