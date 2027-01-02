@@ -160,7 +160,7 @@ def build():
     quad('cal',(7.75,1.92,.01),(.44,0,0),(0,-.58,0),420,lambda h,w:testo(h,w,cal,(232,228,216)));quad('oro',(12.15,2.35,.012),(.36,0,0),(0,-.36,0),420,lambda h,w:testo(h,w,oro,(64,80,104)),alpha='disco')
     quad('piat',(5.35,.785,1.9),(.34,0,0),(0,0,.34),300,lambda h,w:testo(h,w,piatto,(128,88,60)),alpha='disco')
     fr=(150,138,124);x0,y0,x1,y1=WIN
-    quad('vetro',(x0,y1,.006),(x1-x0,0,0),(0,y0-y1,0),260,(30,30,30),emi='pioggia')
+    quad('vetro',(x0,y1,.006),(x1-x0,0,0),(0,y0-y1,0),560,(30,30,30),emi='pioggia')
     for a in((x0-.08,y1+.08,x1+.08,y1),(x0-.14,y0,x1+.14,y0-.08),(x0-.08,y1,x0,y0),(x1,y1,x1+.08,y0),((x0+x1)/2-.03,y1,(x0+x1)/2+.03,y0),(x0,1.69,x1,1.63)):quad('tel',(a[0],a[1],.03),(a[2]-a[0],0,0),(0,a[3]-a[1],0),120,fr)
 if __name__=='__main__':
     import time,pickle;t=time.time();build();pickle.dump([q.__dict__ for q in Q],open('mondo.pkl','wb'),4);print(len(Q),round(time.time()-t,1),'s',os.path.getsize('mondo.pkl')>>20,'MB')

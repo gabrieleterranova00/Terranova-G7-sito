@@ -6,11 +6,13 @@ Scarica ogni file audio e mandamelo in chat: lo metto io a tempo sul video.
 === 1) VOCE ===
 
 Genera un file audio. Leggi solo il testo qui sotto, in italiano, senza leggere queste istruzioni.
-Narratore: ragazzo di 28 anni, voce bassa e vicina al microfono, tesa, quasi sussurrata. All'inizio è incredulo, poi la paura cresce. Ritmo serrato, pausa breve a ogni riga vuota. "e Otto mi morde!" è un sobbalzo. L'ultima domanda resta sospesa, come se la frase dovesse continuare.
+Narratore: ragazzo di 28 anni, voce bassa e vicina al microfono, tesa, quasi sussurrata. All'inizio è incredulo, poi la paura cresce. Ritmo serrato, pausa breve a ogni riga vuota. "e Otto mi morde!" è un sobbalzo. "Tu... che faresti? Apro... o non apro?" è detto a chi guarda, quasi una supplica. "Non guardare... la finestra" è lentissimo, gelido. Scandisci bene "bussa", con la B.
 
-Questo messaggio... me lo sono mandato io. Domani.
+Mi è appena arrivato un messaggio. Da... me!
 
-Stesso numero. Stesso nome. Ma la data... è quella di domani.
+Stesso nome. Stesso numero. Ma io... non ho scritto niente!
+
+E la data... è quella di domani.
 
 Dice solo: apri la porta!
 
@@ -34,28 +36,39 @@ Ha sbagliato il cane.
 
 La porta era chiusa! Come fa, a sapere del cane?
 
-E soprattutto... chi mi sta scrivendo?
+Bussano ancora!
+
+Tu... che faresti?
+
+Apro... o non apro?
+
+Un altro messaggio.
+
+Non guardare... la finestra.
 
 --- Voce di Giulia (file a parte: donna di 27 anni, stanca, fredda, a bassa voce) ---
-Nessuno.
-(pausa)
-Torna a dormire.
+Non c'è nessuno... Torna a dormire.
 
 
 === 2) MUSICA ===
 
-Crea una musica strumentale da thriller, senza voci, di 52 secondi e mezzo, che si ripete in loop: la fine si aggancia all'inizio, senza sfumare.
+Crea una musica strumentale da thriller, senza voci, di 67 secondi, che si ripete in loop: la fine si aggancia all'inizio, senza sfumare.
 Appartamento di notte, pioggia fuori. Bordone grave di violoncello, orologio che ticchetta a 66 battiti al minuto, battito di cuore lontano, poche note di pianoforte scordato.
-- 0-11 s: mistero, quasi vuoto
-- 11-20 s: sospesa, più calda
-- 20-22 s: l'orologio si ferma, silenzio teso
-- 22-28 s: la tensione sale con gli archi
-- 28,7 s: colpo secco, poi quasi niente
-- 32-38 s: molto bassa, inquietante
-- 39 s: stridio di archi improvviso
-- 40-44 s: quasi silenzio
-- 45 s: nota gravissima
-- 46-52,5 s: torna il mistero dell'inizio
+- 0-12 s: mistero, quasi vuoto
+- 12-21 s: sospesa, più calda
+- 21-23 s: l'orologio si ferma, silenzio teso
+- 23-29 s: la tensione sale con gli archi
+- 30 s: colpo secco, poi quasi niente
+- 33-39 s: molto bassa, inquietante
+- 40 s: stridio di archi improvviso
+- 41-45 s: quasi silenzio
+- 46 s: nota gravissima
+- 48-55 s: la paura torna, cuore più veloce
+- 56-58,5 s: solo il battito del cuore e l'orologio
+- 60 s: nota gravissima
+- 62,4-64 s: silenzio quasi totale, un filo di archi che sale
+- 64,2 s: colpo fortissimo con stridio di archi, il più forte di tutti
+- 65-67 s: la coda si spegne e torna il mistero dell'inizio
 
 
 === 3) EFFETTI SONORI ===
@@ -71,3 +84,5 @@ Crea questi effetti sonori realistici da film thriller, puliti, senza musica e s
 8. cane anziano: ringhio breve, morso e abbaio, poi ringhio basso
 9. passi e chiavi sul pianerottolo, con eco
 10. porta che cigola e si chiude piano
+11. tuono fortissimo e vicino, improvviso, con il vetro che trema
+12. mano bagnata che batte piano sul vetro di una finestra

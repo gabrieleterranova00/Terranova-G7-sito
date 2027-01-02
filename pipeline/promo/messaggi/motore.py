@@ -30,16 +30,27 @@ def tex(q,w,rid):
     L=(q.L*w[None,None])@CL;h,ww=max(2,q.h//rid),max(2,q.w//rid)
     a=q.a if rid==1 else c.resize(q.a,(ww,h),interpolation=c.INTER_AREA)
     L=np.maximum(0,c.resize(L.astype('f'),(ww,h),interpolation=c.INTER_CUBIC));t=(np.sqrt(np.minimum(1,a*L/2.4))*255).astype(np.uint8);_cache[kk]=(key,t);return t
+FIG=dict(s=0.,g=0.)        # s: sagoma dietro il vetro, g: riflesso di occhiali e telefono
 def pioggia(q,t,lam):
-    h,w=q.h,q.w;y=np.linspace(0,1,h)[:,None];a=np.zeros((h,w,3),'f');a[:]=(np.array([62,42,26.])*(.75+.5*y)[:,:,None])*(1+5*lam)
+    h,w=q.h,q.w;S=w/338;y=np.linspace(0,1,h)[:,None];a=np.zeros((h,w,3),'f');a[:]=(np.array([62,42,26.])*(.75+.5*y)[:,:,None])*(1+5*lam)
     r=np.random.default_rng(3)
     for i in range(26):
-        x,yy,s=r.random(3);c.circle(a,(int(x*w),int((.55+.42*yy)*h)),int(5+9*s),[(40,110,190),(70,150,210),(120,110,90)][i%3],-1)
-    a=c.GaussianBlur(a,(0,0),6);g=np.zeros((h,w),'f')
+        x,yy,s=r.random(3);c.circle(a,(int(x*w),int((.55+.42*yy)*h)),int((5+9*s)*S),[(40,110,190),(70,150,210),(120,110,90)][i%3],-1)
+    a=c.GaussianBlur(a,(0,0),6*S);g=np.zeros((h,w),'f')
+    if FIG['s']>0 or FIG['g']>0:
+        k=np.zeros((h,w),'f');X,Y,rr=int(.755*w),int(.27*h),int(.135*w)
+        c.ellipse(k,(X,Y),(rr,int(rr*1.12)),0,0,360,1,-1,c.LINE_AA);c.ellipse(k,(X,int(Y+rr*.75)),(int(rr*.82),int(rr*.75)),0,0,360,1,-1);c.ellipse(k,(X,int(Y+rr*3.5)),(int(rr*1.95),int(rr*2.4)),0,0,360,1,-1);c.rectangle(k,(X-int(rr*1.95),int(Y+rr*3.5)),(X+int(rr*1.95),h),1,-1)
+        hx,hy=int(.27*w),int(.50*h);c.line(k,(int(.16*w),h),(hx,hy+int(.05*h)),1,int(.085*w));c.ellipse(k,(hx,hy),(int(.050*w),int(.056*h)),0,0,360,1,-1)       # mano aperta sul vetro
+        for an,l in((-142,.13),(-112,.165),(-90,.175),(-68,.16),(-28,.125)):c.line(k,(hx,hy),(int(hx+l*w*cos(radians(an))),int(hy+l*w*sin(radians(an)))),1,int(.025*w),c.LINE_AA)
+        k=c.GaussianBlur(k,(0,0),1.3*S)[:,:,None]*FIG['s'];a=a*(1-k)+np.array([10,7,6.])*k
+        if FIG['g']>0:
+            e=np.zeros((h,w,3),'f')
+            for sx in(-1,1):c.rectangle(e,(int(X+sx*rr*.44-rr*.30),int(Y-rr*.16)),(int(X+sx*rr*.44+rr*.30),int(Y+rr*.20)),(255,232,196),-1)
+            a=a+(c.GaussianBlur(e,(0,0),1.6*S)*.95+c.GaussianBlur(e,(0,0),9*S)*.9)*FIG['g']
     for i in range(80):
-        x,s,p,l=r.random(4);v=.25+.9*s;yy=((p+t*v)%1.25-.12)*h;c.line(g,(int(x*w+3*sin(yy*.05+i)),int(yy)),(int(x*w),int(yy+14+46*l)),.35+.5*s,1+(i%3==0),c.LINE_AA)
+        x,s,p,l=r.random(4);v=.25+.9*s;yy=((p+t*v)%1.25-.12)*h;c.line(g,(int(x*w+3*S*sin(yy/S*.05+i)),int(yy)),(int(x*w),int(yy+(14+46*l)*S)),.35+.5*s,max(1,int((1+(i%3==0))*S)),c.LINE_AA)
     for i in range(160):
-        x,yy,s=r.random(3);c.circle(g,(int(x*w),int(yy*h)),1+int(2*s),.5,-1)
+        x,yy,s=r.random(3);c.circle(g,(int(x*w),int(yy*h)),max(1,int((1+int(2*s))*S*.8)),.5,-1,c.LINE_AA)
     return np.clip(a+g[:,:,None]*np.array([120,100,78.])*(1+2*lam),0,255).astype(np.uint8)
 def rendi(k,w,t=0,lam=0,figure=(),senza=(),extra=()):
     """figure: (punto a terra, funzione(canvas), altezza, tinta) ; extra: quad aggiunti al volo"""

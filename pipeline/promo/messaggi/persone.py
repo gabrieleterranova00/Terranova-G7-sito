@@ -43,11 +43,11 @@ def capelliL(k,x,y,r,gx=0,dietro=False):
     forma(k,p,c,.035)
     for a in(-.5,-.1,.35):q=skia.Path();q.moveTo(x+a*r,y+r*.98);q.lineTo(x+a*r+r*.16,y+r*1.34);q.lineTo(x+a*r+r*.34,y+r*.98);q.close();k.drawPath(q,P_(INK,.03));k.drawPath(q,P_(c))
 BLU=K(58,112,214);GIA=K(240,186,58)
-def luca_seduto(t,gx=0,gy=-.5,occhi=1,sop=.6,bocca=0,tel=True,luce=1):
+def luca_seduto(t,gx=0,gy=-.5,occhi=1,sop=.6,bocca=0,tel=True,luce=1,piedi=True):
     """seduto sul divano, di fronte: origine a terra"""
     def f(k):
         b=.006*sin(2.2*t)
-        for s in(-1,1):arto(k,[(s*.09,.50),(s*.19,.55),(s*.17,.03)]);arto(k,[(s*.17,.035),(s*.26,.03)],w=.06)
+        for s in(-1,1):arto(k,[(s*.09,.50),(s*.19,.55),(s*.17,.03 if piedi else .40)]);piedi and arto(k,[(s*.17,.035),(s*.26,.03)],w=.06)
         torso(k,0,.50,0,1.0+b,BLU)
         for s in(-1,1):arto(k,[(s*.17,.96+b),(s*.235,.83)],BLU,.10);arto(k,[(s*.235,.82),(s*.27,.70),(s*.07,.72)])
         if tel:
