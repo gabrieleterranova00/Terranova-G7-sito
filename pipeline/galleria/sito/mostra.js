@@ -86,33 +86,57 @@ async function avvia() {
   const battiti = []; let ascolta = true; { let x = 0; const b = (t) => { if (x) battiti.push(t - x); x = t; if (ascolta) requestAnimationFrame(b); }; requestAnimationFrame(b); }
   const [sala, puntiLupo, geo, tr, largaB] = await (async () => {
     const G = PEZZI.map((g) => g.n), imm = { luci: trama("luci.webp", { capovolta: false, mip: false }), luciB: trama("luci-sport.webp", { capovolta: false, mip: false }), luciLed: trama("luci-led.webp", { capovolta: false, mip: false }), pavimento: trama("pavimento.webp", { ripeti: true, aniso }), piume: trama("piume.webp", { aniso }), abeti: trama("abeti.webp", { colore: true, aniso: 2 }), maglia: trama("maglia.webp", { ripeti: true, aniso }), fessura: trama("fessura.webp", { mip: false }), chiarore: trama("chiarore.webp", { mip: false }), muro: trama("muro.webp", { ripeti: true, aniso }), parete: trama("parete.webp", { colore: true, aniso }), ricamo: trama("ricamo.webp", { capovolta: false, mip: false }) };
-    for (const n of G) imm[n] = trama(n + ".webp", { colore: true, aniso }); for (const n of G) imm["scena-" + n] = trama("scena-" + n + ".webp", { colore: true, aniso }); for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
+    for (const n of G) {
+      imm[n] = trama(n + ".webp", { colore: true, aniso });
+      imm["scena-" + n] = trama("scena-" + n + ".webp", { colore: true, aniso });
+      imm["fondo-" + n] = trama("fondo-" + n + ".webp", { mip: false });
+    }
+    for (const n of ["g7-filo", "g7-filo-blu", "lupo-filo"]) imm[n] = trama(n + ".webp", { colore: true, aniso });
     const k = Object.keys(imm), [s, l, gg, tt, lar] = await Promise.all([dati("padiglione"), dati("lupo"), Promise.all(G.map((n) => dati(n))), Promise.all(k.map((n) => imm[n])), dati("fessura-larga"), document.fonts.load('900 40px "Montserrat"'), document.fonts.load('italic 900 40px "Montserrat"'), document.fonts.load('600 40px "Crimson Text"')]);
     return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]])), lar];
   })();
 
   // ---------------------------------------------------------------- scena scura
   const scura = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 140);
-  const U = { ora: { value: 0 }, on: { value: new Array(N).fill(0) }, nebbia: { value: C("#060c17") }, fitta: { value: .014 }, luci: { value: tr.luci }, luciLed: { value: tr.luciLed }, led: { value: 1 }, fronte: { value: 12 }, mezzo: { value: PAD.x }, tinta: { value: PEZZI.map((g) => g.luce) }, parete: { value: 0 }, polso: { value: 0 }, polsoF: { value: 0 }, luciB: { value: tr.luciB }, faro: { value: [0, 0, 0] }, faroC: { value: [0, 1, 2].map(() => V(0, 0, 0)) } };   // faro: i tre capi accesi più vicini, per la luce fuori dai vetri
+  const U = { ora: { value: 0 }, on: { value: new Array(N).fill(0) }, nebbia: { value: C("#162941") }, fitta: { value: .017 }, luci: { value: tr.luci }, luciLed: { value: tr.luciLed }, led: { value: 1 }, fronte: { value: 12 }, mezzo: { value: PAD.x }, tinta: { value: PEZZI.map((g) => g.luce) }, parete: { value: 0 }, polso: { value: 0 }, polsoF: { value: 0 }, luciB: { value: tr.luciB }, faro: { value: [0, 0, 0] }, faroC: { value: [0, 1, 2].map(() => V(0, 0, 0)) } };   // faro: i tre capi accesi più vicini, per la luce fuori dai vetri
   const riflesso = { value: null }, matRif = { value: new T.Matrix4() };
   sala.clearGroups(); sala.addGroup(0, 24, 0); sala.addGroup(24, Infinity, 1);
   const mMuri = new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: `
-    varying vec2 vUv,vLuce; varying vec3 vP,vN; ${NEBBIA}${LUCI}${RUMORE}
+    varying vec2 vUv,vLuce; varying vec3 vP,vN; uniform float mezzo; ${NEBBIA}${LUCI}${RUMORE}
     void main(){ vec3 v=cameraPosition-vP; float d=length(v); v/=d; vec3 l=cotta(vLuce,vP.z); float tetto=step(.5,-vN.y)*step(${(PAD.h - .05).toFixed(2)},vP.y);
       float g=.8+.4*vago(vP.xz*2.+vP.yy*3.); vec3 c=vec3(.052,.058,.066)*g*l*1.25; float fr=pow(1.-abs(dot(v,normalize(vN))),4.);
       float gi=min(abs(fract(vP.x/2.3+.5)-.5)*2.3,abs(fract((vP.z-${PAD.z0})/2.35+.5)-.5)*2.35); c*=1.-tetto*.7*(1.-smoothstep(.004,.012+d*.001,gi));
-      c+=vec3(.010,.021,.042)*(.10+fr*.9)*(1.-tetto*.75)*smoothstep(.0,.1,led+.1); gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
+      // Scanalature del metallo e coste illuminate dei telai.
+      float pare=abs(vP.x)/mezzo, costa=smoothstep(.94,.99,pare);
+      float onda=cos(vUv.x*142.)*(1.-smoothstep(.012,.036,fwidth(vUv.x)));
+      float sede=abs(pare-${PAD.led / PAD.x})*mezzo;
+      vec3 acciaio=vec3(.014,.030,.057)*(.25+.75*led);
+      c+=acciaio*g*(.30+fr*.8+costa*(.60+.40*onda)+tetto*(.55*exp(-gi/.034)+1.85*exp(-sede/.24)*linee(vP.z)));
+      c+=vec3(.17,.36,.63)*costa*led*exp(-abs(vP.y-.078)/.025);
+      gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
   const RIFL = `uniform sampler2D riflesso; varying vec4 vR;
     vec3 specchio(vec2 sp,float ruvido,vec2 on){ vec3 s=vec3(0.); float w=0.;
       for(int i=0;i<6;i++){ float f=float(i)/5.; float k=1.-.6*f; vec2 q=sp+on+vec2(0.,-1.)*f*f*.11*(.35+ruvido); s+=textureLod(riflesso,q,ruvido*(2.6+f*2.6)+.4).rgb*k; w+=k; } return s/w; }`;
   const VPAV = `attribute vec2 uv1; varying vec2 vUv,vLuce; varying vec3 vP; varying vec4 vR; uniform mat4 matRif;
     void main(){vUv=uv;vLuce=uv1;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=matRif*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const mPav = new T.ShaderMaterial({ uniforms: { ...U, riflesso, matRif, pavimento: { value: tr.pavimento } }, vertexShader: VPAV, fragmentShader: `
-    varying vec2 vUv,vLuce; varying vec3 vP; uniform sampler2D pavimento; uniform float ora; ${NEBBIA}${LUCI}${RIFL}
+  const piedi = PEZZI.map((g) => new T.Vector2(g.x, g.z));
+  const mPav = new T.ShaderMaterial({ uniforms: { ...U, riflesso, matRif, piedi: { value: piedi }, pavimento: { value: tr.pavimento } }, vertexShader: VPAV, fragmentShader: `
+    varying vec2 vUv,vLuce; varying vec3 vP; uniform sampler2D pavimento; uniform vec2 piedi[6]; ${NEBBIA}${LUCI}${RIFL}
     void main(){ vec3 a=texture2D(pavimento,vP.xz/6.3).rgb, b=texture2D(pavimento,vP.xz/1.9+.4).rgb; vec3 v=cameraPosition-vP; float d=length(v); v/=d;
       float fr=.05+.95*pow(1.-max(v.y,0.),4.); vec2 las=vec2(vP.x/2.1+.5,(vP.z-${PAD.z0})/2.35); float giunto=min(abs(fract(las.x+.5)-.5)*2.1,abs(fract(las.y+.5)-.5)*2.35); float g=1.-smoothstep(.003,.009+d*.0011,giunto);
-      float tono=.86+.28*fract(sin(dot(floor(las),vec2(12.7,78.2)))*437.5); vec2 on=(vec2(a.b,b.b)-.5)*.016/(1.+d*.14); float ruv=(.42+.45*b.r+.25*a.r);
-      vec3 luce=cotta(vLuce,vP.z); vec3 c=vec3(.052,.056,.063)*tono*(.55+.95*b.r)*luce*1.3*(1.-g*.6)+specchio(vR.xy/vR.w,ruv,on)*fr*(.82+.3*b.r)*(1.-g*.55);
+      float tono=.86+.28*fract(sin(dot(floor(las),vec2(12.7,78.2)))*437.5); vec2 on=(vec2(a.b,b.b)-.5)*.012/(1.+d*.14); float ruv=.30+.37*b.r+.21*a.r;
+      vec3 luce=cotta(vLuce,vP.z); vec3 c=vec3(.052,.056,.063)*tono*(.55+.95*b.r)*luce*1.3*(1.-g*.6)+specchio(vR.xy/vR.w,ruv,on)*(.044+fr)*(.90+.3*b.r)*(1.-g*.55);
+      // Fili incassati ai lati del passaggio, oro chiaro nella seconda sala.
+      float x=abs(abs(vP.x)-1.12), aa=max(fwidth(vP.x),.002), lato=exp(-x/.14);
+      float filo=(1.-smoothstep(.004,.009+aa,x))*.012/(.012+aa);
+      // Ombra morbida sotto l'orlo sospeso, prima della luce incassata.
+      float om=12.;
+      for(int i=0;i<6;i++){ vec2 r=(vP.xz-piedi[i])*vec2(1.46,3.8); om=min(om,dot(r,r)); }
+      c*=1.-.52*exp(-om);
+      float guida=led*(.47+.53*linee(vP.z))*smoothstep(-79.,-70.,vP.z);
+      vec3 tintaVia=mix(vec3(.25,.55,.92),vec3(.89,.59,.29),smoothstep(30.,43.,-vP.z));
+      c+=vec3(.010,.021,.040)*led*tono*(.38+b.r)*(1.-g*.7);
+      c+=tintaVia*guida*(.37*filo+.055*lato*(.48+a.r)+.012*exp(-x/.62))*(1.-g*.36);
       gl_FragColor=vec4(conNebbia(c,d),1.); ${USCITA} }` });
   const corpo = new T.Mesh(sala, [mPav, mMuri]); corpo.frustumCulled = false; corpo.renderOrder = 5; scura.add(corpo);   // per ultima tra le cose piene: dove c'è già una maglia o uno schermo il telefono non la ricalcola
 
@@ -126,26 +150,111 @@ async function avvia() {
   const PN = { w: 2.7, h: 3.9, dietro: 1.25, y: 2.05 }, gPan = new T.PlaneGeometry(1, 1), pannelli = [], aloni = [], tuttiQ = Array.from({ length: N + 1 }, () => new T.Vector4()), tutteT = Array.from({ length: N + 1 }, () => V(0, 0, 0)), quadri = tuttiQ.slice(0, 4), tinte = tutteT.slice(0, 4);   // nei vetri si riflettono i quattro schermi più vicini davanti a te
   const mRetro = new T.MeshBasicMaterial({ color: 0x030507 });
   const alone = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const t = i / 12; g.addColorStop(t, `rgba(255,255,255,${(Math.pow(1 - t, 2.6)).toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-  // ogni capo ha il suo luogo: x, y = vento dei fiocchi; z = quanti; w = foschia; orizzonte in altezza (0 = basso)
-  const LUOGHI = { polo: { vento: [.03, -.10, .55, .25], oriz: .425, forza: 1.55 }, tshirt: { vento: [.42, -.07, .80, .55], oriz: .43, forza: 1.22, cupo: 2.1 }, maglione: { vento: [-.04, -.13, .75, .90], oriz: .475, forza: 1.38 }, oro: { vento: [.03, .035, .20, .08], oriz: .704, forza: 1.75 }, spalle: { vento: [-.12, -.16, .80, .60], oriz: .43, forza: 1.40 }, verticale: { vento: [.02, -.05, .55, .22], oriz: .29, forza: 1.30 } };
-  function pannello(q, yaw, w, h, centro, orlo, luce, i, g) {
-    const grp = new T.Group(); grp.position.copy(q); grp.rotation.y = yaw; const S = g && LUOGHI[g.n];
-    const m = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, fuoco: { value: 0 }, centro: { value: centro }, orlo: { value: orlo }, scena: { value: S ? tr["scena-" + g.n] : VUOTO }, vento: { value: S ? new T.Vector4(...S.vento) : new T.Vector4() }, oriz: { value: S ? S.oriz : 0 }, cupo: { value: S && S.cupo || 1 }, forza: { value: S ? S.forza : 1 } }, vertexShader: VSEMPLICE.replace("varying vec3 vP,vN;", "varying vec3 vP,vN,vO;").replace("vP=w.xyz;", "vP=w.xyz;vO=(cameraPosition-modelMatrix[3].xyz)*mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));"), fragmentShader: `
-      varying vec2 vUv; varying vec3 vP,vO; uniform float acc,fuoco,oriz,forza,cupo; uniform vec3 centro,orlo; uniform sampler2D scena; uniform vec4 vento; uniform float ora; ${NEBBIA}${RUMORE}
-      ${S ? `const vec2 MIS=vec2(${w.toFixed(2)},${h.toFixed(2)});
-      vec2 molle(vec2 x,vec2 l){ return l*x/(l+abs(x)); }
-      float neve(vec2 p,float n,float t){ p*=n; vec2 v=vento.xy*n*t; p-=v; vec2 i=floor(p),f=fract(p)-.5; float c=caso(i+n), e=caso(i.yx+n*1.7); vec2 o=vec2(c-.5,e-.5)*.62+vec2(sin(ora*.9+c*40.),0.)*.10; float r=length((f-o)*vec2(1.,1.-.25*abs(vento.x))); return smoothstep(.055+.05*e,.0,r)*step(1.-vento.z*.62,c); }` : ""}
-      void main(){ float o=min(min(vUv.x,1.-vUv.x)*${w.toFixed(1)},min(vUv.y,1.-vUv.y)*${h.toFixed(1)}), sf=1.-fuoco; vec3 c;
-      ${S ? `vec2 q=(vUv-.5)*MIS, occhio=(q-vO.xy)/max(vO.z,.4);                      // direzione dello sguardo attraverso lo schermo
-        float lato=smoothstep(.16,.46,abs(vUv.x-.5)), lontano=mix(smoothstep(0.,oriz,vUv.y),mix(1.,.55,lato),step(oriz,vUv.y));
-        vec2 z=q*.952+molle(occhio*lontano*.42,vec2(.10,.09))+vec2(0.,.02); vec2 u=z/(1.+.075*sf)/vec2(2.925,3.9)+.5; c=texture2D(scena,u,sf*5.).rgb;
-        float fo=vago(vec2(u.x*2.2-ora*.045,u.y*3.1+ora*.012))*.65+vago(vec2(u.x*5.1+ora*.06,u.y*7.))*.35; float fascia=exp(-pow((u.y-oriz-.03)/.13,2.)); vec3 alba=texture2D(scena,vec2(.5,oriz+.06),4.).rgb; c=mix(c,alba,fascia*vento.w*smoothstep(.38,.80,fo)*.62);
-        vec2 a1=q+occhio*.9, a2=q+occhio*.35, a3=q-occhio*.05; float t=ora; float fi=neve(a1,5.2,t*.55)*.45+neve(a2+7.,3.1,t*.8)*.7+neve(a3+3.,1.75,t*1.15)*.9; fi*=1.-sf; c+=alba*fi*.55+vec3(.10,.13,.17)*fi; c=pow(c,vec3(cupo))*forza*(.86+.14*smoothstep(.75,.2,length(vUv-.5)));` : `vec2 q=(vUv-vec2(.5,.54))*vec2(1.05,1.); float r=dot(q,q); c=mix(centro,orlo,smoothstep(.0,.36,r))*1.45;`}
-        float vetro=smoothstep(0.,.018,o); c=c*acc*vetro+vec3(.0030,.0052,.0092)*(.5+.9*vUv.y)*vetro; gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)*.6),1.); ${USCITA} }` });
+  // La foto è più larga della finestra. La corsa del raggio resta nel margine, anche di taglio.
+  const LUOGHI = { polo: 1.55, tshirt: 1.22, maglione: 1.38, oro: 1.75, spalle: 1.40, verticale: 1.30 };
+  function pannello(q, yaw, w, h, luce, i, g) {
+    const grp = new T.Group(); grp.position.copy(q); grp.rotation.y = yaw;
+    const m = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, fuoco: { value: 0 }, luogo: { value: i }, forza: { value: LUOGHI[g.n] },
+      scena: { value: tr["scena-" + g.n] }, fondo: { value: tr["fondo-" + g.n] }, sagoma: { value: tr[g.n] }, ombra: { value: new T.Vector2() }, bordo: { value: g.bordo } },
+      vertexShader: VSEMPLICE.replace("varying vec3 vP,vN;", "varying vec3 vP,vN,vO;").replace("vP=w.xyz;", "vP=w.xyz;vO=(cameraPosition-modelMatrix[3].xyz)*mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));"), fragmentShader: `
+      varying vec2 vUv; varying vec3 vP,vO; uniform float acc,fuoco,forza,ora; uniform int luogo;
+      uniform sampler2D scena,fondo,sagoma; uniform vec2 ombra; uniform vec3 bordo; ${NEBBIA}${RUMORE}
+      const vec2 MIS=vec2(${w.toFixed(2)},${h.toFixed(2)});
+      const int PASSI=${piccolo ? 4 : 7};
+      float fascia(float x,float r){ float d=x/r; return exp(-d*d); }
+      // Profondità dal vetro verso l'interno. Al primo incrocio interpola fra i due campioni.
+      float marcia(vec2 u,vec2 passo){
+        float prima=1.-textureLod(fondo,u,0.).r;
+        for(int j=1;j<=PASSI;j++){
+          float z=float(j)/float(PASSI), dopo=1.-textureLod(fondo,u+passo*z,0.).r-z;
+          if(dopo<=0.) return z+dopo/(max(prima-dopo,.00001)*float(PASSI));
+          prima=dopo;
+        }
+        return 1.;
+      }
+      float grani(vec2 p,float n,float soglia){
+        p*=n; vec2 i=floor(p), f=fract(p)-.5; float a=caso(i+n), b=caso(i.yx+n*1.7);
+        vec2 d=f-vec2(caso(i+3.1)-.5,b-.5)*.64;
+        return step(soglia,a)*(1.-smoothstep(.006,.052+.062*b,length(d)))*(.74+.26*sin(ora*1.15+a*42.));
+      }
+      vec3 anima(vec3 c,vec2 u,float z,vec2 vista){
+        float t=ora, x=u.x-.5, y=u.y;
+        vec3 gelo=vec3(.46,.79,1.), oro=vec3(1.,.61,.23);
+        if(luogo==0){
+          // Sul lago il fronte di luce segue le crepe chiare della foto.
+          float crepe=smoothstep(.04,.31,c.g)*(1.-smoothstep(.27,.43,y));
+          float onda=cos(28.*length(vec2(x*.55,y-.46))-t*1.06);
+          c+=gelo*crepe*smoothstep(.58,1.,onda)*.42;
+          float fo=vago(vec2(x*6.-t*.07,y*18.));
+          c=mix(c,gelo,fascia(y-.491-.04*fo,.076)*fo*z*.32);
+          float arco=.78+.052*sin(6.*x+t*.27)+.017*sin(14.*x-t*.21);
+          float velo=vago(vec2(x*17.+t*.14,y*2.));
+          c+=vec3(.08,.58,.65)*fascia(y-arco,.048+.09*velo)*(.024+.145*velo*velo);
+          c+=gelo*grani(u*vec2(1.,1.33),29.,.75)*smoothstep(.66,.84,y)*.48;
+        }else if(luogo==1){
+          // Neve di traverso, raccolta sulle due creste.
+          float scia=vago(vec2(9.*x-t*.86,86.*y+6.*x));
+          float cresta=fascia(y-.47+.058*cos(7.*x),.046)+fascia(y-.36-.12*x,.034);
+          float sole=fascia(length(vec2(x,(y-.635)*1.32)),.32);
+          c=c*c*(.91+.14*sole)+vec3(1.,.92,.81)*sole*(.23+.14*sin(t*.71));
+          c+=vec3(.78,.89,1.)*cresta*scia*scia*.50;
+        }else if(luogo==2){
+          // Due banchi fra gli abeti. I fiocchi vicini passano davanti ai rami.
+          float a=vago(u*vec2(4.,13.)+vec2(t*.06,0.)), b=vago(u*vec2(8.,22.)-vec2(t*.11,0.));
+          float fo=a*fascia(y-.58,.15)*smoothstep(.62,.95,z)+b*fascia(y-.435,.085)*.66;
+          c=mix(c,vec3(.54,.75,.93),fo*.46);
+          float neve=grani((u+vista*.48+vec2(.011,.046)*t)*vec2(1.,1.33),17.,.49)*z;
+          neve+=grani((u-vista*.44+vec2(-.019,.087)*t)*vec2(1.,1.33),7.8,.51)*.94;
+          c+=vec3(.74,.90,1.)*neve;
+        }else if(luogo==3){
+          // Impulso dal punto di fuga del marmo verso il bordo.
+          vec2 v=vec2(x,(y-.704)*1.33); float r=length(v);
+          float vena=smoothstep(.055,.34,c.r)*smoothstep(.01,.14,c.r-c.b);
+          float onda=smoothstep(.52,1.,cos(20.*r-1.42*t));
+          c+=oro*vena*onda*1.1+oro*grani((u-vista*.2-vec2(.009,.021)*t)*vec2(1.,1.33),14.,.68)*.48;
+        }else if(luogo==4){
+          float fari=fascia(y-.485-abs(x)*.39,.092)*smoothstep(.32,.89,c.r);
+          float rif=fascia(abs(x)-.15-(.41-y)*.51,.115)*(1.-smoothstep(.30,.42,y));
+          float stria=vago(vec2(12.*x,68.*y+t*1.6));
+          c+=vec3(.82,.93,1.)*(fari*(.20+.18*sin(t*.8)) + rif*stria*(.28+.24*sin(y*49.+t*1.7)));
+          c+=gelo*fascia(y-.389,.052)*vago(vec2(x*8.+t*.36,y*34.))*.28;
+        }else{
+          float r=(x+.058*sin(t*.46)*(1.-y))/(1.10-y);
+          float raggi=fascia(abs(r)-.32,.08)+.6*fascia(abs(r)-.59,.05);
+          c+=vec3(1.,.74,.44)*raggi*smoothstep(.3,.89,y)*.22;
+          c+=oro*grani((u-vista*.34-vec2(.004,.054)*t)*vec2(1.,1.33),12.,.55)*smoothstep(.24,.42,y)*.86;
+        }
+        return c;
+      }
+      void main(){
+        vec2 q=(vUv-.5)*MIS, lim=MIS*.5-abs(q); float o=min(lim.x,lim.y), sf=1.-fuoco;
+        vec3 c=vec3(.004,.008,.016)+bordo*(.024*fascia(o,.32)+.078*fascia(o-.027,.011)+.012*vUv.y);
+        if(acc>.0001){
+          vec2 base=q*.904/(vec2(2.925,3.9)*(1.+.055*sf))+.5;
+          vec2 v=(q-vO.xy)/max(vO.z,.5), raggio=vec2(.094,.052)*v/sqrt(.11+v*v);
+          vec2 da=base-raggio*.20;
+          // Nel riflesso sfocato basta una sola lettura della profondità.
+          bool diretto=cameraPosition.y>0.;
+          float z=diretto?marcia(da,raggio):1.-textureLod(fondo,base,0.).r;
+          vec2 u=da+raggio*z;
+          if(luogo==5 && diretto){
+            float acqua=1.-smoothstep(.18,.295,u.y);
+            u+=vec2(.0028*sin(144.*u.y+ora*1.13+u.x*9.),.0019*sin(211.*u.y-ora*.94+u.x*16.))*acqua;
+          }
+          // Impronta stabile: nessun salto di mip fra due passi del raggio.
+          float sfoca=exp2(sf*5.);
+          vec3 foto=textureGrad(scena,u,dFdx(base)*sfoca,dFdy(base)*sfoca).rgb;
+          if(diretto) foto=mix(foto,anima(foto,u,z,raggio),fuoco);
+          c=mix(c,foto*forza*(1.-.14*smoothstep(.24,.72,length(vUv-.5))),acc);
+          vec2 uvO=(q+vec2(.055,.09-ombra.y))/vec2(ombra.x,${ALTO.toFixed(2)})+.5;
+          float om=textureLod(sagoma,uvO,6.).a*(1.-smoothstep(.44,.55,max(abs(uvO.x-.5),abs(uvO.y-.5))));
+          c*=1.-.36*om;
+        }
+        gl_FragColor=vec4(conNebbia(c*smoothstep(0.,.018,o),distance(vP,cameraPosition)*.6),1.); ${USCITA} }` });
     const pan = new T.Mesh(gPan, m), re = new T.Mesh(new T.BoxGeometry(w + .10, h + .10, .09), mRetro); pan.scale.set(w, h, 1); re.position.z = -.055; grp.add(pan, re); scura.add(grp); pannelli.push(m); tuttiQ[i].set(q.x, q.y, q.z, w / 2);
     const al = new T.Sprite(new T.SpriteMaterial({ map: alone, color: luce.clone(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); al.position.copy(q).add(V(Math.sin(yaw) * .3, 0, Math.cos(yaw) * .3)); al.scale.set(w * 2.7, h * 1.9, 1); al.renderOrder = 3; scura.add(al); aloni.push(al.material);
   }
-  PEZZI.forEach((g, i) => pannello(V(g.x, PN.y, g.z).addScaledVector(versore(g), -PN.dietro), g.yaw, PN.w, PN.h, g.centro, g.orlo, g.luce, i, g));
+  PEZZI.forEach((g, i) => pannello(V(g.x, PN.y, g.z).addScaledVector(versore(g), -PN.dietro), g.yaw, PN.w, PN.h, g.luce, i, g));
   // ---------------------------------------------------------------- lo schermo in fondo, largo quanto la sala: orizzonte di ghiaccio e, sopra, l'apertura del sito
   const PARETE = { z: PAD.z1 + .35, w: 8.7, h: 4.16, y: 2.14 }, PEDANA = { h: .15, p: .62, z: PARETE.z + 2.05 };
   const tela = document.createElement("canvas"), segniT = new T.CanvasTexture(tela); segniT.premultiplyAlpha = true; segniT.minFilter = T.LinearMipmapLinearFilter; segniT.anisotropy = aniso; let pittore = null, dipinto = "", dipintoOra = -1;
@@ -191,23 +300,23 @@ async function avvia() {
   const fasci = PEZZI.map(() => { const o = new T.Mesh(gPan, new T.MeshBasicMaterial({ map: mFascio, color: C("#a9d4ff"), blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); o.renderOrder = 2; o.visible = false; scura.add(o); return o; });
 
   // notte fuori: cielo, neve, abeti
-  const NOTTE = `const vec3 oriz=vec3(.031,.069,.143); uniform float mezzo;
+  const NOTTE = `const vec3 oriz=vec3(.049,.109,.204); uniform float mezzo;
     vec3 volta(vec3 d){ float y=max(d.y,0.); vec3 c=mix(oriz,vec3(.0075,.018,.047),smoothstep(0.,.55,y)); float n=vago(d.xz/(y+.22)*1.3)*.6+vago(d.xz/(y+.22)*3.1)*.4; c*=.80+.55*smoothstep(.35,.8,n); vec3 l=normalize(vec3(-.55,.42,-1.)); float m=max(dot(d,l),0.); return c+vec3(.10,.17,.28)*(pow(m,14.)*.35+pow(m,120.)*.5); }`;
   const volta = new T.Mesh(new T.SphereGeometry(80, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: U, vertexShader: `varying vec3 vD; void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec3 vD; ${RUMORE}${NOTTE} void main(){ gl_FragColor=vec4(volta(normalize(vD)),1.); ${USCITA} }` })); volta.renderOrder = -2; volta.frustumCulled = false; scura.add(volta);
   const CHIARORE = `uniform float led,fronte,parete,faro[3]; uniform vec3 faroC[3];
     vec3 chiarore(float z){ vec3 c=vec3(.60,.80,1.)*led*smoothstep(fronte-3.,fronte+1.,z)*.75; for(int i=0;i<3;i++){ float d=(z-faro[i])/4.2; c+=faroC[i]*exp(-d*d); } float e=(z-(${(PAD.z1 + 2).toFixed(1)}))/5.; return c+vec3(.42,.62,.85)*parete*exp(-e*e)*1.2; }`;
   const neve = new T.Mesh(new T.PlaneGeometry(150, 210), new T.ShaderMaterial({ uniforms: U, vertexShader: VSEMPLICE, fragmentShader: `varying vec3 vP; ${RUMORE}${NOTTE}${CHIARORE}
     void main(){ float d=distance(vP,cameraPosition), l=max(abs(vP.x)-mezzo,0.); vec2 q=vP.xz; float e=.35, h=vago(q*.35)*1.4+vago(q*1.1)*.45, hx=vago((q+vec2(e,0.))*.35)*1.4+vago((q+vec2(e,0.))*1.1)*.45; float om=clamp(.62+(h-hx)*1.5,.18,1.3);
-      vec3 c=vec3(.070,.132,.240)*om+chiarore(vP.z)*(exp(-l/1.3)*.30+exp(-l/4.5)*.07)*(.55+.45*om); c+=vec3(.5,.7,1.)*step(.992,caso(floor(q*46.)))*exp(-d*.16)*.18; gl_FragColor=vec4(mix(oriz,c,exp(-max(d-6.,0.)*.030)),1.); ${USCITA} }` })); neve.rotation.x = -Math.PI / 2; neve.position.set(0, -.16, -44); scura.add(neve);
+      vec3 c=vec3(.113,.195,.315)*om+chiarore(vP.z)*(exp(-l/1.3)*.30+exp(-l/4.5)*.07)*(.55+.45*om); c+=vec3(.5,.7,1.)*step(.992,caso(floor(q*46.)))*exp(-d*.16)*.18; gl_FragColor=vec4(mix(oriz,c,exp(-max(d-6.,0.)*.030)),1.); ${USCITA} }` })); neve.rotation.x = -Math.PI / 2; neve.position.set(0, -.16, -44); scura.add(neve);
   const bosco = (() => {
     let s = 41; const c = () => (s = (s * 16807) % 2147483647) / 2147483647, P = [], meta = piccolo ? 210 : 330; let giri = 0;
-    while (P.length < meta && giri++ < 16000) { const l = c() < .5 ? -1 : 1, fondo = c() < .16, q = fondo ? [(c() - .5) * 34, PAD.z1 - 7 - c() * 20] : [l * (6.2 + 24 * Math.pow(c(), 1.5)), 13 - c() * 112]; const h = 3.6 + 4.2 * c() + .09 * Math.abs(q[0]); if (P.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 1.5 + .13 * h)) continue; P.push([q[0], q[1], h, Math.floor(c() * 4) + (c() < .5 ? .5 : 0), fondo ? 1 : 0]); }
+    while (P.length < meta && giri++ < 16000) { const l = c() < .5 ? -1 : 1, fondo = c() < .16, q = fondo ? [(c() - .5) * 34, PAD.z1 - 7 - c() * 20] : [l * (2.5 + 24 * Math.pow(c(), 1.5)), 13 - c() * 112]; const h = 3.6 + 4.2 * c() + .09 * Math.abs(q[0]); if (P.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 1.5 + .13 * h)) continue; P.push([q[0], q[1], h, Math.floor(c() * 4) + (c() < .5 ? .5 : 0), fondo ? 1 : 0]); }
     const g = new T.InstancedBufferGeometry(), b = new T.PlaneGeometry(1, 1); g.index = b.index; g.setAttribute("position", b.attributes.position); g.setAttribute("uv", b.attributes.uv); g.setAttribute("a", new T.InstancedBufferAttribute(new Float32Array(P.flatMap((p) => p.slice(0, 4))), 4)); g.setAttribute("f", new T.InstancedBufferAttribute(new Float32Array(P.map((p) => p[4])), 1)); g.instanceCount = P.length;
     const m = new T.ShaderMaterial({ alphaToCoverage: true, side: T.DoubleSide, uniforms: { ...U, t: { value: tr.abeti } }, vertexShader: `attribute vec4 a; attribute float f; varying vec2 vUv; varying vec3 vP; varying float vT; uniform float mezzo;
       void main(){ vec3 p=vec3(a.x+sign(a.x)*mezzo*(1.-f),-.30,a.y); vec2 v=normalize(cameraPosition.xz-p.xz+1e-3); float w=a.z*.515, sp=step(.4,fract(a.w)); p+=vec3(v.y,0.,-v.x)*position.x*w; p.y+=uv.y*a.z*1.03; vUv=vec2((floor(a.w)+mix(uv.x,1.-uv.x,sp))*.25,uv.y); vP=p; vT=.62+.5*fract(a.x*7.3+a.y); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, fragmentShader: `
       varying vec2 vUv; varying vec3 vP; varying float vT; uniform sampler2D t; ${RUMORE}${NOTTE}${CHIARORE}
       void main(){ vec4 q=texture2D(t,vUv); float a=clamp((q.a-.42)/max(fwidth(q.a),.02)+.5,0.,1.); if(a<.3) discard; float d=distance(vP,cameraPosition), l=max(abs(vP.x)-mezzo,0.);
-        vec3 c=q.rgb*vT*(vec3(.62,.78,1.)*.50+chiarore(vP.z)*exp(-l/3.2)*exp(-max(vP.y,0.)/3.4)*1.5); gl_FragColor=vec4(mix(oriz*.92,c,exp(-max(d-4.,0.)*.036)),a); ${USCITA} }` });
+        vec3 c=q.rgb*vT*(vec3(.62,.78,1.)*.83+chiarore(vP.z)*exp(-l/3.2)*exp(-max(vP.y,0.)/3.4)*1.5); gl_FragColor=vec4(mix(oriz*.92,c,exp(-max(d-5.,0.)*.025)),a); ${USCITA} }` });
     const o = new T.Mesh(g, m); o.frustumCulled = false; scura.add(o); return o;
   })();
   const fiocchi = (() => {
@@ -215,7 +324,7 @@ async function avvia() {
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("d", new T.BufferAttribute(a, 4));
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, px: { value: 1 } }, vertexShader: `attribute vec4 d; varying float vA; varying vec3 vC; uniform float ora,px,mezzo; ${CHIARORE}
       void main(){ float l=d.x<.5?-1.:1., x=fract(d.x*2.); vec3 p; p.x=l*(mezzo+.35+11.*x*x)+sin(ora*.5+d.w*40.)*.22; p.y=mod(d.y*8.4-ora*(.42+.34*d.w),8.4)-.2; float z0=cameraPosition.z+1.; p.z=z0-mod(z0-d.z*34.+ora*.12,34.)+cos(ora*.37+d.w*23.)*.2;
-        vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z; vA=smoothstep(.6,2.2,z)*smoothstep(33.,18.,z)*(.45+.55*d.w); vC=vec3(.24,.35,.52)+chiarore(p.z)*exp(-(abs(p.x)-mezzo)/2.6)*.55; gl_PointSize=clamp(px*(.024+.034*d.w*d.w)/z,1.3,20.); }`, fragmentShader: `varying float vA; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC,vA*smoothstep(.5,.12,r)); ${USCITA} }` });
+        vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z; vA=smoothstep(.6,2.2,z)*smoothstep(33.,18.,z)*(.45+.55*d.w); vC=vec3(.43,.58,.77)+chiarore(p.z)*exp(-(abs(p.x)-mezzo)/2.6)*.55; gl_PointSize=clamp(px*(.024+.034*d.w*d.w)/z,1.3,20.); }`, fragmentShader: `varying float vA; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC,vA*smoothstep(.5,.12,r)); ${USCITA} }` });
     const p = new T.Points(g, m); p.frustumCulled = false; p.renderOrder = 0; scura.add(p); return m;
   })();
 
@@ -229,7 +338,7 @@ async function avvia() {
       vec3 lume=vec3(.045,.082,.150)+chiarore(vP.z)*mix(.46,.70,q.y)*.62; vec3 br=b.g*b.g*lume*1.35+b.g*lume*.22+vec3(.35,.62,1.)*vivo*.5;
       vec3 R=reflect(v,N), rif=vec3(0.); for(int k=0;k<4;k++){ float t=(quadri[k].z-vP.z)/min(R.z,-1e-3); vec3 h=vP+R*t; float m=.10+t*.030; rif+=tinte[k]*.50*step(0.,t)*smoothstep(quadri[k].w+m,quadri[k].w-m,abs(h.x-quadri[k].x))*smoothstep(1.95+m,1.95-m,abs(h.y-quadri[k].y)); }
       if(R.y>.001){ float t=(${(PAD.h - .04).toFixed(2)}-vP.y)/R.y; vec3 h=vP+R*t; float m=.03+t*.010; rif+=vec3(.62,.84,1.1)*led*smoothstep(fronte-1.,fronte,h.z)*smoothstep(.022+m,.0,abs(abs(h.x)-${PAD.led}*mezzo/${PAD.x}))*step(${PAD.z1.toFixed(2)},h.z); }
-      float F=.045+.955*pow(1.-abs(dot(v,N)),4.5); float a=clamp(op*.90+F*.42*(1.-op)+.04,0.,1.); vec3 c=br*op+rif*min(F,.55)*(1.-op*.75)+vec3(.0016,.003,.006)*(1.-op); float fo=exp(-d*fitta*.7); gl_FragColor=vec4(c*fo+nebbia*(1.-fo)*a,a); ${USCITA} }` });
+      float F=.045+.955*pow(1.-abs(dot(v,N)),4.5); float a=clamp(op*.80+F*.30*(1.-op)+.04,0.,1.); vec3 c=br*op+rif*min(F,.55)*(1.-op*.75)+vec3(.0016,.003,.006)*(1.-op); float fo=exp(-d*fitta*.7); gl_FragColor=vec4(c*fo+nebbia*(1.-fo)*a,a); ${USCITA} }` });
   const vetri = [-1, 1].map((l) => { const o = new T.Mesh(new T.PlaneGeometry(PAD.z0 - PAD.z1, PAD.h), mVetro); o.rotation.y = -l * Math.PI / 2; o.position.set(l * PAD.x, PAD.h / 2, (PAD.z0 + PAD.z1) / 2); o.renderOrder = 1; o.frustumCulled = false; scura.add(o); return o; });
   const vetroF = new T.Mesh(new T.PlaneGeometry(PAD.x * 2, PAD.h), mVetro); vetroF.position.set(0, PAD.h / 2, PAD.z1); vetroF.renderOrder = 1; scura.add(vetroF);
 
@@ -246,8 +355,11 @@ async function avvia() {
         if(dove.w>.5&&l.x>-.1&&l.x<1.1&&l.y>-.1&&l.y<1.1){ vec4 q=texture2D(logo,l); float o=texture2D(logo,l+vec2(-.010,.014),2.5).a; filo=smoothstep(.25,.75,q.a); alb*=1.-.62*o*(1.-filo);
           float lu=dot(q.rgb,vec3(.3,.6,.1)); vec2 gr=vec2(dFdx(lu),dFdy(lu)); alb=mix(alb,q.rgb*(.62+.75*lu),filo); N=normalize(mix(N,normalize(N+dx*(lu-.55)*.9),filo)); }
         vec3 L=normalize(chiave-vP), H=normalize(L+Vv); float dif=max(0.,(dot(N,L)+.22)/1.22), nv=max(dot(N,Vv),0.);
-        float taglio=smoothstep(.10,.95,1.-dot(N,avanti)), lustro=pow(max(dot(N,H),0.),mix(9.,26.,filo))*mix(.028,.30,filo);
-        vec3 c=alb*(cLuce*dif*1.55+amb*mix(cLuce,cBordo,.5))+lustro*cLuce+cBordo*taglio*(.05+alb*.9)*1.5+cBordo*pow(1.-nv,3.)*.10;
+        float piega=clamp(1.-dot(N,avanti),0.,1.), taglio=smoothstep(.46,.96,piega), lustro=pow(max(dot(N,H),0.),mix(9.,26.,filo))*mix(.028,.30,filo);
+        // Riflesso radente sui fili, luce diffusa dello schermo sui fianchi.
+        float costa=pow(1.-clamp(nv,0.,1.),5.), fianco=smoothstep(.16,.50,abs(vUv.x-.5));
+        vec3 c=alb*(cLuce*dif*1.55+amb*mix(cLuce,cBordo,.5))+lustro*cLuce;
+        c+=cBordo*((.047+.95*alb)*taglio+.17*costa+(.035+.38*alb)*(.66*piega+.52*fianco)*(1.-filo));
         if(kProi>.001){ vec2 pr=(vUv-dProi.xy)*vec2(rap,1.)/dProi.zw+.5; if(all(greaterThan(pr,vec2(0.)))&&all(lessThan(pr,vec2(1.)))){ float s=texture2D(proi,pr).a, ab=texture2D(proi,pr,4.).a; c+=vec3(.86,.94,1.)*(s*(.30+.85*tx.b)*(.45+.75*dif)+ab*.05)*kProi; } }
         gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)*.6),a); ${USCITA} }` });
     const o = new T.Mesh(geo[n], m); o.scale.setScalar(ALTO); o.renderOrder = 2; return o;
@@ -265,7 +377,7 @@ async function avvia() {
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("d", new T.BufferAttribute(a, 4));
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, px: { value: 1 } }, vertexShader: `attribute vec4 d; varying float vA; varying vec3 vC; uniform float ora,px; uniform float faro[3]; uniform vec3 faroC[3];
       void main(){ vec3 p=d.xyz; float f=d.w*6.283, z0=cameraPosition.z+1.; p.z=z0-mod(z0+d.z,30.); p+=vec3(sin(ora*.13+f*3.),sin(ora*.17+f*5.),cos(ora*.11+f*7.))*.35; vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; float z=-v.z;
-        vC=vec3(0.); for(int i=0;i<3;i++){ float q=(p.z+.5-faro[i])/3.2; vC+=faroC[i]*.8*exp(-q*q); }
+        vC=vec3(.072,.129,.19); for(int i=0;i<3;i++){ float q=(p.z+.5-faro[i])/3.2; vC+=faroC[i]*.8*exp(-q*q); }
         vA=smoothstep(.9,2.4,z)*smoothstep(15.,5.,z)*(.35+.65*fract(d.w*17.)); gl_PointSize=clamp(px*(.012+.014*fract(d.w*31.))/z,1.,14.); }`, fragmentShader: `varying float vA; varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vC*vA*.8*smoothstep(.5,.05,r),1.); ${USCITA} }` });
     const p = new T.Points(g, m); p.frustumCulled = false; p.renderOrder = 4; scura.add(p); return m;
   })();
@@ -321,9 +433,23 @@ async function avvia() {
         float z=0., zp=0., hp=s0+LAB, k=1.; bool preso=false;
         if(s0<length(sl)*SP+.004) for(int i=1;i<=13;i++){ float f=float(i)/13.; z=SP*f*sqrt(f); k=bordo(q+sl*z)+smusso(z); if(k<0.){ z=mix(zp,z,clamp(hp/(hp-k),0.,1.)); preso=true; break; } zp=z; hp=k; }
         vec2 P=q+sl*z; float sP=bordo(P); vec2 g=vec2(bordo(P+h.xy)-sP,bordo(P+h.yx)-sP); g/=length(g)+1e-4; vec2 g2=g*g;
-        // taglio nello spessore: più chiaro verso la luce, un filo acceso sullo spigolo smussato
+        // Il bordo del taglio resta in pietra a porta chiusa.
         vec3 t1=texture2D(muro,vec2(z,P.y)/1.1).rgb, t2=texture2D(muro,vec2(P.x,z)/1.1).rgb; float tl=dot(vec2(t1.r,t2.r),g2); float pr=z/SP, lab=1.-smoothstep(LAB*.35,LAB*1.15,z);
-        vec3 lato=mix(gh,chiaro,.25+.5*pr)*tl*tl*2.6*(.20+.95*pr*pr+.42*lab)*acceso+chiaro*(exp(-pow((z-LAB*.75)/(LAB*.55),2.))*.55)*acceso;
+        float spigolo=(z-LAB*.75)/(LAB*.55);
+        vec3 lato=mix(gh,chiaro,.25+.5*pr)*tl*tl*2.6*(.20+.95*pr*pr+.42*lab)*acceso+chiaro*exp(-spigolo*spigolo)*.55*acceso;
+        if(preso && apre>0.){
+          // Due labbri lucidi, strati traslucidi e piccole fratture dentro il ghiaccio.
+          vec2 fibre=P*vec2(16.,21.)+vec2(z*12.,-z*8.);
+          float grana=vago(fibre), vena=abs(vago(fibre*2.3)+.26*grana-.61);
+          float crepa=1.-smoothstep(.003,.032,vena);
+          float vetta=clamp(dot(g,vec2(-.64,.77))+.6*(grana-.5),0.,1.);
+          float strato=pr+.22*(tl-.56)+.055*(grana-.5);
+          float coste=exp(-abs(strato-.14)/.021)+exp(-abs(strato-.94)/.027);
+          vec3 ghiaccio=mix(vec3(.016,.064,.16),vec3(.21,.60,.92),pr*pr)*(.53+.84*grana);
+          ghiaccio+=vec3(.12,.48,.83)*exp(-abs(strato-.76)/.15)*(.30+.54*vetta);
+          ghiaccio+=vec3(.72,.94,1.)*(coste*(.44+vetta)+lab*(.12+vetta*vetta)+crepa*(.055+.16*pr));
+          lato=mix(lato,ghiaccio*acceso,smoothstep(0.,.042,apre));
+        }
         // oltre il taglio: prima luce piena con i tratti del lupo in pietra scura, poi si dirada dal centro
         vec2 B=q+sl*SP; float sB=bordo(B); vec2 Bt=q+sl*SP*.45; vec2 ut=Bt/1.33473+.5; float occ=exp(-dot(vec2(abs(Bt.x)-.125,Bt.y-.045)/vec2(.105,.085),vec2(abs(Bt.x)-.125,Bt.y-.045)/vec2(.105,.085))), naso=exp(-dot(vec2(Bt.x,Bt.y+.235)/vec2(.12,.13),vec2(Bt.x,Bt.y+.235)/vec2(.12,.13)));
         float via=smoothstep(0.,1.,clamp(ritira*2.1-1.1*max(occ,naso*.62),0.,1.))*.034, tr=(texture2D(fessura,clamp(ut,0.,1.)).b-.5)*.12+via, at=max(fwidth(tr),.0008), aperto=smoothstep(-at,at,tr);
@@ -444,7 +570,7 @@ async function avvia() {
   const piena = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, piccolo ? 2.5 : 2); let ris = piena;   // nitidezza piena; si abbassa solo se serve davvero (vedi in fondo)
 
   // testi: ogni parola sale dalla sua riga
-  const sez = $$("main section").map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2):not(.solo-piatto):not(.tocca)", s), v: 0, su: 1 }; });
+  const sez = $$("main section").map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2,.solo-piatto,.vetrina,.azioni)", s), v: 0, su: 1 }; });
   function testi(p, dt) {
     for (const q of sez) {
       const dentro = p >= q.da && p < q.a; q.v = clamp(q.v + (dentro ? dt / .95 : -dt / .38)); if (dentro) q.su = 1; else if (p >= q.a) q.su = -1; if (!dentro && p < q.da) q.su = 1;
@@ -453,7 +579,89 @@ async function avvia() {
       q.altri.forEach((b, i) => { const t = clamp(q.v * 1.7 - .35 - i * .15), e = 1 - Math.pow(1 - t, 3); b.style.opacity = e; b.style.transform = `translateY(${((1 - e) * 16).toFixed(1)}px)`; });
     }
   }
-  const tocco = $$(".tocca").map((e) => { const q = { e, su: 0, k: 0 }; for (const n of ["pointerenter", "pointerdown", "focus"]) e.addEventListener(n, () => { q.su = 1; }); for (const n of ["pointerleave", "pointercancel", "blur"]) e.addEventListener(n, () => { q.su = 0; }); return q; });
+  // I link originali restano la destinazione. Il primo tocco sceglie soltanto.
+  const scelta = sez[11], zona = scelta.s, cornice = $(".cornice", zona), nome = $(".nome", zona), conferma = $(".seleziona", zona);
+  const azioni = $(".azioni", zona), etichetta = $(".conferma", zona), cursore = { i: 0, x: 0, v: 0 };
+  const tocco = $$(".tocca", zona).map((link, i) => {
+    const e = document.createElement("button"), q = { e, link, su: 0, k: i === 0 ? 1 : 0 };
+    e.className = "capo-fila"; e.type = "button"; e.setAttribute("aria-label", PEZZI[i].nome);
+    e.addEventListener("click", () => scegli(i)); link.after(e);
+    for (const n of ["pointerenter", "pointerdown", "focus"]) e.addEventListener(n, () => { q.su = 1; });
+    for (const n of ["pointerleave", "pointercancel", "blur"]) e.addEventListener(n, () => { q.su = 0; });
+    return q;
+  });
+  function scegli(i) {
+    cursore.i = (i + N) % N;
+    const g = PEZZI[cursore.i];
+    nome.textContent = g.nome; zona.classList.toggle("sportiva", !!g.sport);
+    conferma.setAttribute("aria-label", "Seleziona " + g.nome);
+    tocco.forEach((q, k) => q.e.setAttribute("aria-pressed", k === cursore.i));
+  }
+  scegli(0);
+  $(".indietro", zona).addEventListener("click", () => scegli(cursore.i - 1));
+  $(".avanti", zona).addEventListener("click", () => scegli(cursore.i + 1));
+  conferma.addEventListener("click", () => {
+    const i = cursore.i;
+    if (window.dispatchEvent(new CustomEvent("sf-scegli", { detail: { capo: PEZZI[i].n }, cancelable: true }))) tocco[i].link.click();
+  });
+  addEventListener("keydown", (e) => {
+    if (!scelta.vis || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); scegli(cursore.i + (e.key === "ArrowRight" ? 1 : -1));
+    if (document.activeElement?.classList.contains("capo-fila")) tocco[cursore.i].e.focus({ preventScroll: true });
+  });
+  // Lascia al browser il gesto verticale. Dopo una strisciata ignora l'eventuale clic sintetico.
+  let inizio = null, strisciata = false;
+  addEventListener("pointerdown", (e) => {
+    strisciata = false;
+    inizio = scelta.vis && e.isPrimary && !e.target.closest("header, a") ? e : null;
+  }, { passive: true });
+  addEventListener("pointercancel", () => { inizio = null; }, { passive: true });
+  addEventListener("pointerup", (e) => {
+    if (!inizio || e.pointerId !== inizio.pointerId) return;
+    const dx = e.clientX - inizio.clientX, dy = e.clientY - inizio.clientY; inizio = null;
+    if (scelta.vis && Math.abs(dx) > Math.max(32, Math.abs(dy) * 1.4)) {
+      strisciata = true; scegli(cursore.i - Math.sign(dx));
+    }
+  }, { passive: true });
+  zona.addEventListener("click", (e) => {
+    if (strisciata && e.detail > 0) { e.preventDefault(); e.stopPropagation(); strisciata = false; }
+  }, true);
+
+  const px = (n) => n.toFixed(2) + "px";
+  function rettangolo(e, x, y, w, h) {
+    e.style.transform = `translate3d(${px(x - w / 2)},${px(y - h / 2)},0)`;
+    e.style.width = px(w); e.style.height = px(h);
+  }
+  function inquadra(dt, passo, m) {
+    // Molla in unità di capo, indipendente dalle dimensioni della pagina.
+    for (let t = Math.min(dt, 1); t > 0; t -= .012) {
+      const h = Math.min(t, .012);
+      cursore.v += (210 * (cursore.i - cursore.x) - 23 * cursore.v) * h;
+      cursore.x += cursore.v * h;
+    }
+    const progetto = (x, y, z) => {
+      const v = V(x, y, z).project(cam); return [(1 + v.x) * largo / 2, (1 - v.y) * alto / 2];
+    };
+    const h = m * .97, y = PEDANA.h + .135 + m * .47, z = PEDANA.z + .16;
+    let sotto = 0;
+    tocco.forEach((q, i) => {
+      const x = (i - 2.5) * passo;
+      const [a, b] = progetto(x - passo / 2, y + h / 2, z), [c, d] = progetto(x + passo / 2, y - h / 2, z);
+      rettangolo(q.e, (a + c) / 2, (b + d) / 2, c - a, d - b);
+      sotto = Math.max(sotto, d);
+    });
+    const x = (cursore.x - 2.5) * passo;
+    const [a, b] = progetto(x - passo * .536, y + h / 2, z), [c, d] = progetto(x + passo * .536, y - h / 2, z);
+    rettangolo(cornice, (a + c) / 2, (b + d) / 2, c - a, d - b);
+    // Sui formati alti rimane il titolo sul pavimento. Altrove lo ospita la barra.
+    const ampio = asp < .53 && alto >= 860 && innerHeight > alto * .96;
+    FR.scegli.G.visible = ampio;
+    zona.classList.toggle("ampia", ampio);
+    azioni.style.top = px(ampio ? alto * .80 : sotto + 5);
+    etichetta.style.setProperty("--scarto", px((a + c - largo) / 2));
+    zona.style.opacity = liscio(scelta.v, 0, .62);
+  }
   // quello che i suoni devono sapere, fotogramma per fotogramma
   const stato = (p) => ({ p, nato: segui.nato, apri, su: lumi.map((q) => q.su), giu: lumi.map((q) => q.giu), frasi: sez.map((q) => q.v), scelto: tocco.map((q) => q.su) });
   // passaggio di luce tra un capo e l'altro: parte da un punto dello scorrimento, poi va avanti da solo nel tempo (secondi, livello)
@@ -515,9 +723,11 @@ async function avvia() {
     let linea = 1; const acceso = PEZZI.map((g, i) => {
       const q = lumi[i], via = lLascia(q.giu), sch = lSchermo(q.su) * lBuio(q.giu), fr = lFronte(q.su) * via, co = lContro(q.su) * via, al = lAlone(q.su) * via, w = g.capo.material.uniforms, s = pannelli[i].uniforms; if (i) linea *= lLinee(q.su);
       s.acc.value = sch; s.fuoco.value = lFuoco(q.su);
-      w.cLuce.value.copy(g.luce).lerp(BIANCO, .55).multiplyScalar(Math.max(fr, .030)); w.cBordo.value.copy(g.bordo).multiplyScalar(Math.max(co, .045)); w.amb.value = .10;   // da spento resta una sagoma appena leggibile
-      aloni[i].opacity = al * .12; tutteT[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(sch * 1.2); g.targa.m.uniforms.vis.value = lNome(q.su) * via * (corto ? 1 - liscio(p, sez[g.sez].da - 2.6, sez[g.sez].da - .2) : 1); g.scritta.visible = g.targa.m.uniforms.vis.value > .002;
-      { const f = i === 2 ? vicino : 1, m = molle[i], giu = 1 - m.x, lato = Math.sign(g.yaw); g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035 * f + lato * (.26 * giu - .055 * m.y); g.capo.rotation.x = .085 * giu; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012 * f - .24 * giu + .030 * m.y; } return al; });
+      w.cLuce.value.copy(g.luce).lerp(BIANCO, .55).multiplyScalar(Math.max(fr, .055)); w.cBordo.value.copy(g.bordo).multiplyScalar(Math.max(co, .30)); w.amb.value = .10;   // da spento resta una sagoma appena leggibile
+      aloni[i].visible = al > .001; aloni[i].opacity = al * .12; tutteT[i].set(g.centro.r, g.centro.g, g.centro.b).multiplyScalar(sch * 1.2); g.targa.m.uniforms.vis.value = lNome(q.su) * via * (corto ? 1 - liscio(p, sez[g.sez].da - 2.6, sez[g.sez].da - .2) : 1); g.scritta.visible = g.targa.m.uniforms.vis.value > .002;
+      { const f = i === 2 ? vicino : 1, m = molle[i], giu = 1 - m.x, lato = Math.sign(g.yaw); g.capo.rotation.y = g.yaw + Math.sin(o * .5 + i * 2) * .035 * f + lato * (.26 * giu - .055 * m.y); g.capo.rotation.x = .085 * giu; g.capo.position.y = YC + Math.sin(o * .7 + i) * .012 * f - .24 * giu + .030 * m.y; }
+      s.ombra.value.set(ALTO * g.px / 1280 * Math.cos(g.capo.rotation.y - g.yaw), g.capo.position.y - PN.y);
+      return al; });
     acceso.forEach((v, i) => { U.on.value[i] = v; });
     { // fondo della sala: un impulso corre sulle linee del soffitto, scende ai lati dello schermo, e lo schermo si sveglia
       const su = lumi[N].su, x = tra(su, 0, 1.15), sv = Math.max(0, su - 1.05), v = lSchermo(sv), w = mParete.uniforms, sette = tra(apri, 3.55, 4.75), apre = sette * sette * (3 - 2 * sette), respiro = (1 + .05 * Math.sin(o * .9) * apre) * (1 - spegne); linea *= (1 - .30 * liscio(su, 0, .5) * (1 - liscio(su, 1.2, 2.6))) * (1 - spegne);
@@ -542,14 +752,23 @@ async function avvia() {
   }
   // tutti i capi in fila: prima in controluce, poi il 7 che scorre sullo schermo li accende uno dopo l'altro
   function insieme(p, o, dt, luce) {
-    const q = lumi[N], c0 = p > 130 || q.su > 0, { s, passo } = riga(), sv = Math.max(0, q.su - 1.05), corre = tra(apri, 3.6, 4.9), arrivo = 1 - Math.pow(1 - tra(sv, .2, 2.6), 3); pedana.visible = c0; mPedana.uniforms.corre.value = corre * luce;
+    const q = lumi[N], c0 = p > 130 || q.su > 0, { s, passo: spaziatura } = riga(), sv = Math.max(0, q.su - 1.05), corre = tra(apri, 3.6, 4.9), arrivo = 1 - Math.pow(1 - tra(sv, .2, 2.6), 3); pedana.visible = c0; mPedana.uniforms.corre.value = corre * luce;
+    const attiva = liscio(scelta.v, 0, .62), m = ALTO * s, passo = spaziatura * (vert ? 1 - .055 * attiva : 1);
     fila.forEach((c, i) => {
-      const f = fasci[i]; c.visible = f.visible = c0; if (!c0) return; const g = PEZZI[i], w = c.material.uniforms, x = (i - 2.5) * passo, m = ALTO * s, su = liscio(corre, i / 6 * .82, i / 6 * .82 + .34), fr = lFronte(sv - .1) * lerp(.40, 1, su) * luce, co = lContro(sv) * luce; tocco[i].k += (tocco[i].su - tocco[i].k) * Math.min(1, dt * 9); const k = tocco[i].k;
-      const y = PEDANA.h + .10 + m * .47 - .07 * (1 - arrivo) + .035 * su; c.position.set(x, y + Math.sin(o * .7 + i * 1.3) * .008, PEDANA.z + .10 * k); c.rotation.y = Math.sin(o * .5 + i * 1.7) * .06 + (1 - su) * .16; c.scale.setScalar(m * (1 + .04 * k)); w.avanti.value.set(Math.sin(c.rotation.y), 0, Math.cos(c.rotation.y)); w.chiave.value.set(x + .8, y + 1.5, PEDANA.z + 2.6);
-      w.cLuce.value.set(.88, .94, 1).multiplyScalar(Math.max(.03 * luce, fr * 1.05 + .15 * k)); w.cBordo.value.set(.62, .82, 1).multiplyScalar(Math.max(.045 * luce, co)); w.amb.value = .16 * luce;
-      f.position.set(x, PEDANA.h + m * .62, PEDANA.z - .20); f.scale.set(passo * 1.5, m * 1.24, 1); f.material.opacity = (.42 * su + .18 * k) * luce; mPedana.uniforms.posti.value[i].y = su * luce;
-      if (!sez[11].vis) return; const B = [-1, 1].map((l) => V(x + l * Math.min(.40 * m, passo * .5), y + l * .52 * m, PEDANA.z + .05).project(cam)), e = tocco[i].e.style; e.left = ((B[0].x + 1) / 2 * largo).toFixed(1) + "px"; e.width = ((B[1].x - B[0].x) / 2 * largo).toFixed(1) + "px"; e.top = ((1 - B[1].y) / 2 * alto).toFixed(1) + "px"; e.height = ((B[1].y - B[0].y) / 2 * alto).toFixed(1) + "px";
+      const f = fasci[i]; c.visible = f.visible = c0; if (!c0) return;
+      const w = c.material.uniforms, x = (i - 2.5) * passo, su = liscio(corre, i / 6 * .82, i / 6 * .82 + .34);
+      const fr = lFronte(sv - .1) * lerp(.40, 1, su) * luce, co = lContro(sv) * luce;
+      const t = tocco[i]; t.k += ((i === cursore.i ? 1 : 0) - t.k) * (1 - Math.exp(-dt * 11));
+      const k = attiva * t.k, giu = attiva - k;
+      const y = PEDANA.h + .10 + m * .47 - .07 * (1 - arrivo) + .035 * su - giu * m * .09;
+      c.position.set(x, y + Math.sin(o * .7 + i * 1.3) * .008, PEDANA.z + .16 * k);
+      c.rotation.y = Math.sin(o * .5 + i * 1.7) * .06 + (1 - su) * .16; c.scale.setScalar(m * (1 - .22 * giu - .13 * k));
+      w.avanti.value.set(Math.sin(c.rotation.y), 0, Math.cos(c.rotation.y)); w.chiave.value.set(x + .8, y + 1.5, PEDANA.z + 2.6);
+      w.cLuce.value.set(.88, .94, 1).multiplyScalar(Math.max(.03 * luce, fr * (1.05 - .54 * giu + .45 * k)));
+      w.cBordo.value.set(.62, .82, 1).lerp(PEZZI[i].bordo, k).multiplyScalar(Math.max(.045 * luce, co * (1 + .6 * k))); w.amb.value = .16 * luce;
+      f.position.set(x, PEDANA.h + m * .62, PEDANA.z - .20); f.scale.set(passo * 1.5, m * 1.24, 1); f.material.opacity = (.42 * su + .18 * k) * luce; mPedana.uniforms.posti.value[i].set(x, su * luce * (1 - .6 * giu));
     });
+    if (scelta.vis) inquadra(dt, passo, m);
   }
 
   // ---------------------------------------------------------------- pagina, dito, qualità
