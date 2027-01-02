@@ -21,3 +21,8 @@ Fonte: video di vidIQ «How to Escape EVERY YouTube Shorts View Jail» (youtu.be
 4. La scelta (mi piace o commento) compare mentre la storia corre, mai su una schermata ferma finale; poi loop (F10).
 5. Mai due episodi con la stessa struttura.
 6. Dopo 48 ore si guardano: quanti restano e quanti scorrono via, durata media, punto di calo. Si cambia una cosa sola nel video dopo e si annota il risultato.
+
+## Primi dati nostri (2 gennaio 2027)
+- «12 messaggi» ep. 1 italiano, circa 1.500 visualizzazioni: resta il 35,3%, scorre via il 64,7%. Apertura: telefono scuro quasi vuoto, la cosa assurda si capiva tardi.
+- Ep. 2, circa 600 visualizzazioni: resta il 41%. Apertura: volto grande e luminoso.
+- **Regola dell'apertura:** il primo fotogramma, da fermo e senza audio, deve avere volto, cosa assurda scritta grande (massimo 8 parole) e oggetto del mistero. Voce entro 0,1 s, spiegazione entro 3 s, niente presentazioni prima. La stessa immagine chiude il loop.

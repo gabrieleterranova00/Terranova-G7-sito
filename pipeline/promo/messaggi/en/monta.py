@@ -9,6 +9,10 @@ def _veloce(x,k):
     return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af','atempo=%.4f'%k,'-f','f32le','-'],input=x.astype('f').tobytes(),capture_output=True).stdout,'f').astype(float)
 def piano(E,DUR):
     """E: (inizio o None=attaccata alla precedente, file, a, b, parole, chi). Ritorna (inizio, fine, parole, file, a, b, chi, velocita')"""
+    B_=[]
+    for e in E:
+        (B_[-1] if e[0] is None else B_.append([]) or B_[-1]).append(e)
+    E=[e for b in sorted(B_,key=lambda b:b[0][0]) for e in b]      # E=ordina
     O=[];g=.10;blocchi=[]
     for e in E:
         (blocchi[-1] if e[0] is None else blocchi.append([]) or blocchi[-1]).append(e)
@@ -17,7 +21,7 @@ def piano(E,DUR):
         for e in B:d=(e[3]-e[2])/k;O.append((t,t+d,e[4].split(),e[1],e[2],e[3],e[5],k));t+=d+g/k
         if t-g/k>fine+.02:print('!! sfora di %.2f s: %s'%(t-g/k-fine,B[0][4]))
     return O
-PIU={'turns on':5,'Through the':3,"There's no one there":2,"Don't trust":4,'is gone':3,'At the window':3,"it's Aldo":3,'But if Aldo':2,'The curtain':2}      # dB: frasi coperte da rumori o musica
+PIU={'turns on':5,'Through the':3,"There's no one there":2,"Don't trust":4,'is gone':3,'At the window':7,"it's Aldo":7,'My neighbor':4,'But if Aldo':2,'The curtain':2}      # dB: frasi coperte da rumori o musica
 def voci(O,DUR):
     X={};L,G=np.zeros(int((DUR+1.5)*R)),np.zeros(int((DUR+1.5)*R))
     for t,f_,w,f,a,b,chi,k in O:
