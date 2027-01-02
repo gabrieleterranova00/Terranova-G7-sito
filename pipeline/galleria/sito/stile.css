@@ -125,18 +125,8 @@ html:not(.piatto) .scegli.sportiva { --lume: #ffcc77; }
 .g-vetrina .tocca { display: none; }
 .scegli button { padding: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .scegli button:focus-visible { outline: 3px solid white; outline-offset: 2px; box-shadow: 0 0 0 6px #091528; }
-.capo-fila, .cornice { position: absolute; top: 0; left: 0; border-radius: clamp(9px, 1.8vmin, 18px); }
+.capo-fila { position: absolute; top: 0; left: 0; border-radius: clamp(9px, 1.8vmin, 18px); }
 .capo-fila { pointer-events: auto; touch-action: pan-y pinch-zoom; border: 0; background: transparent; }
-.cornice {
-  pointer-events: none; border: 1.5px solid var(--lume); color: var(--lume);
-  box-shadow: 0 0 2px #fff, 0 0 12px currentColor, inset 0 0 10px color-mix(in srgb, currentColor 50%, transparent);
-  transition: color .35s, border-color .35s; will-change: transform;
-}
-.cornice::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 13px; height: 2px; background: linear-gradient(90deg, transparent, white 65%, transparent);
-  box-shadow: 0 0 7px currentColor; offset-anchor: center; offset-path: inset(0 round clamp(9px, 1.8vmin, 18px)); animation: percorri 5s linear infinite;
-}
-@keyframes percorri { to { offset-distance: 100%; } }
 /* Lo spazio utile comincia sotto la fila, anche a telefono girato. */
 html:not(.piatto) .azioni { position: absolute; inset: auto 0 env(safe-area-inset-bottom); container-type: size; }
 .comandi { display: flex; align-items: center; flex-direction: column; justify-content: center; height: 100%; gap: clamp(4px, 4cqh, 14px); }
@@ -153,7 +143,7 @@ html:not(.piatto) .scegli .g-collezione { color: var(--avorio); background: none
 html:not(.piatto) .scegli .g-collezione:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .scegli .invito { margin: 0; font-size: 13px; }
 html:not(.piatto) .comandi { background: linear-gradient(transparent, #040b1ac9 35%, #040812ed); }
-/* Dove c'è spazio, nome e pulsante seguono la cornice tra le frecce. */
+/* Dove c'è spazio, nome e pulsante seguono il capo scelto tra le frecce. */
 @container (height >= 187px) {
   .conferma {
     --limite: max(0px, min(47cqw, 520px) - 126px);

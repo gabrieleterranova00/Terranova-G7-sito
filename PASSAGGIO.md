@@ -32,6 +32,9 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - La home si apre con l'entrata del G7, poi la galleria 3D (`#galleria`), poi la collezione. Senza 3D, con «riduci movimento» o risparmio dati restano le vecchie scene.
 - Galleria: sorgente in `pipeline/galleria/sito`, si prepara con `ESBUILD=... node scripts/galleria.mjs` (esce in `public/assets/galleria`). L'unione con la pagina è in `public/assets/js/galleria.js`.
 - «Avvisami» nella galleria ferma la camera sul capo, lo solleva e apre il modulo. Il volo è in `mostra.js`, il limite di attesa in `site.js`. Se cambia l'ingombro di `.scheda-sotto` in `site.css`, aggiornare anche `misureVolo()`.
+- Il volo non ha pose fissate: sono molle senza rimbalzo (`MASSE`, `TEMPO` in `mostra.js`). Giro e pieghe nascono dalla velocità. Dietro al capo la sala viene ridisegnata in piccolo e sfocata (`sala2`), così resta animata.
+- Schermi della galleria: niente cornici. Ogni schermo ha la sua striscia led (`led` in `PEZZI`). I movimenti degli sfondi sono in `anima()` e `corrente()`, uno per luogo.
+- Nella scelta finale la luce segue la sagoma del capo (`contorni`), non un riquadro.
 - Schede dei capi: modello in `site.js`, stile in `collezione.css`. Dopo ogni modifica al modello o al catalogo: `node scripts/collezione.mjs`.
 - Capi ritagliati `pipeline/capi/ritaglia.py`, stampe `stampa.py`, G7 ricamato `ricamo_g7.cjs` + `ricamo_g7.py`. La Linea dietro è tutta nera.
 - T-shirt Doppia Linea: `pipeline/capi/doppia_linea.py` su due foto di maglia vuota fatte da ChatGPT (vestibilità asciutta, righe sull'orlo della manica).

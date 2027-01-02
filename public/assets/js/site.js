@@ -513,7 +513,7 @@
       try {
         // Il modulo resta disponibile anche se il disegno si ferma.
         const sale = sala.alza?.(avvisa);
-        if (sale) sotto = await Promise.race([sale, new Promise((ok) => { attesa = setTimeout(ok, 850, false); })]);
+        if (sale) sotto = await Promise.race([sale, new Promise((ok) => { attesa = setTimeout(ok, 1400, false); })]);
       } catch {
         sotto = false;
       } finally {
