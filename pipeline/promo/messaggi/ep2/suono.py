@@ -72,27 +72,25 @@ mu=bus();cic=lambda f:round(f*DUR)/DUR
 def bord(f,a,pan=0):
     f=cic(f);x=sum(np.sin(2*pi*cic(f*k)*t+k)/k**1.35 for k in range(1,9));v=1+.18*np.sin(2*pi*cic(.13)*t+f);mu[:,0]+=x*a*v*(1-pan*.4);mu[:,1]+=x*a*v*(1+pan*.4)
 tes=inv([(0,.75),(tBal,.6),(tPre,.7),(tSal,.5),(tCan,.8),(tToc-.1,.55),(tToc,1.15),(tDi+.6,.7),(tVia-.2,.8),(tVia,1.25),(tApr-.3,.6),(tMan,.95),(tOp,1.25),(tOp+1.1,.30),(tArr,.55),(tCas,1.1),(tGu,.55),(tInv,.5),(tEs,.45),(tNF-.1,.9),(tSl-.6,.45),(tSl-.05,.12),(tSl,1.5),(tAi,1.1),(tG2,1.35),(tTor,1.45),(DUR-.35,1.0),(DUR,.75)])
-bord(36.7,.050);bord(55,.030,-1);bord(73.4,.022,1);bord(77.8,.0085,-1);mu*=tes[:,None];mu[:,0]=lp(mu[:,0],420);mu[:,1]=lp(mu[:,1],420)
+# musica del proprietario (Gemini), montata sui momenti. pezzo: inizio nel brano, inizio nel video, durata, attacco, coda, volume
+_r,_g=wf.read('gem_in.wav');assert _r==R;_g=_g.astype(float)/32768
+def pezzo(a,b,d,ent,usc,vol):
+    x=_g[int(a*R):int((a+d)*R)].copy();n,m=max(1,int(ent*R)),max(1,int(usc*R));x[:n]*=np.sin(np.linspace(0,pi/2,n))[:,None]**2;x[-m:]*=np.cos(np.linspace(0,pi/2,m))[:,None]**2
+    idx=(int(round(b*R))+np.arange(len(x)))%N;np.add.at(mu,idx,x*vol)
+NOTA=tVib                                   # la nota a 16,0 s del brano cade sulla vibrazione
+pezzo(8.6,NOTA-7.4,15.1,1.3,.25,1.)         # violoncello, poi quasi niente fino ai tre colpi
+pezzo(23.75,tDi-.30,tNes-.05-(tDi-.30),.05,.35,1.1)   # archi: chi c'e' alla porta? -> la porta si apre
+pezzo(18.0,tNes-.35,tCas-tNes+.35,.5,.35,1.5)          # quasi silenzio sul pianerottolo
+pezzo(52.95,tCas-.05,tSl-.95-tCas+.05,.02,.9,1.05)     # pianoforte: le impronte, il guinzaglio
+pezzo(41.10,tSl,DUR-tSl+2.6,.01,1.2,1.5)     # la porta sbatte: archi che salgono; la coda passa sopra il giro
 def archi(f,t0,d,a):      # archi che salgono
     u=T(d);x=sum(np.sin(2*pi*np.cumsum(f*k*(1+.0035*np.sin(2*pi*5.3*u+k)))/R)/k for k in range(1,12));return bp(x,200,5200)*np.sin(np.minimum(1,u/d)*pi/2)**2.2*np.minimum(1,(d-u)*14)*a
 m2=bus()
 def stri(t0,g,F,d=1.6):
     for f in F:u=T(d);add(m2,t0,bp(sum(np.sin(2*pi*f*k*u*(1+.002*np.sin(2*pi*6*u)))/k for k in range(1,8)),500,7500)*np.minimum(1,u*80)*np.exp(-u*2.2),g,rg.uniform(-.7,.7))
-def sale(t0,t1,g,F):
-    for f in F:add(m2,t0,archi(f,0,t1-t0,1),g,rg.uniform(-.6,.6))
-sale(tMan-.2,tOp+.9,.024,(440,466.2,659.3,698.5));sale(tDi+.4,tVia,.014,(587.3,622.2));sale(tNF+.2,tSl-.25,.014,(587.3,622.2,830.6));sale(tAi+.3,tTor+.5,.022,(440,466.2,622.2,659.3,932.3))
-stri(tVia,.022,(932.3,987.8,1318.5));stri(tCas+.1,.020,(880,932.3,1318.5));stri(tSl,.040,(880,932.3,987.8,1318.5,1396.9,1568),1.8);stri(DUR-.25,.024,(932.3,987.8,1318.5,1396.9))
-def piano(f,d=3.2):u=T(d);return sum(np.sin(2*pi*f*k*sqrt(1+.0006*k*k)*u*(1+.0015*(k%2)))*np.exp(-u*(1.1+.7*k))/k**1.1 for k in range(1,9))*np.minimum(1,u*300)
-B=DUR/round(DUR/ (60/66))        # battito: numero intero di giri, cosi' il loop non inciampa
-nb=round(DUR/B)
-for i in range(nb):
-    tt=i*B
-    if tToc-.9<tt<tToc+1.2 or tOp+.2<tt<tNes+1.4 or tSl-.7<tt<tSl+.6:continue
-    u=T(.05);add(m2,tt,bp(rg.normal(0,1,len(u)),2200,5200)*np.exp(-u*130),.055 if i%2 else .075,-.3 if i%2 else .3);add(m2,tt,bum(48,.35)*.9,.19);add(m2,tt+.17,bum(44,.3),.11)
-    if tt>tSl:add(m2,tt+B/2,bum(48,.35)*.9,.17)
-for t0,n in((tAl,146.8),(tPio,138.6),(tPre,174.6),(tVib+.5,103.8),(tNie,146.8),(tMe+.2,174.6),(tCan+.1,138.6),(tChi+.98,98),(tAld,146.8),(tVia+.2,138.6),(tApr,174.6),(tNes,293.7),(tNes+1.0,277.2),(tImp+.6,146.8),(tPar,174.6),(tCas,103.8),(tGu+.3,220),(tGu+1.2,207.7),(tInv+.4,146.8),(tEs,174.6),(tOt,138.6),(tNF,69.3),(tNF+.02,98),(tSl+.5,69.3)):add(m2,t0,piano(n),.085);add(m2,t0+.008,piano(n*1.006),.045)
-for t0,g in((DUR-.10,.42),(tAl,.34),(tVib,.34),(tCan+.1,.34),(tToc,.36),(tVia,.6),(tOp+.9,.3),(tCas,.45),(tGu+.3,.3),(tNF-.1,.5),(tSl,.9),(tAi,.4),(tG2,.45)):add(m2,t0,bum(41,2.0),g)
-mu+=riv(m2,3.2,4200,.40)
+stri(tVia,.016,(932.3,987.8,1318.5));stri(tSl,.030,(880,932.3,987.8,1318.5,1396.9,1568),1.4)
+for t0,g in((tAl,.30),(tVib,.30),(tCan+.1,.28),(tToc,.34),(tVia,.55),(tCas,.40),(tNF-.1,.5),(tSl,.9)):add(m2,t0,bum(41,2.0),g)
+mu=mu*.55+riv(m2,3.2,4200,.40)
 # ---- voce
 L=np.load('luca.npy').astype(float)[:N];G=np.load('giu.npy').astype(float)[:N]
 def voce(x,c=.5):
@@ -102,10 +100,10 @@ ug=int((tSl+.05)*R);L1,L2=L.copy(),L.copy();L1[ug:]=0;L2[:ug]=0
 vo=voce(L1)*.135;gr=lambda x,g:np.tanh(x*g*2.2)/2.2*1.25;vu=gr(voce(L2,.35),.34);gi=gr(voce(G,.35),.32);gi=lp(gi,2400)*1.35+hp(gi,2400)*.55      # Giulia e' dietro la porta
 vs=np.stack([vo,vo],1)+bp(vo,2500,7000)[:,None]*.25;vs=riv(vs,.5,3000,.05);vu=riv(np.stack([vu,vu],1)+bp(vu,2000,6000)[:,None]*.35,1.3,3600,.22);gs=riv(np.stack([gi*.8,gi*1.05],1),1.2,3000,.26);V=vs+vu+gs
 env=lp(np.abs(V).max(1),6);env=env/(np.percentile(env,90)+1e-9);du=1-.60*np.clip(env,0,1);base=mu*du[:,None]*.95+fx*(1-.40*np.clip(env,0,1))[:,None]
-fo=inv([(0,0),(tAi-.15,0),(tAi+.05,1),(tG3+.7,1),(tG3+1.0,0),(DUR,0)]);base=base*(1-.42*fo)[:,None];V=V*(1+.75*fo)[:,None]
+fo=inv([(0,0),(tAi-.15,0),(tAi+.05,1),(tG3+.7,1),(tG3+1.0,0),(DUR,0)]);base=base*(1-.42*fo)[:,None];V=V*(1+.62*fo)[:,None]
 r_=lambda z:20*np.log10(np.sqrt((z[int((tAi)*R):int((tG3+.6)*R)]**2).mean()));print('urla sopra il resto di dB',round(r_(V)-r_(base),1))
 def salva(n,x,lufs=-14.6):
     import subprocess,json
     wf.write('_.wav',R,x.astype('f'));o=subprocess.run(['ffmpeg','-hide_banner','-i','_.wav','-af','loudnorm=print_format=json','-f','null','-'],capture_output=True,text=True).stderr;j=json.loads(o[o.rindex('{'):o.rindex('}')+1]);g=10**((lufs-float(j['input_i']))/20)
     y=x*g;y=np.where(np.abs(y)>.66,np.sign(y)*(.66+.16*np.tanh((np.abs(y)-.66)/.16)),y);wf.write(n,R,y.astype('f'));print(n,j['input_i'],'picco',np.abs(y).max().round(2));return g
-g=salva('mix.wav',V+base);wf.write('senza-voce.wav',R,np.clip((mu*.95+fx)*g*.95,-.95,.95).astype('f'))
+mixx=V+base;g=salva('mix.wav',mixx);rr=lambda z,a,b:round(20*np.log10(np.sqrt((z[int(a*R):int(b*R)]**2).mean())+1e-9));print([(n,rr(V,a,b),rr(mu*du[:,None],a,b),rr(fx,a,b)) for n,a,b in(('apre',.25,2),('balcone',2.7,5.3),('vibra',7,8.4),('cane',11.5,13.3),('mappa',16,18.3),('sparito',19,20.5),('niente',25.3,28),('casa',29.8,31.5),('guinz',32.8,36.3),('fida',40.2,41.3),('aiuto',43.8,46.6),('apri',46.7,49.5))]);wf.write('senza-voce.wav',R,np.clip((mu*.95+fx)*g*.95,-.95,.95).astype('f'))
