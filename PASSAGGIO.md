@@ -35,6 +35,8 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Capi ritagliati `pipeline/capi/ritaglia.py`, stampe `stampa.py`, G7 ricamato `ricamo_g7.cjs` + `ricamo_g7.py`. La Linea dietro è tutta nera.
 - T-shirt Doppia Linea: `pipeline/capi/doppia_linea.py` su due foto di maglia vuota fatte da ChatGPT (vestibilità asciutta, righe sull'orlo della manica).
 - Catalogo salvato: migrazione alla versione 7.
+- Sfondi delle schede in `public/assets/img/ambienti` (fatti da ChatGPT); quale capo usa quale sfondo lo decide `ambiente()` in `site.js`.
+- «Avvisami» nella galleria: il capo si solleva e resta sospeso sopra il modulo (`vola`, `CASA.alza`, `CASA.posa` in `mostra.js`; `.scheda-sotto` in `site.css`). Va giudicato con la grafica vera: nel contenitore il browser senza scheda grafica copre di nero un pezzo della tela sul formato telefono.
 
 ## In sospeso
 - Confronto fra il video di presentazione sportiva v6 e la versione rifatta da ChatGPT: manca il giudizio del proprietario.
