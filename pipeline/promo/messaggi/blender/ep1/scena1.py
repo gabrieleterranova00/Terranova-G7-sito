@@ -185,7 +185,7 @@ def posa(i):
     # ---- Luca
     L=G['L'];sed=t<tQ or t>tTel;cam_=tQ<t<tSp;vis(L.r,(sed or cam_) and not fuori)
     if sed:
-        g=q['guarda'];nh=.50*sin(2*pi*1.9*(t-nonho))*ease(nonho-.1,nonho+.15,t)*(1-ease(nonho+.9,nonho+1.25,t));par=q['parla'];pau=ease(tEra,tEra+.3,t)-ease(DUR-.5,DUR-.2,t)
+        g=q['guarda'];nh=.50*sin(2*pi*1.9*(t-nonho))*ease(nonho-.1,nonho+.15,t)*(1-ease(nonho+.9,nonho+1.25,t));par=q['boc'];pau=ease(tEra,tEra+.3,t)-ease(DUR-.5,DUR-.2,t)
         L.posa(1.75,.80,0,0,None,-pi/2,.10-.05*g,nh,sed=1,mani={1:(.30,.050,.755),-1:(.30,-.050,.755)},testa=.26*(1-g)-.02+.02*sin(t*1.6),pup=(.006*sin(t*.9),-.016*(1-g)+.004),parla=par,chiusi=.9*(ease(0,.06,(t*.37)%1-.9)>0 and (t*.37)%1>.955),rollio=.03*sin(t*1.1));L.r.location[2]=-.02
         tv=q['tel']==0 and not W0<t<DUR-.2;vis(G['tl'],tv);G['tl'].location=B(1.75,.775,1.115);G['tl'].rotation_euler=(radians(40)+pi,0,0);G['tl'].rotation_euler=(radians(-140),0,pi)
         G['etl'].location=B(1.75,.90,1.10);G['etl'].data.energy=.55*(t<W0+.1)
@@ -223,7 +223,7 @@ def posa(i):
     GI=G['GI'];g1=tCasa-.3<t<tMi+.1;g2=tFis+.9<t<tHa+.5 and q['g']>.02;vis(GI.r,g1 or g2);br={1:(.185,-.085,.985),-1:(.215,.085,.955)}
     if g1:GI.posa(11.2,3.3,0,0,None,pi,.0,0,mani=br,testa=.05,chiusi=.2)
     if g2:
-        bo=max(0,sin(13*t))*(GIU<t<GIU+1.04 or GIU+1.58<t<GIU+2.7);GI.posa(11.45,2.02+.78*(1-ease(tFis+1.0,GIU+.25,t))+.85*ease(tChiude-.25,tChiude+.22,t),0,0,None,pi/2,.02,-.55+.05*sin(t),mani=br,testa=.32+.03*bo,pup=(-.028,-.027),parla=.8*bo,chiusi=.42)
+        bo=max(0,sin(13*t))*(GIU<t<GIU+1.04 or GIU+1.58<t<GIU+2.7);GI.posa(11.45,2.02+.78*(1-ease(tFis+1.0,GIU+.25,t))+.85*ease(tChiude-.25,tChiude+.22,t),0,0,None,pi/2,.02,-.55+.05*sin(t),mani=br,testa=.32+.03*bo,pup=(-.028,-.027),parla=q['bog'],chiusi=.42)
     # ---- il vicino
     A=G['A'];va=q['sp']>0;vis(A.r,va);vis(G['ta'],va);G['eta'].data.energy=.9*va
     if va:
