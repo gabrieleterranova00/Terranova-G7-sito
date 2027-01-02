@@ -96,12 +96,12 @@ class Persona:
                 a=atan2(v.co.y,v.co.x);f=max(0,1-abs(v.co.z-.06)/.20);v.co*=1;k_=1+.022*f*sin(5*a+9*v.co.z)+.016*max(0,1-abs(v.co.z-.34)/.10)*sin(7*a+2);v.co.x*=k_;v.co.y*=k_
         bac=palla('bacino',.165,J);bac.scale=(.76,1.04,.66);bac.location=(0,0,-.005);bac.parent=s.busto
         ce=tubo('cinta',[Ve((.126*cos(a),.168*sin(a),-.008)) for a in np.linspace(0,2*pi,17)[:-1]],.016,CI,True);ce.parent=s.busto;fb=scat('fibbia',-.006,-.02,-.026,.006,.02,.026,mat('ottone',(190,160,100),.25,met=1),.004);fb.location=(.143,0,-.008);fb.parent=s.busto
-        if nome=='luca':ce.scale=fb.scale=(.5,.5,.5)
+        if nome=='luca':ce.scale=fb.scale=(.5,.5,.5);fb.location=(0,0,0)
         for l in(-1,1):
             tk=tubo('tasca',[Ve((.118,l*.060,-.030)),Ve((.108,l*.092,-.062)),Ve((.078,l*.140,-.072))],.0045,JC);tk.parent=s.busto;q=m.modifiers.new('s','SUBSURF');q.levels=q.render_levels=2;q=m.modifiers.new('t','SOLIDIFY');q.thickness=.012
-        g=tubo('girocollo',[Ve((.056*cos(a),.056*sin(a),.487)) for a in np.linspace(0,2*pi,13)[:-1]],.011,BLU if nome!='luca' else mat('bordoluca',(28,50,112),.8,.3,220),True);g.parent=s.busto
+        g=tubo('girocollo',[Ve((.056*cos(a),.056*sin(a),.487)) for a in np.linspace(0,2*pi,13)[:-1]],.011,BLU if nome!='luca' else mat('orloluca',(28,50,112),.8,.3,220),True);g.parent=s.busto
         if nome=='luca':
-            for a_,b_ in(((.1215,.045,.335),(.1185,.050,.262)),((.1185,.050,.262),(.1205,.088,.255)),((.1205,.088,.255),(.1120,.112,.264)),((.1120,.112,.264),(.1130,.108,.335)),((.1130,.108,.335),(.1215,.045,.335))):o=tubo('taschino',[Ve(a_),(Ve(a_)+Ve(b_))/2,Ve(b_)],.0032,mat('bordoluca',(28,50,112),.8,.3,220));o.parent=s.busto
+            for a_,b_ in(((.1215,.045,.335),(.1185,.050,.262)),((.1185,.050,.262),(.1205,.088,.255)),((.1205,.088,.255),(.1120,.112,.264)),((.1120,.112,.264),(.1130,.108,.335)),((.1130,.108,.335),(.1215,.045,.335))):o=tubo('taschino',[Ve(a_),(Ve(a_)+Ve(b_))/2,Ve(b_)],.0032,mat('orloluca',(28,50,112),.8,.3,220));o.parent=s.busto
         if gonna:
             g=cono('gonna',.215,.150,.30,BLU,40,.02);g.scale=(.80,1,1);g.location=(0,0,-.10);g.parent=s.busto
         z=[Ve((0,0,0))]*3;s.L={}
@@ -131,7 +131,7 @@ class Persona:
             if l in mani:m=Ve(mani[l])
             elif mano is not None and l==1:m=Ve(mano)
             else:m=sp+Ve((.05-.16*f+.20*giu,l*(.10+.02*giu),-.52+.20*giu))
-            go=(sp+m)/2+Ve((-.05,l*.055,-.01));d=(m-go).normalized();piega(p['man',l],[sp-Ve((0,l*.072,.004)),go if s.maniche else sp+(go-sp)*.3,go+(m-go)*.82 if s.maniche else sp+(go-sp)*.58]);piega(p['br',l],[sp+(go-sp)*.3,go,go+(m-go)*.6,m]);p['mano',l].location=m
+            go=(sp+m)/2+Ve((-.05,l*.055,-.01));d=(m-go).normalized();piega(p['man',l],[sp-Ve((0,l*.072,.004)),go if s.maniche else sp+(go-sp)*.3,go+(m-go)*.82 if s.maniche else sp+(go-sp)*.58]);piega(p['br',l],[go+(m-go)*.45,go+(m-go)*.5,go+(m-go)*.6,m] if s.maniche else [sp+(go-sp)*.3,go,go+(m-go)*.6,m]);p['mano',l].location=m
             if s.orolo and l==1:s.orolo.location=go+(m-go)*.78;s.orolo.rotation_mode='QUATERNION';s.orolo.rotation_quaternion=d.to_track_quat('Z','X')
             p['mano',l].scale=(.8,.62,1)
             for j in range(4):
