@@ -1,4 +1,5 @@
 from casa import *
+def mix_(a,b,u):return a+(b-a)*u
 def mat_viso(n,col):
     """pelle con guance e naso arrossati"""
     m=bpy.data.materials.get(n)
@@ -12,7 +13,7 @@ def mat_capelli(n,col):
     """ciocche con le striature dei capelli"""
     m=bpy.data.materials.get(n)
     if m:return m
-    m=mat(n,col,.42);t=m.node_tree;b=t.nodes['Principled BSDF'];L=t.links.new;tc=t.nodes.new('ShaderNodeTexCoord');mp=t.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1.2,26,1);no=t.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=1.6;no.inputs['Detail'].default_value=3;L(tc.outputs['UV'],mp.inputs[0]);L(mp.outputs[0],no.inputs['Vector'])
+    m=mat(n,col,.56);t=m.node_tree;b=t.nodes['Principled BSDF'];L=t.links.new;tc=t.nodes.new('ShaderNodeTexCoord');mp=t.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1.2,26,1);no=t.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=1.6;no.inputs['Detail'].default_value=3;L(tc.outputs['UV'],mp.inputs[0]);L(mp.outputs[0],no.inputs['Vector'])
     bu=t.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.75;bu.inputs['Distance'].default_value=.008;L(no.outputs['Fac'],bu.inputs['Height']);L(bu.outputs[0],b.inputs['Normal']);r=t.nodes.new('ShaderNodeValToRGB');c=[(v/255)**2.2 for v in col];r.color_ramp.elements[0].position=.34;r.color_ramp.elements[0].color=(*[v*.42 for v in c],1);r.color_ramp.elements[1].position=.66;r.color_ramp.elements[1].color=(*[min(1,v*1.7) for v in c],1);L(no.outputs['Fac'],r.inputs[0]);L(r.outputs[0],b.inputs['Base Color']);return m
 def pelo(o,lun=.030,n=700,figli=16,verso=(-.35,0,-.75),spess=.0016,ciuffo=.25,disord=.006):
     """pelliccia vera, pettinata"""
@@ -30,26 +31,33 @@ class Persona:
         t=palla('cranio',.215,WV,64);t.scale=(.94,1,1.02);t.parent=s.testa
         for v in t.data.vertices:          # guance piene, mento piu' stretto
             h=-v.co.z/.215
-            if h>0:v.co.y*=1+.05*sin(pi*min(1,h*1.6))-.16*h*h;v.co.z*=1+.07*h
+            if h>0:v.co.y*=1+.06*sin(pi*min(1,h*1.5))-.20*h*h;v.co.x*=1-.05*h*h;v.co.z*=1+.10*h
+            else:v.co.y*=1-.05*h*h;v.co.z*=1+.02*-h
         s.pup=[];s.pal=[];s.cig=[]
         for lato in(-1,1):
-            o=palla('or2',.032,WV);o.scale=(.42,.35,1);o.location=(.018,lato*.236,-.012);o.parent=s.testa;o=palla('or',.058,WV);o.scale=(.46,.50,1);o.location=(0,lato*.220,-.012);o.parent=s.testa
-            w=palla('bianco',.066,OC);w.scale=(.42,.98,1.12);w.location=(.178,lato*.076,.012);w.parent=s.testa
-            IR=mat('iride',(112,62,30),.12,coat=1);ir=palla('iri',.034,IR);ir.scale=(.42,1,1);ir.parent=s.testa;s.pup.append((ir,lato,(.1985,0,.006)));p=palla('pup',.0195,s.E);p.scale=(.42,1,1);p.parent=s.testa;s.pup.append((p,lato,(.2075,0,.006)));pa=palla('palpebra',.0685,W);pa.scale=(.43,.92,1.16);pa.location=(.1785,lato*.076,.012);pa.parent=s.testa;bo=pa.modifiers.new('b','BOOLEAN') if 0 else None;s.pal.append(pa)
+            o=tubo('or2',[Ve((.006+.020*cos(a),lato*(.236+.004*sin(a)),-.016+.034*sin(a))) for a in np.linspace(-1.9,1.9,7)],.0065,WV);o.parent=s.testa;o=palla('or',.046,WV);o.scale=(.60,.38,1.05);o.rotation_euler=(0,0,lato*.25);o.location=(0,lato*.218,-.016);o.parent=s.testa
+            w=palla('bianco',.060,OC);w.scale=(.42,.98,1.12);w.location=(.178,lato*.076,.012);w.parent=s.testa
+            IR=mat('iride',(112,62,30),.12,coat=1);ir=palla('iri',.034,IR);ir.scale=(.42,1,1);ir.parent=s.testa;s.pup.append((ir,lato,(.1985,0,.006)));p=palla('pup',.0195,s.E);p.scale=(.42,1,1);p.parent=s.testa;s.pup.append((p,lato,(.2075,0,.006)));cg=tubo('palp',[Ve((.186,lato*.022,.040)),Ve((.198,lato*.050,.072)),Ve((.190,lato*.100,.072)),Ve((.162,lato*.136,.036))],.0075,mat('bordo'+nome,tuple(int(v*.62) for v in pelle),.5));g=cg.data.splines[0].bezier_points;g[0].radius=.4;g[3].radius=.5;cg.parent=s.testa;pa=palla('palpebra',.0635,W);pa.scale=(.43,.92,1.16);pa.location=(.1785,lato*.076,.012);pa.parent=s.testa;bo=pa.modifiers.new('b','BOOLEAN') if 0 else None;s.pal.append(pa)
             l=palla('luce',.008,mat('puntino',(255,255,255),.1,emi=3));l.location=(.215,lato*.071+.009,.02);l.parent=s.testa;s.pup.append((l,lato,(.2165,.010,.019)))
             b=tubo('ciglio',[Ve((.197,lato*.040,.117)),Ve((.186,lato*.080,.103)),Ve((.165,lato*.118,.073))],.0150,N);q=b.data.splines[0].bezier_points;q[0].radius=1.1;q[2].radius=.45;b.parent=s.testa;s.cig.append(b)
         na=palla('nasino',.026,mat('naso'+nome,tuple(int(a*b) for a,b in zip(pelle,(1,.84,.82))) if nome!='sagoma' else pelle,.42,sss=.35));na.scale=(.95,1.05,.88);na.location=(.212,0,-.035);na.parent=s.testa
         s.bocca=tubo('bocca',[Ve((.196,-.045,-.112)),Ve((.204,0,-.094)),Ve((.196,.045,-.112))],.0065,mat('labbra',(104,40,38),.4));s.bocca.parent=s.testa
         # capelli: calotta piena fino alla nuca + ciocche morbide spettinate
         bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=220,v_segments=110,radius=.232);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<.075+.07*max(0,v.co.x/.232)-.22*max(0,-v.co.x/.232)],context='VERTS');me=bpy.data.meshes.new('cap');bm.to_mesh(me);bm.free();c=ogg('cap',me,N,True);c.scale=(.97,1.03,1.05);c.location=(-.006,0,.004);c.parent=s.testa;so=c.modifiers.new('s','SOLIDIFY');so.thickness=.03 if nome=='sagoma' else .012;so.offset=1
-        if stile=='ciuffi':pelo(c,.075,900,16,(-.35,0,.45),.0040,.75,.02)
-        if stile=='corti' and nome!='sagoma':pelo(c,.075,800,18,(-.9,0,.25),.0040,.75,.02)
-        if stile=='ciuffi':
-            rr=np.random.default_rng(4)
-            for fi,nn,zz,ll in((.145,7,.135,.10),(.09,7,.185,.13),(.0,6,.215,.14),(-.10,6,.195,.13),(-.17,6,.13,.10)):
-                for i in range(nn):
-                    y=(i/(nn-1)-.5)*.36*(1-.25*abs(fi)/.17);zb=.235*sqrt(max(.02,1-(y/.235)**2-(fi/.235)**2));p=Ve((fi,y,zb*.97));d=(p.normalized()+Ve((.55*(fi>.05)+.1,y*1.1+rr.normal()*.18,.55))).normalized();l=ll*rr.uniform(.8,1.15)
-                    o=tubo('ciocca',[p-d*.03,p+d*l*.55,p+d*l+Ve((.018,y*.12,.01))],.034,N);q=o.data.splines[0].bezier_points;q[0].radius=1.15;q[1].radius=.85;q[2].radius=.08;o.parent=s.testa
+        if stile=='ciuffi':c.hide_render=True;c.scale=(.01,.01,.01)
+        if stile=='corti':c.hide_render=True;c.scale=(.01,.01,.01)
+        if stile=='ciuffi':      # taglio vero: ciocche curve che partono dalla riga e si spettinano in avanti
+            rr=np.random.default_rng(12);n=330;ga=pi*(3-sqrt(5));k=0
+            for i in range(n):
+                z=1-2*(i+.5)/n;q=sqrt(1-z*z);no=Ve((q*cos(i*ga),q*sin(i*ga),z));x,y=no.x,no.y
+                lim=.50+.06*cos(y*7) if x>.42 else mix_(.50,-.02,min(1,(.42-x)/.42)) if x>0 else mix_(-.02,-.62,min(1,-x/.7))
+                if z<lim:continue
+                P=Ve((no.x*.212-.004,no.y*.222,no.z*.226));su=max(0,z);av=max(0,x)
+                tg=Ve((.55*av+.10,.30*y+.20,.75*su+.12)) if z>.25 else Ve((-.45,.05*y,-.95))
+                d=(no*(.62 if z>.25 else .10)+tg+Ve(rr.normal(size=3)*(.13 if z>.25 else .10))).normalized();lu=(.095+.060*su*(.6+.6*av))*rr.uniform(.80,1.22) if z>.25 else .100*rr.uniform(.8,1.2)
+                cu=Ve((.55,.25,-.30)) if z>.25 and x>.25 else Ve((.10,.25*copysign(1,y),.05)) if z>.25 else no*-.42
+                P1=P+d*lu*.5+no*.012;P2=P+d*lu+cu*lu*.42
+                o=tubo('ciocca',[P-no*.012,P1,P2],.030 if z>.25 else .021,N);o.data.bevel_resolution=4;o.data.resolution_u=8;g=o.data.splines[0].bezier_points;g[0].radius=.95;g[1].radius=.80;g[2].radius=.05;o.parent=s.testa;k+=1
         if stile=='lunghi':      # capelli lunghi e lisci, con la riga in mezzo
             rr=np.random.default_rng(7)
             for i in range(34):
@@ -58,11 +66,14 @@ class Persona:
                 o=tubo('ciocca',pp,.036,N);q=o.data.splines[0].bezier_points;q[0].radius=.8;q[3].radius=.8;q[4].radius=.25;o.parent=s.testa
             for l in(-1,1):
                 for j in range(4):o=tubo('frangia',[Ve((.05,l*.01,.232)),Ve((.150,l*(.045+.035*j),.175-.012*j)),Ve((.178-.02*j,l*(.085+.040*j),.085-.035*j)),Ve((.135-.03*j,l*(.165+.018*j),-.02-.05*j))],.024,N);o.data.splines[0].bezier_points[3].radius=.3;o.parent=s.testa
-        if stile=='corti':      # corti, pettinati all'indietro
-            rr=np.random.default_rng(5)
-            for i in range(30):
-                a=-1.25+2.5*(i%10)/9+.06*rr.normal();k=i//10;e=[1.02,1.32,1.62][k];P0=Ve((cos(a)*cos(e)*.222,sin(a)*cos(e)*.226,sin(e)*.235));P1=P0+Ve((-.075,.012*rr.normal(),.022-.014*k));P2=P1+Ve((-.075,.012*rr.normal(),-.030-.012*k))
-                o=tubo('ciocca',[P0,P1,P2],.026,N);q=o.data.splines[0].bezier_points;q[0].radius=.7;q[2].radius=.25;o.parent=s.testa
+        if stile=='corti':      # corti e grigi, pettinati all'indietro
+            rr=np.random.default_rng(5);n=420;ga=pi*(3-sqrt(5))
+            for i in range(n):
+                z=1-2*(i+.5)/n;q=sqrt(1-z*z);no=Ve((q*cos(i*ga),q*sin(i*ga),z));x,y=no.x,no.y
+                lim=.60+.10*abs(y) if x>.35 else mix_(.55,.05,min(1,(.35-x)/.40)) if x>-.05 else mix_(.05,-.60,min(1,(-.05-x)/.6))
+                if z<lim:continue
+                P=Ve((no.x*.208-.004,no.y*.219,no.z*.224));tg=Ve((-1,.10*y,.25)) if z>.3 else Ve((-.45,0,-.9));tg=(tg-no*tg.dot(no)).normalized();d=(tg+no*.30+Ve(rr.normal(size=3)*.10)).normalized();lu=.080*rr.uniform(.8,1.2)
+                o=tubo('ciocca',[P-no*.010,P+d*lu*.5,P+d*lu-no*.022],.021,N);o.data.bevel_resolution=3;o.data.resolution_u=6;g=o.data.splines[0].bezier_points;g[0].radius=.95;g[1].radius=.85;g[2].radius=.08;o.parent=s.testa
         if barba:
             bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=220,v_segments=110,radius=.226);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z>-.055-.05*max(0,v.co.x/.226)+.06*abs(v.co.y)/.226+.006*sin(v.co.y*210)*sin(v.co.y*77) or v.co.x<-.05],context='VERTS');me=bpy.data.meshes.new('barba');bm.to_mesh(me);bm.free();o=ogg('barba',me,N,True);o.scale=(.97,1.0,1.06);o.parent=s.testa;so=o.modifiers.new('s','SOLIDIFY');so.thickness=.025 if nome=='sagoma' else .006;so.offset=1
             if nome!='sagoma':pelo(o,.045,1100,16,(.10,0,-.70),.0034,.7,.018)
@@ -74,25 +85,38 @@ class Persona:
             o=tubo('ponte',[Ve((.238,-.012,.02)),Ve((.243,0,.026)),Ve((.238,.012,.02))],.008,LE);o.parent=s.testa
         s.collo=tubo('collo',[Ve((0,0,1.20)),Ve((0,0,1.28)),Ve((0,0,1.36))],.036,W);s.collo.parent=s.r
         s.busto=bpy.data.objects.new('busto',None);S.collection.objects.link(s.busto);s.busto.parent=s.r
-        bm=bmesh.new();V=[];sez=((.012,.172,.126),(.035,.174,.128),(.22,.158,.112),(.36,.168,.110),(.43,.160,.098),(.47,.115,.078),(.485,.055,.055));K=40
+        bm=bmesh.new();V=[];sez=((.012,.172,.126),(.035,.174,.128),(.22,.158,.112),(.36,.168,.110),(.43,.160,.098),(.47,.115,.078),(.485,.055,.055)) if nome!='luca' else ((-.062,.182,.136),(-.050,.186,.139),(.03,.178,.130),(.14,.164,.118),(.25,.166,.118),(.34,.180,.118),(.405,.182,.106),(.445,.150,.090),(.472,.100,.072),(.487,.058,.058));K=40
         for z,ry,rx in sez:V.append([bm.verts.new((rx*cos(2*pi*i/K),ry*copysign(abs(sin(2*pi*i/K))**.85,sin(2*pi*i/K)),z)) for i in range(K)])
         for a,b in zip(V,V[1:]):
             for i in range(K):bm.faces.new((a[i],a[(i+1)%K],b[(i+1)%K],b[i]))
-        me=bpy.data.meshes.new('maglia');bm.to_mesh(me);bm.free();m=ogg('maglia',me,BLU,True);m.parent=s.busto;bac=palla('bacino',.165,J);bac.scale=(.76,1.04,.66);bac.location=(0,0,-.005);bac.parent=s.busto
+        me=bpy.data.meshes.new('maglia');bm.to_mesh(me);bm.free();m=ogg('maglia',me,BLU,True);m.parent=s.busto
+        if nome=='luca':
+            ol=tubo('orlo',[Ve((.1385*cos(a),.1855*copysign(abs(sin(a))**.9,sin(a)),-.055)) for a in np.linspace(0,2*pi,25)[:-1]],.0055,BLU,True);ol.parent=s.busto
+            for v in me.vertices:      # pieghe morbide della stoffa
+                a=atan2(v.co.y,v.co.x);f=max(0,1-abs(v.co.z-.06)/.20);v.co*=1;k_=1+.022*f*sin(5*a+9*v.co.z)+.016*max(0,1-abs(v.co.z-.34)/.10)*sin(7*a+2);v.co.x*=k_;v.co.y*=k_
+        bac=palla('bacino',.165,J);bac.scale=(.76,1.04,.66);bac.location=(0,0,-.005);bac.parent=s.busto
         ce=tubo('cinta',[Ve((.126*cos(a),.168*sin(a),-.008)) for a in np.linspace(0,2*pi,17)[:-1]],.016,CI,True);ce.parent=s.busto;fb=scat('fibbia',-.006,-.02,-.026,.006,.02,.026,mat('ottone',(190,160,100),.25,met=1),.004);fb.location=(.143,0,-.008);fb.parent=s.busto
+        if nome=='luca':ce.scale=fb.scale=(.5,.5,.5)
         for l in(-1,1):
             tk=tubo('tasca',[Ve((.118,l*.060,-.030)),Ve((.108,l*.092,-.062)),Ve((.078,l*.140,-.072))],.0045,JC);tk.parent=s.busto;q=m.modifiers.new('s','SUBSURF');q.levels=q.render_levels=2;q=m.modifiers.new('t','SOLIDIFY');q.thickness=.012
-        g=tubo('girocollo',[Ve((.056*cos(a),.056*sin(a),.487)) for a in np.linspace(0,2*pi,13)[:-1]],.011,BLU,True);g.parent=s.busto
+        g=tubo('girocollo',[Ve((.056*cos(a),.056*sin(a),.487)) for a in np.linspace(0,2*pi,13)[:-1]],.011,BLU if nome!='luca' else mat('bordoluca',(28,50,112),.8,.3,220),True);g.parent=s.busto
+        if nome=='luca':
+            for a_,b_ in(((.1215,.045,.335),(.1185,.050,.262)),((.1185,.050,.262),(.1205,.088,.255)),((.1205,.088,.255),(.1120,.112,.264)),((.1120,.112,.264),(.1130,.108,.335)),((.1130,.108,.335),(.1215,.045,.335))):o=tubo('taschino',[Ve(a_),(Ve(a_)+Ve(b_))/2,Ve(b_)],.0032,mat('bordoluca',(28,50,112),.8,.3,220));o.parent=s.busto
         if gonna:
             g=cono('gonna',.215,.150,.30,BLU,40,.02);g.scale=(.80,1,1);g.location=(0,0,-.10);g.parent=s.busto
         z=[Ve((0,0,0))]*3;s.L={}
         for l in(-1,1):
-            s.L['man',l]=tubo('manica',z,.056 if not maniche else .050,BLU);s.L['br',l]=tubo('braccio',[Ve((0,0,0))]*4,.030,W);s.L['mano',l]=palla('mano',.046,W);s.L['ga',l]=tubo('gamba',z,.070 if not gonna else .036,J);s.L['ri',l]=tubo('risvolto',[Ve((0,0,0))]*2,.079 if not gonna else .040,JC);s.L['pi',l]=palla('piede',.072,SC);s.L['pi',l].scale=(1.55,.84,.66);s.L['su',l]=palla('suola',.074,SU);s.L['su',l].scale=(1.6,.88,.28)
+            s.L['man',l]=tubo('manica',z,(.056 if nome!='luca' else .064) if not maniche else .050,BLU);s.L['br',l]=tubo('braccio',[Ve((0,0,0))]*4,.030 if nome!='luca' else .034,W);s.L['mano',l]=palla('mano',.046,W);s.L['ga',l]=tubo('gamba',z,(.070 if nome!='luca' else .074) if not gonna else .036,J);s.L['ri',l]=tubo('risvolto',[Ve((0,0,0))]*2,.079 if not gonna else .040,JC);s.L['pi',l]=palla('piede',.072,SC);s.L['pi',l].scale=(1.55,.84,.66);s.L['su',l]=palla('suola',.074,SU);s.L['su',l].scale=(1.6,.88,.28)
             if nome!='sagoma':
                 pu=palla('punta',.050,mat('gomma',(232,226,212),.5));pu.scale=(.80,1.16,1.05);pu.location=(.036,0,-.010);pu.parent=s.L['pi',l]
                 for k in range(3):la=tubo('laccio',[Ve((-.006-.013*k,-.030,.0605)),Ve((-.004-.013*k,0,.0745)),Ve((-.006-.013*k,.030,.0605))],.0048,mat('laccio',(244,240,232),.8));la.parent=s.L['pi',l]
             for j in range(4):s.L['di',l,j]=tubo('dito',z,.0125,W)
+            if nome=='luca':       # mano piu' piena e orologio al polso sinistro
+                s.L['mano',l].data.transform(__import__('mathutils').Matrix.Scale(1.10,4))
         for o in s.L.values():o.parent=s.r
+        s.orolo=None
+        if nome=='luca':
+            s.orolo=bpy.data.objects.new('orologio',None);S.collection.objects.link(s.orolo);s.orolo.parent=s.r;cz=tubo('cinturino',[Ve((.0365*cos(a),.0365*sin(a),0)) for a in np.linspace(0,2*pi,13)[:-1]],.0085,mat('cinturino',(34,26,24),.6),True);cz.parent=s.orolo;q=cono('cassa',.021,.021,.014,mat('acciaio',(210,212,218),.2,met=1),24,.003);q.rotation_euler=(0,pi/2,0);q.location=(.043,0,0);q.parent=s.orolo;q=cono('quadrante',.017,.017,.003,mat('quadrante',(16,22,40),.1,coat=1),24,.001);q.rotation_euler=(0,pi/2,0);q.location=(.0512,0,0);q.parent=s.orolo
         s.posa()
     def posa(s,x=0,z=0,passo=0,giu=0,mano=None,gira=0,inc=0,sguardo=0,sed=0,mani={},testa=0,pup=(0,0),parla=0,chiusi=.0,rab=0,rollio=0):
         """passo: fase della camminata in radianti (0 = fermo), giu: accovacciato 0..1"""
@@ -107,7 +131,9 @@ class Persona:
             if l in mani:m=Ve(mani[l])
             elif mano is not None and l==1:m=Ve(mano)
             else:m=sp+Ve((.05-.16*f+.20*giu,l*(.10+.02*giu),-.52+.20*giu))
-            go=(sp+m)/2+Ve((-.05,l*.055,-.01));d=(m-go).normalized();piega(p['man',l],[sp-Ve((0,l*.03,-.01)),go if s.maniche else sp+(go-sp)*.3,go+(m-go)*.82 if s.maniche else sp+(go-sp)*.58]);piega(p['br',l],[sp+(go-sp)*.3,go,go+(m-go)*.6,m]);p['mano',l].location=m;p['mano',l].scale=(.8,.62,1)
+            go=(sp+m)/2+Ve((-.05,l*.055,-.01));d=(m-go).normalized();piega(p['man',l],[sp-Ve((0,l*.072,.004)),go if s.maniche else sp+(go-sp)*.3,go+(m-go)*.82 if s.maniche else sp+(go-sp)*.58]);piega(p['br',l],[sp+(go-sp)*.3,go,go+(m-go)*.6,m]);p['mano',l].location=m
+            if s.orolo and l==1:s.orolo.location=go+(m-go)*.78;s.orolo.rotation_mode='QUATERNION';s.orolo.rotation_quaternion=d.to_track_quat('Z','X')
+            p['mano',l].scale=(.8,.62,1)
             for j in range(4):
                 b=m+Ve(((j-1.5)*.021,0,0))+d*.02;e=b+d*(.062 if j in(1,2) else .05)+Ve(((j-1.5)*.006,-l*.008,0))
                 if j==3:b=m+Ve((.03,0,0));e=b+d*.03+Ve((.03,0,0))
