@@ -2,7 +2,7 @@ import numpy as np,wave
 from scipy.signal import resample_poly
 A,C,E,GG,FF='A1.wav','C3.wav','E3.wav','G3.wav','F3.wav'
 # (file, inizio, fine, parole, pausa dopo)
-S=[(FF,0.330,0.910,"Si apre!",0.390),(C,6.84,7.26,"Giulia!",1.05),(C,2.36,3.92,"Ma abbraccia solo Otto.",.60),(C,4.80,5.90,"Non mi ha nemmeno guardato.",1.30),(C,7.82,8.72,"Chi c'era qui dentro?",.80),
+S=[(FF,7.491,8.211,"Si apre!",0.250),(C,6.84,7.26,"Giulia!",1.05),(C,2.36,3.92,"Ma abbraccia solo Otto.",.60),(C,4.80,5.90,"Non mi ha nemmeno guardato.",1.30),(C,7.82,8.72,"Chi c'era qui dentro?",.80),
  (GG,.02,1.04,"Nessuno...",.45),(GG,2.04,2.94,"non c'è nessuno.",.75),(GG,4.22,6.04,"Non c'è mai nessuno.",.75),
  (A,6.70,7.60,"Controllo tutta la casa.",.50),(A,8.0,8.42,"Corridoio.",.65),(A,9.24,9.54,"Camera.",.75),(A,10.24,10.62,"Salone.",.75),(A,11.58,11.94,"Vuoti!",1.0),
  (E,1.10,2.66,"Otto ha trovato qualcosa...",.30),(E,3.28,4.02,"nell'angolo.",.80),(E,4.96,5.60,"Una foto.",.95),(E,6.64,7.34,"C'è Aldo...",.35),(E,7.78,9.04,"seduto sul nostro divano!",.55),(E,9.98,11.08,"Con Otto in braccio!",.55),(FF,1.490,3.884,"E in mano ha il guinzaglio che avevo perso.",0.206),

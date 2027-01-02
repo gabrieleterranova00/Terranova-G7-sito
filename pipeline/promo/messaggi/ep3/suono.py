@@ -51,7 +51,7 @@ for t0 in(tCr-.1,tCm-.1,tSa-.1,tDt-1.0,ini('E in mano')+.75):add(fx,t0,graffio(.
 for j in range(3):add(fx,tVu+.01+.16*j,graffio(.22),.20);add(fx,tVu+.02+.16*j,toc(.8),.30)
 for j in range(4):v=T(.6);add(fx,tOt-.25+.42*j,np.sin(2*pi*523*v)*np.exp(-v*9)*np.minimum(1,v*200),.035,-.3)
 # porta, passi, unghie, abbraccio
-po=bus();add(po,.16,cigolio(1.05,360,90,27),.07);add(po,.18,toc(.6),.3)
+po=bus();add(po,.80,cigolio(.75,360,90,27),.07);add(po,.18,toc(.6),.3)
 for j,b in enumerate(np.arange(.5,1.45,.13)):v=T(.05);add(po,b,bp(rg.normal(0,1,len(v)),1500,5000)*np.exp(-v*110),.09,.3)
 add(po,1.45,lp(soffio(.35,150,1500),1500),.30)
 def guaito(f=620,d=.38):u=T(d);ph=2*pi*np.cumsum(f*(1+.35*np.sin(pi*u/d)))/R;return bp(np.sin(ph)+.3*np.sin(2*ph),300,3000)*np.sin(pi*u/d)**1.3
@@ -97,7 +97,7 @@ pezzo(23.75,tAl-.25,tBa-.22-tAl+.25,.06,.12,.95)     # archi: la foto
 pezzo(17.0,tBa+.35,tEo-tBa-.45,.8,.6,1.5)            # la bambina, il messaggio
 pezzo(66.95,tEo-.2,tQu-.12-tEo+.2,.10,.25,1.05)      # Otto scodinzola, dietro la tenda...
 pezzo(51.35-CL,tQu,CL+1.6,.01,1.2,.95)              # c'e' qualcuno: archi fino al giro dopo
-mu*=inv([(0,.6),(.15,.30),(.80,.30),(1.15,1),(tQu-.25,1),(tQu,.62),(tQu+.28,.45),(q_,.55),(q_+.6,.75),(tPp-.1,.42),(tPp+1.9,.45),(tTor+.1,1),(DUR-.35,1),(DUR,.6)])[:,None]
+mu*=inv([(0,.6),(.10,.20),(.88,.20),(1.15,1),(tQu-.25,1),(tQu,.62),(tQu+.28,.45),(q_,.55),(q_+.6,.75),(tPp-.1,.42),(tPp+1.9,.45),(tTor+.1,1),(DUR-.35,1),(DUR,.6)])[:,None]
 m2=bus()
 def stri(t0,g,F,d=1.6):
     for f in F:u=T(d);add(m2,t0,bp(sum(np.sin(2*pi*f*k*u*(1+.002*np.sin(2*pi*6*u)))/k for k in range(1,8)),500,7500)*np.minimum(1,u*80)*np.exp(-u*2.2),g,rg.uniform(-.7,.7))
@@ -111,7 +111,7 @@ def voce(x,c=.5):
 for v_ in VO:          # battute tutte alla stessa forza, con un filo di dinamica
     X=G if v_[5]=='G3.wav' else L;i0,i1=int((v_[0]-.05)*R),int((v_[1]+.05)*R);z_=X[max(0,i0):i1];l_=20*np.log10(np.sqrt((z_**2).mean())+1e-9);p_=' '.join(v_[2])
     if p_.startswith(("Chi c'era","Ma abb","Vuoti","La tenda","c'è qual")):z_=z_+hp(z_,2200)*.6
-    X[max(0,i0):i1]=z_*10**((-24.5+.18*(l_+24.5)-l_+(1.5 if p_[0]=='È' else 2.5 if p_[:5]=='Si ap' else 0))/20)
+    X[max(0,i0):i1]=z_*10**((-24.5+.18*(l_+24.5)-l_+(1.5 if p_[0]=='È' else 4 if p_[:5]=='Si ap' else 0))/20)
 vo=voce(L)*.135;gi=voce(G)*.135
 vs=np.stack([vo,vo],1)+bp(vo,2500,7000)[:,None]*.25;vs=riv(vs,.5,3000,.05);gs=np.stack([gi*.9,gi*1.05],1)+bp(gi,2500,7000)[:,None]*.2;gs=riv(gs,.9,3000,.12);V=vs+gs
 env=lp(np.abs(V).max(1),6);env=env/(np.percentile(env,90)+1e-9);du=1-.60*np.clip(env,0,1);base=mu*du[:,None]*.95+fx*(1-.40*np.clip(env,0,1))[:,None]
