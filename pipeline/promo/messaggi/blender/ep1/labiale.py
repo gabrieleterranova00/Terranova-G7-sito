@@ -23,6 +23,6 @@ def traccia(chi,forza):
     A=gf(A,4.2)[::4];L=gf(L,6.)[::4];return A,L
 a,l=traccia('L',1.);g,m=traccia('G',.9)
 for i,q in enumerate(Q):
-    t=i/30;k=.55+.65*min(1,q['parla']/.8);par=sum(.13*np.clip((t-x)/.15,0,1)*np.clip((y-t)/.15,0,1) for x,y in((4.55,5.05),(56.2,56.85),(57.5,58.15),(59.1,59.6)))
+    t=i/30;k=.72+.70*min(1,q['parla']/.8);par=sum(.13*np.clip((t-x)/.15,0,1)*np.clip((y-t)/.15,0,1) for x,y in((4.55,5.05),(56.2,56.85),(57.5,58.15),(59.1,59.6)))
     q['boc']=[round(float(min(1,max(a[i]*k,par))),3),round(float(l[i]),3),-.55];q['bog']=[round(float(g[i]),3),round(float(m[i]),3),-.35]
 json.dump(d,open('stato.json','w'))
