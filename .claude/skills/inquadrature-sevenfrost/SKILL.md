@@ -123,6 +123,22 @@ Richiesta di chi gestisce il marchio, vale per tutte le IA: **ogni video breve (
 
 Controllo prima di consegnare: `python codice/loop.py video.mp4`, poi guardare il video ripetuto due volte di fila: `ffmpeg -stream_loop 1 -i video.mp4 -c copy due-giri.mp4`. Se si nota la giunzione, si corregge.
 
+## F11. La telecamera crea la tensione (storie, thriller, momenti forti)
+
+Richiesta di chi gestisce il marchio: «il tracking della telecamera è tutto, fallo perfetto per accentuare i momenti di tensione». Resta un solo percorso che gira solo a destra (F0); cambia il modo in cui si muove.
+
+| Momento | Movimento | Valori provati |
+|---|---|---|
+| minaccia lontana | **vertigine**: si avanza e insieme si allarga l'obiettivo, il punto d'arrivo resta grande uguale e le pareti si allungano | distanza da 5,5 a 2,9 m, focale da 1560 a 735 in 1 s |
+| oggetto che si muove da solo | avvicinamento lentissimo, orizzonte che si inclina | 0,3 m in 0,9 s, inclinazione da -4 a -7 gradi |
+| un attimo prima del colpo | **immobile**, sparisce anche il tremolio della mano | 0,3-0,35 s |
+| colpo | rinculo secco, l'inclinazione si ribalta, tremolio che si spegne | 0,1 s, da -7 a +6 gradi |
+| entrare in un buco, uno schermo | partenza lenta, accelerazione finale | 0,8 s |
+| qualcuno ci guarda | prima obiettivo che si allarga piano, poi **zoom violento** sugli occhi | 0,2 s, focale da 690 a 1750 |
+| personaggio solo | telecamera bassa che scivola verso di lui nel buio, come qualcuno che si avvicina | da 0,9 a 1,3 m di altezza in 4-5 s |
+
+Il percorso si ammorbidisce tutto insieme (0,2 s) tranne che nei colpi (0,035 s). Il tremolio della mano cresce con la paura. Scia di movimento solo dove la telecamera corre, con almeno 6-9 immagini sommate, altrimenti si vedono i doppioni. Codice: `camera()`, `tens()` e `veloce()` in `pipeline/promo/messaggi/film.py`.
+
 ## Regole di tracking
 
 1. **Un solo percorso di telecamera** per tutto il mondo: punto guardato, distanza, giro, inclinazione. Si scrivono poche chiavi e si ammorbidisce tutto insieme (`pista()`).

@@ -99,3 +99,12 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 - Codice riutilizzabile in `re-del-ghiaccio/work/`: `su.py` (ingrandisce le immagini di Grok da 720 a 2160 punti), `depth.py` (profondità, per dare movimento vero alle foto), `scena.py` (telecamera in profondità, neve, gocce, passaggio di ghiaccio), `film.py` (scene, mappa con coste vere, scritte), `tempi.py` (unico posto dei tempi), `render.py` (circa 1 minuto), `suono.py`.
 - Musica: loop di GarageBand «Rise Up», già sul Mac; 5 giri portati a 59 s esatti. L'inizio battuta è spostato di 1,6 s, così la giunzione non si sente.
 - Fatti storici controllati solo su riassunti di ricerca; cifre di perdite e tonnellate lasciate fuori perché le fonti non concordano.
+
+## Serie "12 messaggi dal futuro" (cartone thriller con stickman, 12 episodi per Shorts e TikTok) – avviata il 1 gennaio 2027
+
+- Scelta dal proprietario come progetto principale, insieme ai contenuti promozionali SEVENFROST. Si pubblicano i primi episodi e si guarda come vanno.
+- **Il finale e gli indizi NON si scrivono qui**: l'archivio è pubblico. Sono nella chat di Claude; se servono, si chiedono al proprietario.
+- Personaggi fissi: Luca (28 anni, maglietta azzurra, narratore), Giulia (sorella, giallo), Otto (cane anziano, collare rosso), Aldo (vicino sui 50 anni, barba e occhiali, sempre con il telefono in mano).
+- Episodio 1, la porta: 52,5 s in loop, tutto in codice Python nel contenitore cloud, senza Mac né Grok. Codice in `pipeline/promo/messaggi/`: `mondo.py` (casa 3D con luci calcolate, da eseguire per primo), `persone.py` (personaggi), `film.py` (telecamera e scene), `sopra.py` (telefono, freccia, mappa, sottotitoli), `suono.py`, `rendi.py i n` (una parte su n). Servono Montserrat 900 e 700 come `m900.ttf` e `m700.ttf` e le riprese vocali, che non sono nell'archivio.
+- Voce, effetti e musica di Claude sono provvisori: il proprietario vuole farli con il suo Gemini Plus dal telefono (`testo-per-gemini.txt`); poi si montano sul video.
+- Regola ribadita: **il tracking della telecamera è tutto** e deve accentuare la tensione (F11 nelle inquadrature).
