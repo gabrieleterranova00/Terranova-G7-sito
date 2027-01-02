@@ -6,6 +6,8 @@ import { DATI } from "./entrata-dati.js";
 import { creaSuoni, caricaSuoni, anticipa } from "./suoni.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// dentro la home la galleria vive in #galleria: lì si misurano lo scorrimento e i tocchi, e si disegna solo quando si vede
+const CASA = $("#galleria"), RADICE = CASA || document.documentElement, FILE = CASA ? "/assets/galleria/a/" : "a/";
 const prova = window.__prova || null;                       // solo per i controlli automatici
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const tra = (x, a, b) => clamp((x - a) / (b - a)), liscio = (x, a, b) => { const t = tra(x, a, b); return t * t * (3 - 2 * t); };
@@ -35,10 +37,10 @@ async function prendi(u) {
   for (;;) { const { done, value } = await l.read(); if (done) break; k.push(value); n += value.length; avanza(value.length); }
   const b = new Uint8Array(n); let i = 0; for (const c of k) { b.set(c, i); i += c.length; } return b.buffer;
 }
-const dati = async (n) => { const t = atob(JSON.parse(new TextDecoder().decode(await prendi(`a/${n}.json`))).b), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b.buffer; };
+const dati = async (n) => { if (CASA) return prendi(`${FILE}${n}.bin`); const t = atob(JSON.parse(new TextDecoder().decode(await prendi(`${FILE}${n}.json`))).b), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b.buffer; };
 const TIPO = { webp: "image/webp", png: "image/png" };
 async function trama(u, o = {}) {
-  const im = await createImageBitmap(new Blob([await prendi("a/" + u)], { type: TIPO[u.split(".").pop()] }), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: o.capovolta === false ? "none" : "flipY" });
+  const im = await createImageBitmap(new Blob([await prendi(FILE + u)], { type: TIPO[u.split(".").pop()] }), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: o.capovolta === false ? "none" : "flipY" });
   const t = new T.Texture(im); t.flipY = false; t.generateMipmaps = o.mip !== false; t.minFilter = o.mip === false ? T.LinearFilter : T.LinearMipmapLinearFilter;
   if (o.ripeti) t.wrapS = t.wrapT = T.RepeatWrapping; if (o.colore) t.colorSpace = T.SRGBColorSpace; t.anisotropy = o.aniso || 1; t.needsUpdate = true; return t;
 }
@@ -75,7 +77,7 @@ varying vec2 vUv; varying vec3 vP,vN;
 void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 
 const tel = $("#scena"), attesa = $("#attesa");
-const piatto = () => { document.documentElement.classList.add("piatto"); attesa.classList.add("via"); };
+const piatto = () => { if (CASA) return CASA.dispatchEvent(new Event("sf-niente")); RADICE.classList.add("piatto"); attesa.classList.add("via"); };
 
 async function avvia() {
   const r = new T.WebGLRenderer({ canvas: tel, antialias: true, powerPreference: "high-performance" });
@@ -96,6 +98,7 @@ async function avvia() {
     return [maglia(s, true), l, Object.fromEntries(G.map((n, i) => [n, maglia(gg[i])])), Object.fromEntries(k.map((n, i) => [n, tt[i]])), lar];
   })();
 
+  await CASA?.libera;   // nella home si costruisce la scena solo quando l'entrata del sito è finita
   // ---------------------------------------------------------------- scena scura
   const scura = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 140);
   const U = { ora: { value: 0 }, on: { value: new Array(N).fill(0) }, nebbia: { value: C("#162941") }, fitta: { value: .017 }, luci: { value: tr.luci }, luciLed: { value: tr.luciLed }, led: { value: 1 }, fronte: { value: 12 }, mezzo: { value: PAD.x }, tinta: { value: PEZZI.map((g) => g.luce) }, parete: { value: 0 }, polso: { value: 0 }, polsoF: { value: 0 }, luciB: { value: tr.luciB }, faro: { value: [0, 0, 0] }, faroC: { value: [0, 1, 2].map(() => V(0, 0, 0)) } };   // faro: i tre capi accesi più vicini, per la luce fuori dai vetri
@@ -259,7 +262,7 @@ async function avvia() {
   const PARETE = { z: PAD.z1 + .35, w: 8.7, h: 4.16, y: 2.14 }, PEDANA = { h: .15, p: .62, z: PARETE.z + 2.05 };
   const tela = document.createElement("canvas"), segniT = new T.CanvasTexture(tela); segniT.premultiplyAlpha = true; segniT.minFilter = T.LinearMipmapLinearFilter; segniT.anisotropy = aniso; let pittore = null, dipinto = "", dipintoOra = -1;
   // il G7 di metallo è un filmato di tre secondi; se il telefono non lo fa partire, il G7 si disegna a linee
-  const film = document.createElement("video"); film.muted = film.playsInline = true; film.preload = "auto"; film.src = "a/g7-metallo.mp4"; film.ariaHidden = "true"; film.tabIndex = -1; film.className = "film"; document.body.append(film); let senzaFilm = false, scaldato = false; film.onerror = () => { senzaFilm = true; };
+  const film = document.createElement("video"); film.muted = film.playsInline = true; film.preload = "auto"; film.src = FILE + "g7-metallo.mp4"; film.ariaHidden = "true"; film.tabIndex = -1; film.className = "film"; (CASA ? $(".galleria__palco") : document.body).append(film); let senzaFilm = false, scaldato = false; film.onerror = () => { senzaFilm = true; };
   const filmT = new T.VideoTexture(film); filmT.generateMipmaps = true; filmT.minFilter = T.LinearMipmapLinearFilter; filmT.anisotropy = aniso; let telaDi = -1, daPortare = false, vivo = 0;   // il filmato va dritto nella scena: passare dalla tela costa al telefono quattro volte tanto. telaDi: a che secondo è la tela già portata nella scena
   // l'iPhone scarica un filmato solo quando parte: lo si fa partire e fermare prima di arrivare allo schermo
   const scalda = () => { scaldato = true; film.play().then(() => { if (!apri) { film.pause(); film.currentTime = 0; } }).catch(() => {}); };
@@ -570,7 +573,7 @@ async function avvia() {
   const piena = prova ? prova.ris || 1 : Math.min(devicePixelRatio || 1, piccolo ? 2.5 : 2); let ris = piena;   // nitidezza piena; si abbassa solo se serve davvero (vedi in fondo)
 
   // testi: ogni parola sale dalla sua riga
-  const sez = $$("main section").map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2,.solo-piatto,.vetrina,.azioni)", s), v: 0, su: 1 }; });
+  const sez = $$("section", CASA || $("main")).map((s) => { const h = $("h2", s); let parole = []; if (h && !h.dataset.f) { h.dataset.f = 1; const t = h.textContent; h.setAttribute("aria-label", t); h.textContent = ""; t.split(" ").forEach((w, i) => { if (i) h.append(" "); const a = document.createElement("span"), b = document.createElement("span"); a.className = "r"; a.ariaHidden = "true"; b.textContent = w; a.append(b); h.append(a); parole.push(b); }); } return { s, da: +s.dataset.da, a: +s.dataset.a, parole, altri: $$(":scope > :not(h2,.solo-piatto,.g-vetrina,.azioni)", s), v: 0, su: 1 }; });
   function testi(p, dt) {
     for (const q of sez) {
       const dentro = p >= q.da && p < q.a; q.v = clamp(q.v + (dentro ? dt / .95 : -dt / .38)); if (dentro) q.su = 1; else if (p >= q.a) q.su = -1; if (!dentro && p < q.da) q.su = 1;
@@ -605,7 +608,7 @@ async function avvia() {
     if (window.dispatchEvent(new CustomEvent("sf-scegli", { detail: { capo: PEZZI[i].n }, cancelable: true }))) tocco[i].link.click();
   });
   addEventListener("keydown", (e) => {
-    if (!scelta.vis || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (!scelta.vis || !inScena() || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault(); scegli(cursore.i + (e.key === "ArrowRight" ? 1 : -1));
     if (document.activeElement?.classList.contains("capo-fila")) tocco[cursore.i].e.focus({ preventScroll: true });
@@ -774,7 +777,9 @@ async function avvia() {
   // ---------------------------------------------------------------- pagina, dito, qualità
   const CORSA = [[65, 1], [70.8, 1.5], [74.6, 1], [90.6, .62], [129, 1], [150, 1.25], [153.4, 2], [FINE, 1]], strade = CORSA.map(([a, k], i) => (a - (i ? CORSA[i - 1][0] : 0)) * k), tutta = strade.reduce((x, y) => x + y, 0);
   const corsa = (f) => { let d = f * tutta, da = 0; for (let i = 0; i < CORSA.length; i++) { if (d <= strade[i] || i === CORSA.length - 1) return Math.min(FINE, da + d / CORSA[i][1]); d -= strade[i]; da = CORSA[i][0]; } };
-  const letto = () => { const m = document.documentElement.scrollHeight - innerHeight; return m > 0 ? corsa(clamp(scrollY / m)) : 0; };
+  const corsia = () => CASA ? CASA.offsetHeight - tel.offsetHeight : document.documentElement.scrollHeight - innerHeight, cima = () => CASA ? CASA.getBoundingClientRect().top + scrollY : 0;
+  const letto = () => { const m = corsia(); return m > 0 ? corsa(clamp((CASA ? -CASA.getBoundingClientRect().top : scrollY) / m)) : 0; };
+  const inScena = () => !CASA || (CASA.getBoundingClientRect().bottom > 2 && CASA.getBoundingClientRect().top < innerHeight && !$("dialog[open]"));   // fuori dallo schermo, o sotto una scheda aperta, la galleria riposa
   addEventListener("pointermove", (ev) => { dito.tx = ev.clientX / largo * 2 - 1; dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
   addEventListener("pointerdown", (ev) => { dito.x = dito.tx = ev.clientX / largo * 2 - 1; dito.y = dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
   if (matchMedia("(pointer: coarse)").matches) addEventListener("pointerup", () => { dito.tx = dito.ty = 0; }, { passive: true });
@@ -788,6 +793,7 @@ async function avvia() {
     rifletti(scura, (n) => { corpo.material = n ? [mNullo, mMuri] : matsSala; }); r.render(scura, cam); r.render(porta, camP); for (const [o, v, f] of spenti) { o.visible = v; o.frustumCulled = f; }
     for (const p of [20, 60, 95, 150]) disegna(p, 0); r.clear(); disegna(letto(), 0);
   }
+  if (CASA && !prova) await new Promise((ok) => CASA.dispatchEvent(new CustomEvent("sf-pronta", { detail: ok })));
   segui.p = letto(); segui.nato = 0; attesa.classList.add("via");
   if (prova) { window.mostra = { get parete() { return { tela, segniT, pennello, pittore, film, r, rifai: () => { pittore.chi = ""; allestisci(vert ? .76 : 1.16); } }; }, nitido: (v) => { ris = v; scala(); }, stato, scura, porta, rt, get apri() { return apri; }, pronta: async () => { if (senzaFilm || !(apri > 0 && apri < 3.3) || Math.abs(film.currentTime - apri) < .004) return false; await new Promise((ok) => { film.onseeked = ok; film.currentTime = apri; }); dipinto = ""; return true; }, molle, FINE, sosta: CORSA, corsa, orologi, lumi, PEZZI, disegna, segui, dito, T, strada: (p) => strada(p) }; return; }
   // la telecamera ha peso: parte e si ferma piano, e un colpo di dito non la fa schizzare
@@ -808,14 +814,14 @@ async function avvia() {
   function sveglia() {
     audio = audio || new Audio3({ latencyHint: "interactive" }); const p = audio.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
-    if (apple && navigator.audioSession?.type !== "playback") { muto = muto || Object.assign(new Audio("a/suoni/muto.mp3"), { loop: true }); muto.play().catch(() => {}); }
+    if (apple && navigator.audioSession?.type !== "playback") { muto = muto || Object.assign(new Audio(FILE + "suoni/muto.mp3"), { loop: true }); muto.play().catch(() => {}); }
     return p.catch(() => {});
   }
   async function suono(si) {
-    vuole = si; const segna = (a) => { document.documentElement.classList.toggle("suona", a); tasto.setAttribute("aria-pressed", a); }; segna(si);
+    vuole = si; const segna = (a) => { RADICE.classList.toggle("suona", a); tasto.setAttribute("aria-pressed", a); }; segna(si);
     if (!si) { if (suoni) suoni.master.gain.setTargetAtTime(0, audio.currentTime, .12); muto?.pause(); setTimeout(() => { if (!vuole && audio) audio.suspend(); }, 700); return; }
     try {
-      sveglia(); if (!suoni) { arrivano = arrivano || caricaSuoni(audio).then((B) => { suoni = creaSuoni(audio, B); suoni.master.gain.value = 0; }); await arrivano; }
+      sveglia(); if (!suoni) { arrivano = arrivano || caricaSuoni(audio, FILE + "suoni/").then((B) => { suoni = creaSuoni(audio, B); suoni.master.gain.value = 0; }); await arrivano; }
       if (vuole) { suoni.scorda(); suoni.master.gain.setTargetAtTime(.8, audio.currentTime, .35); }
     } catch (e) { console.warn("suoni non disponibili:", e.message); arrivano = suoni = null; vuole = false; segna(false); }
   }
@@ -824,7 +830,7 @@ async function avvia() {
   const daCapo = () => { if (segui.p < 1.2 && segui.nato > .5) { rinasce = true; segui.nato = Math.min(segui.nato, 4.9); } };   // davanti al lupo: i puntini si spargono e lo riformano, stavolta con il suono
   // un tocco davanti al lupo: si riforma con il suono, poi la telecamera cammina da sola fin dentro la sala. Appena si tocca o si scorre, torna a comandare il dito
   let cammino = null, entrando = false; const invito = $(".continua"), ferma = () => { cammino = null; entrando = false; }; for (const n of ["touchmove", "wheel", "keydown"]) addEventListener(n, ferma, { passive: true }); for (const n of ["touchstart", "pointerdown"]) addEventListener(n, () => { if (cammino?.t > 0) ferma(); }, { passive: true });
-  const altezza = (p) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (corsa(m) < p) a = m; else b = m; } return a * (document.documentElement.scrollHeight - innerHeight); };
+  const altezza = (p) => { let a = 0, b = 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (corsa(m) < p) a = m; else b = m; } return cima() + a * corsia(); };
   function cammina(dt) {
     if (!cammino || rinasce || segui.nato < 4.1) return; const c = cammino; c.t += dt; const u = Math.min(1, c.t / c.secondi), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; scrollTo({ top: altezza(c.a * (.35 * u * u * (3 - 2 * u) + .65 * k)), behavior: "instant" });
     if (u === 1) { cammino = null; setTimeout(() => { if (Math.abs(segui.mira - c.a) < .4) invito.classList.add("si"); }, 2600); }
@@ -835,16 +841,16 @@ async function avvia() {
     if (!entrando || segui.p > 1.2) { entrando = false; return; } entrando = false; if (vuole) daCapo(); cammino = { t: 0, a: 18.6, secondi: 9.5 };
   }
   // un tocco secco, dovunque: davanti al lupo fa entrare, più avanti accende solo i suoni. I link e il tasto del suono fanno il loro
-  let giu = null; const toccata = (dove) => { if (dove.closest?.("a, .suono")) return; if (letto() < 1.2) entraDentro(); else tenta(); };
+  let giu = null; const toccata = (dove) => { if (!inScena() || dove.closest?.(CASA ? "a, button:not(.accendi), input, .topbar, dialog" : "a, .suono")) return; if (letto() < 1.2) entraDentro(); else tenta(); };
   addEventListener("touchstart", (e) => { const q = e.touches[0]; giu = e.touches.length === 1 ? [q.clientX, q.clientY, performance.now()] : null; }, { passive: true });
-  addEventListener("touchend", (e) => { const q = e.changedTouches[0]; if (giu && Math.hypot(q.clientX - giu[0], q.clientY - giu[1]) < 12 && performance.now() - giu[2] < 700) toccata(e.target); else if (!e.target.closest?.("a, .suono")) tenta(); giu = null; }, { passive: true });
+  addEventListener("touchend", (e) => { const q = e.changedTouches[0]; if (giu && Math.hypot(q.clientX - giu[0], q.clientY - giu[1]) < 12 && performance.now() - giu[2] < 700) toccata(e.target); else if (inScena() && !e.target.closest?.("a, .suono")) tenta(); giu = null; }, { passive: true });
   addEventListener("click", (e) => toccata(e.target)); entra.hidden = false;
   if (Audio3) {
-    tasto.hidden = false; tasto.addEventListener("click", () => { spento = vuole; ricorda(); suono(!vuole); }); if (!spento && !navigator.connection?.saveData) anticipa();
+    tasto.hidden = false; tasto.addEventListener("click", () => { spento = vuole; ricorda(); suono(!vuole); }); if (!spento && !navigator.connection?.saveData) anticipa(FILE + "suoni/");
     for (const n of ["touchend", "click"]) addEventListener(n, () => { if (vuole && audio && audio.state !== "running" && !document.hidden) sveglia(); }, { passive: true, capture: true });   // dopo una telefonata o lo schermo bloccato
-    addEventListener("pointerdown", (e) => { if (vuole && suoni && e.target.closest("a, button")) suoni.suona("tocco", audio.currentTime); }, { passive: true });
-    document.addEventListener("visibilitychange", () => { if (!audio || !vuole) return; if (document.hidden) { audio.suspend(); muto?.pause(); } else { audio.resume().catch(() => {}); if (muto) muto.play().catch(() => {}); suoni?.scorda(); } });
-    if (navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.("audiocontext") === "allowed") tenta();   // dove il browser lo permette, subito
+    addEventListener("pointerdown", (e) => { if (vuole && suoni && inScena() && e.target.closest("a, button")) suoni.suona("tocco", audio.currentTime); }, { passive: true });
+    document.addEventListener("visibilitychange", () => { if (!audio || !vuole || riposa) return; if (document.hidden) { audio.suspend(); muto?.pause(); } else { audio.resume().catch(() => {}); if (muto) muto.play().catch(() => {}); suoni?.scorda(); } });
+    if (navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.("audiocontext") === "allowed") inScena() && tenta();   // dove il browser lo permette, subito
   }
   let prima = performance.now(), dentroSala = false;
   // nitidezza: si abbassa mentre si scorre solo se il telefono fatica, mai sotto 1,5; se abbassarla non aiuta torna piena. Da fermi è sempre piena
@@ -859,10 +865,13 @@ async function avvia() {
     if (inutili > 1) { buona = piena; libera = true; return metti(piena); }   // non è colpa della nitidezza
     eraM = 0; if (m > soglia && buona > minima + .01) { eraM = m; buona = Math.max(minima, buona * .82); } else if (m < soglia * .74 && buona < piena && salite < 2) { salite++; buona = Math.min(piena, buona * 1.15); }
   }
+  let riposa = false;
   r.setAnimationLoop((ora) => {
+    if (!inScena()) { prima = ora; if (!riposa) { riposa = true; cammino = null; film.pause(); if (vuole && audio) { suoni?.master.gain.setTargetAtTime(0, audio.currentTime, .2); setTimeout(() => { if (riposa) { audio.suspend(); muto?.pause(); } }, 900); } } return; }
+    if (riposa) { riposa = false; segui.mira = segui.p = guida = letto(); segui.v = 0; if (vuole && audio) { audio.resume().catch(() => {}); muto?.play().catch(() => {}); suoni?.scorda(); suoni?.master.gain.setTargetAtTime(.8, audio.currentTime, .35); } }
     const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); cammina(dt); segui.mira = letto(); peso(ms / 1000);
     if (rinasce) { segui.nato = Math.max(-dt, segui.nato - dt * 7); if (segui.nato <= 0 || segui.p > 3) { rinasce = false; if (segui.p > 3) segui.nato = 4.9; else segui.nato = -dt; } }
-    disegna(segui.p, dt); if (dentroSala !== segui.p > 6) { dentroSala = !dentroSala; document.documentElement.classList.toggle("dentro", dentroSala); } if (vuole && suoni && audio.state === "running") suoni.passo(stato(segui.p), audio.currentTime, dt);
+    disegna(segui.p, dt); if (dentroSala !== segui.p > 6) { dentroSala = !dentroSala; RADICE.classList.toggle("dentro", dentroSala); } if (vuole && suoni && audio.state === "running") suoni.passo(stato(segui.p), audio.currentTime, dt);
     qualita(ms, dt);
   });
 }

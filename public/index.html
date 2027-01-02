@@ -12,6 +12,7 @@
 <link rel="preload" href="/assets/fonts/crimson-text-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=32">
+<link rel="stylesheet" href="/assets/galleria/galleria.css?v=1">
 <title>SEVENFROST · Linea elegante e linea sportiva FROST7</title>
 <meta name="description" content="SEVENFROST: t-shirt, polo e maglioni con il lupo e il G7 ricamati nella linea elegante; t-shirt sportive FROST7, con la F che diventa 7. Richiedi disponibilità, taglie e prezzi.">
 <link rel="canonical" href="https://sevenfrost.it/">
@@ -28,8 +29,9 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "SEVENFROST", "url": "https://sevenfrost.it/", "logo": "https://sevenfrost.it/icona-512.png", "description": "Abbigliamento SEVENFROST: linea elegante con il lupo e il G7, linea sportiva FROST7."}</script>
 <script src="/assets/js/intro.js?v=31" defer></script>
 <script src="/assets/js/site.js?v=30" defer></script>
-<script src="/assets/js/scorri.js?v=30" defer></script>
+<script src="/assets/js/scorri.js?v=31" defer></script>
 <script src="/assets/js/scena.js?v=1" defer></script>
+<script src="/assets/js/galleria.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -71,6 +73,49 @@
     </div>
     <a class="scorri" href="#vetrine">Scorri</a>
   </section>
+
+  <div class="galleria" id="galleria" role="region" aria-label="La galleria SEVENFROST" tabindex="-1">
+    <div class="galleria__palco">
+      <canvas id="scena" aria-hidden="true"></canvas>
+      <div id="velo" aria-hidden="true"></div>
+      <div id="attesa" role="status"><span class="visually-hidden">La galleria si sta aprendo</span><div class="linee"><i></i><i></i></div></div>
+      <div class="galleria__tasti"><button class="galleria__tutti" type="button" data-vai="collezione-elegante">Tutti i capi</button><button class="suono" type="button" aria-pressed="false" aria-label="Suono" hidden><i></i><i></i><i></i><i></i></button></div>
+      <div class="galleria__testi">
+      <section data-da="-1" data-a="6.5" class="apre"><div class="apre__scritta"><img src="/assets/img/logo/scritta-galleria.svg" alt="" width="440" height="47"></div><p class="sotto">Polo, T-shirt e maglioni. Presto disponibili.</p><button class="accendi" type="button" hidden>Tocca per entrare</button></section>
+      <section data-da="17.5" data-a="26" class="grande"><h2>Perché il nostro logo è così piccolo?</h2></section>
+      <section data-da="28.8" data-a="34" class="g-capo"><h2>Un segno solo.</h2><button class="avvisa" type="button" data-avvisami="polo-g7-oro" data-foto="polo-bianca">Avvisami<span class="visually-hidden"> quando arriva la Polo G7 Oro</span></button></section>
+      <section data-da="44" data-a="49" class="g-capo"><h2>Il G7.</h2><button class="avvisa" type="button" data-avvisami="tshirt-g7-argento">Avvisami<span class="visually-hidden"> quando arriva la T-shirt G7 Argento</span></button></section>
+      <section data-da="57.2" data-a="61.4" class="g-capo"><h2>O il lupo.</h2><button class="avvisa" type="button" data-avvisami="maglione-lupo" data-foto="maglione-nero">Avvisami<span class="visually-hidden"> quando arriva il Maglione Lupo</span></button></section>
+      <section data-da="65" data-a="70.8" class="macro"><h2>Pochi segni, fatti bene.</h2><button class="bottone" type="button" data-avvisami="maglione-lupo" data-foto="maglione-nero">Avvisami</button></section>
+      <section data-da="74.2" data-a="80.6" class="gridare"><h2>Non serve gridare.</h2></section>
+      <section data-da="80.9" data-a="88" class="sport"><h2>Tranne quando fai sport.</h2></section>
+      <section data-da="90.8" data-a="95.9" class="g-capo"><h2>Il G7, in grande.</h2><button class="avvisa" type="button" data-avvisami="sport-la-linea">Avvisami<span class="visually-hidden"> quando arriva la T-shirt La Linea</span></button></section>
+      <section data-da="105.9" data-a="111.1" class="g-capo"><h2>Il nome, sul petto.</h2><button class="avvisa" type="button" data-avvisami="sport-spalle">Avvisami<span class="visually-hidden"> quando arriva la T-shirt Spalle</span></button></section>
+      <section data-da="121.1" data-a="126.3" class="g-capo"><h2>O lungo il fianco.</h2><button class="avvisa" type="button" data-avvisami="sport-verticale">Avvisami<span class="visually-hidden"> quando arriva la T-shirt Verticale</span></button></section>
+      <section data-da="148.6" data-a="153.6" class="scegli">
+        <div class="g-vetrina" role="group" aria-label="Capi"><div class="cornice" aria-hidden="true"></div>
+          <button class="tocca" type="button" tabindex="-1" data-avvisami="polo-g7-oro" data-foto="polo-bianca" aria-label="Avvisami quando arriva la Polo G7 Oro"></button>
+          <button class="tocca" type="button" tabindex="-1" data-avvisami="tshirt-g7-argento" aria-label="Avvisami quando arriva la T-shirt G7 Argento"></button>
+          <button class="tocca" type="button" tabindex="-1" data-avvisami="maglione-lupo" data-foto="maglione-nero" aria-label="Avvisami quando arriva il Maglione Lupo"></button>
+          <button class="tocca" type="button" tabindex="-1" data-avvisami="sport-la-linea" aria-label="Avvisami quando arriva la T-shirt La Linea"></button>
+          <button class="tocca" type="button" tabindex="-1" data-avvisami="sport-spalle" aria-label="Avvisami quando arriva la T-shirt Spalle"></button>
+          <button class="tocca" type="button" tabindex="-1" data-avvisami="sport-verticale" aria-label="Avvisami quando arriva la T-shirt Verticale"></button>
+        </div>
+        <div class="azioni"><div class="comandi">
+          <h2>Scegli il tuo.</h2>
+          <div class="cambio">
+            <button type="button" class="indietro" aria-label="Capo precedente"></button>
+            <div class="conferma"><span class="nome" aria-live="polite" aria-atomic="true"></span><button type="button" class="seleziona" aria-label="Seleziona">Seleziona</button></div>
+            <button type="button" class="avanti" aria-label="Capo successivo"></button>
+          </div>
+          <button type="button" class="g-collezione" data-vai="collezione-elegante">Guarda tutti i capi</button>
+        </div></div>
+      </section>
+      <section data-da="160.2" data-a="999" class="fine"><h2>Ti avvisiamo noi, quando arriva.</h2><button class="bottone" type="button" data-scelta>Avvisami</button><p class="nota">Le immagini dei capi sono anteprime realizzate con l'AI.</p></section>
+      </div>
+      <p class="continua" aria-hidden="true">Scorri per continuare<span></span></p>
+    </div>
+  </div>
 
   <section class="passeggiata passeggiata--elegante" id="vetrine" data-passeggiata="elegante" data-tema="elegante" aria-label="Tre capi della linea elegante">
     <div class="palco">

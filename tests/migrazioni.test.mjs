@@ -72,6 +72,9 @@ test("versione 3: la Polo G7 Oro passa al catalogo nuovo e il testo sotto il mar
   }
 });
 
+// i testi di questi tre capi sono cambiati alla versione 7
+const V7 = ["sport-la-linea", "sport-asse", "sport-maniche"];
+
 test("versione 4: le polo aprono con le foto nuove, se non modificate", async () => {
   const { aggiornaProdotti } = await import("../netlify/lib/migrazioni.mjs");
   const v3 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v3.json", import.meta.url), "utf8"));
@@ -84,7 +87,7 @@ test("versione 4: le polo aprono con le foto nuove, se non modificate", async ()
     assert.deepEqual(src(dopo), src(v3.products));
   }
   // gli altri capi non cambiano (il Maglione Lupo cambia alla versione 5)
-  const altri = (l) => l.filter((p) => !p.id.startsWith("polo-") && p.id !== "maglione-lupo");
+  const altri = (l) => l.filter((p) => !p.id.startsWith("polo-") && p.id !== "maglione-lupo" && !V7.includes(p.id));
   assert.deepEqual(altri(dopo), altri(v3.products));
   // una polo cambiata dal proprietario resta com'è
   const mio = structuredClone(v3.products);
@@ -92,7 +95,7 @@ test("versione 4: le polo aprono con le foto nuove, se non modificate", async ()
   const tenuta = aggiornaProdotti(structuredClone(mio), seed.products, 3).find((p) => p.id === "polo-g7-oro");
   assert.deepEqual(tenuta, mio.find((p) => p.id === "polo-g7-oro"));
   // già all'ultima versione: niente cambia
-  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 5), v3.products);
+  assert.deepEqual(aggiornaProdotti(structuredClone(v3.products), seed.products, 7), v3.products);
 });
 
 test("versione 5: i colori del Maglione Lupo seguono le foto nuove, se non modificati", async () => {
@@ -103,13 +106,14 @@ test("versione 5: i colori del Maglione Lupo seguono le foto nuove, se non modif
   assert.deepEqual(mag, seed.products.find((p) => p.id === "maglione-lupo"));
   assert.ok(mag.colors.includes("Blu notte · lupo bianco ghiaccio") && mag.colors.includes("Crema · lupo blu notte"));
   // gli altri capi non cambiano
-  assert.deepEqual(dopo.filter((p) => p.id !== "maglione-lupo"), v4.filter((p) => p.id !== "maglione-lupo"));
+  const altri = (l) => l.filter((p) => p.id !== "maglione-lupo" && !V7.includes(p.id));
+  assert.deepEqual(altri(dopo), altri(v4));
   // un maglione cambiato dal proprietario resta com'è
   const mio = structuredClone(v4);
   mio.find((p) => p.id === "maglione-lupo").colors.push("Grigio · lupo nero");
   assert.deepEqual(aggiornaProdotti(structuredClone(mio), seed.products, 4).find((p) => p.id === "maglione-lupo"), mio.find((p) => p.id === "maglione-lupo"));
-  // già alla versione 5: niente cambia
-  assert.deepEqual(aggiornaProdotti(structuredClone(v4), seed.products, 5), v4);
+  // già all'ultima versione: niente cambia
+  assert.deepEqual(aggiornaProdotti(structuredClone(v4), seed.products, 7), v4);
 });
 
 test("versione 6: i testi accorciati arrivano sul sito già salvato, se non modificati", async () => {
@@ -126,4 +130,20 @@ test("versione 6: i testi accorciati arrivano sul sito già salvato, se non modi
   assert.equal(aggiornaTesti(mio, seed.settings, 5).chiSiamo, "La mia storia");
   // già alla versione 6: niente cambia
   assert.deepEqual(aggiornaTesti(structuredClone(v3), seed.settings, 6), v3);
+});
+
+test("versione 7: i testi dei tre capi sport seguono i disegni nuovi, se non modificati", async () => {
+  const { aggiornaProdotti } = await import("../netlify/lib/migrazioni.mjs");
+  const v6 = JSON.parse(readFileSync(new URL("./catalogo-sevenfrost-v3.json", import.meta.url), "utf8")).products;
+  const dopo = aggiornaProdotti(structuredClone(v6), seed.products, 6);
+  const uno = (l, id) => l.find((p) => p.id === id);
+  for (const id of V7) {
+    assert.deepEqual(uno(dopo, id), uno(seed.products, id));
+    assert.notDeepEqual(uno(dopo, id), uno(v6, id));
+  }
+  assert.deepEqual(dopo.filter((p) => !V7.includes(p.id)), v6.filter((p) => !V7.includes(p.id)));
+  // un capo cambiato dal proprietario resta com'è
+  const mio = structuredClone(v6);
+  uno(mio, "sport-la-linea").description = "Il mio testo";
+  assert.deepEqual(uno(aggiornaProdotti(structuredClone(mio), seed.products, 6), "sport-la-linea"), uno(mio, "sport-la-linea"));
 });

@@ -28,7 +28,7 @@ h2 .r > span { display: inline-block; will-change: transform; }
 html:not(.piatto) section:not(.fine) h2 { opacity: 0; }
 section p { font-size: 19px; color: var(--ghiaccio); }
 .apre { bottom: calc(1.8vh + env(safe-area-inset-bottom)); text-align: center; }
-.apre h1 img { width: min(70vw, 440px); height: auto; }
+.apre :is(h1, .apre__scritta) img { width: min(70vw, 440px); height: auto; }
 .sotto { margin-top: 12px; }
 /* una riga sola: il lupo ha il suo spazio */
 @media (max-width: 480px) { .apre .sotto { font-size: min(17px, 4.15vw); } }
@@ -51,14 +51,14 @@ section p { font-size: 19px; color: var(--ghiaccio); }
 @keyframes onda { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
 .piatto .suono, .piatto .accendi, .piatto .continua { display: none; }
 .grande { bottom: 13vh; }
-.capo { bottom: 4.5vh; }
+.g-capo { bottom: 4.5vh; }
 .macro, .fine { text-align: center; }
 .macro { bottom: calc(8vh + env(safe-area-inset-bottom)); }
 html:not(.piatto) .macro h2 { position: absolute; left: 0; right: 0; bottom: 100%; }
 .sport { bottom: 7vh; }
 .sport h2 { font: italic 900 clamp(34px, 9.6vw, 84px)/.98 Montserrat, "Arial Black", sans-serif; letter-spacing: -.02em; }
-.collezione { display: inline-block; pointer-events: auto; padding: 13px 28px; border: 1px solid rgb(243 241 236 / .7); border-radius: 99px; background: rgb(6 14 28 / .55); color: var(--avorio); font-weight: 500; font-size: 17px; text-decoration: none; }
-.collezione:hover, .collezione:focus-visible { background: var(--avorio); color: var(--inchiostro); }
+.g-collezione { display: inline-block; pointer-events: auto; padding: 13px 28px; border: 1px solid rgb(243 241 236 / .7); border-radius: 99px; background: rgb(6 14 28 / .55); color: var(--avorio); font-weight: 500; font-size: 17px; text-decoration: none; }
+.g-collezione:hover, .g-collezione:focus-visible { background: var(--avorio); color: var(--inchiostro); }
 .scegli { text-align: center; }
 .fine { bottom: 7vh; }
 .fine h2 { font-size: clamp(36px, 9.8vw, 72px); }
@@ -78,10 +78,10 @@ html:not(.piatto) .macro h2 { position: absolute; left: 0; right: 0; bottom: 100
   .marchio img { height: 21px; }
   section { padding: 0 6vw; }
   .apre { bottom: 5vh; }
-  .apre h1 img { width: min(34vw, 48vh); }
+  .apre :is(h1, .apre__scritta) img { width: min(34vw, 48vh); }
   .grande h2 { max-width: 5.2em; font-size: clamp(44px, 5.2vw, 96px); }
-  .capo { bottom: 14vh; }
-  .capo h2 { max-width: 3.6em; font-size: clamp(56px, 7.2vw, 130px); }
+  .g-capo { bottom: 14vh; }
+  .g-capo h2 { max-width: 3.6em; font-size: clamp(56px, 7.2vw, 130px); }
   .sport h2 { max-width: 6.2em; }
   .macro { bottom: 4.5vh; }
   .sport { bottom: 12vh; }
@@ -92,19 +92,19 @@ html:not(.piatto) .macro h2 { position: absolute; left: 0; right: 0; bottom: 100
 .piatto section { position: static; visibility: visible; transform: none; text-align: center; color: var(--avorio); }
 .piatto h2 { max-width: none !important; }
 .piatto .solo-piatto { display: block; width: min(78%, 420px); height: auto; margin: 28px auto 0; }
-.piatto section[class~=capo] { background: linear-gradient(#0b1424, #5f7f97); padding: 44px 24px 0; overflow: hidden; }
+.piatto section[class~=g-capo] { background: linear-gradient(#0b1424, #5f7f97); padding: 44px 24px 0; overflow: hidden; }
 /* telefono girato: poco spazio in altezza */
 @media (max-height: 480px) and (min-aspect-ratio: 9/10) {
   header { padding: 12px 24px; }
-  h2, .grande h2, .capo h2 { font-size: 40px; }
+  h2, .grande h2, .g-capo h2 { font-size: 40px; }
   .fine h2, .scegli h2, .macro h2 { font-size: 34px; }
   .sport h2 { font-size: 38px; }
-  .apre h1 img { width: 170px; }
+  .apre :is(h1, .apre__scritta) img { width: 170px; }
   .apre { bottom: 2vh; }
   .sotto { font-size: 14px; margin-top: 4px; }
   .fine { bottom: 3vh; }
   .bottone { margin-top: 12px; padding: 12px 40px; }
-  .collezione { padding: 8px 22px; font-size: 14px; }
+  .g-collezione { padding: 8px 22px; font-size: 14px; }
   .scegli .invito { display: none; }
   .macro { bottom: 3vh; }
   .fine .nota { margin-top: 8px; }
@@ -118,11 +118,11 @@ html:not(.piatto) .macro h2 { position: absolute; left: 0; right: 0; bottom: 100
 .piatto .film { display: none; }
 
 /* Scelta finale. Ogni bersaglio segue la proiezione del suo capo. */
-.piatto .scegli .vetrina, .piatto .scegli .cambio, .scegli[inert] .vetrina { display: none; }
+.piatto .scegli .g-vetrina, .piatto .scegli .cambio, .scegli[inert] .g-vetrina { display: none; }
 html:not(.piatto) .scegli { inset: 0; padding: 0; --lume: #b6e8ff; }
 html:not(.piatto) .scegli.sportiva { --lume: #ffcc77; }
-.vetrina { position: absolute; inset: 0; }
-.vetrina .tocca { display: none; }
+.g-vetrina { position: absolute; inset: 0; }
+.g-vetrina .tocca { display: none; }
 .scegli button { padding: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .scegli button:focus-visible { outline: 3px solid white; outline-offset: 2px; box-shadow: 0 0 0 6px #091528; }
 .capo-fila, .cornice { position: absolute; top: 0; left: 0; border-radius: clamp(9px, 1.8vmin, 18px); }
@@ -149,8 +149,8 @@ html:not(.piatto) .scegli .comandi h2 { position: static; opacity: 1; font-size:
 .nome { color: var(--lume); font: 500 14px/1.2 "DM Sans", sans-serif; letter-spacing: .12em; text-shadow: 0 1px 5px #020711; }
 .cambio .seleziona { background: var(--avorio); color: var(--inchiostro); border: 0; border-radius: 40px; font-size: 16px; font-weight: 500; padding: 0 30px; }
 .cambio button:is(:hover, :focus-visible) { color: var(--inchiostro); background: var(--lume); }
-html:not(.piatto) .scegli .collezione { color: var(--avorio); background: none; font-size: 15px; border: 0; padding: 7px 10px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #b5d4eb99; }
-html:not(.piatto) .scegli .collezione:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+html:not(.piatto) .scegli .g-collezione { color: var(--avorio); background: none; font-size: 15px; border: 0; padding: 7px 10px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #b5d4eb99; }
+html:not(.piatto) .scegli .g-collezione:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .scegli .invito { margin: 0; font-size: 13px; }
 html:not(.piatto) .comandi { background: linear-gradient(transparent, #040b1ac9 35%, #040812ed); }
 /* Dove c'è spazio, nome e pulsante seguono la cornice tra le frecce. */
@@ -168,7 +168,7 @@ html:not(.piatto) .comandi { background: linear-gradient(transparent, #040b1ac9 
 }
 @container (height < 138px) {
   .comandi { gap: 3px; }
-  html:not(.piatto) .scegli .collezione { font-size: 13px; padding: 4px; }
+  html:not(.piatto) .scegli .g-collezione { font-size: 13px; padding: 4px; }
   html:not(.piatto) .scegli .comandi h2 { font-size: 18px; }
 }
 @container (height < 145px) and (width >= 520px) {
@@ -176,7 +176,7 @@ html:not(.piatto) .comandi { background: linear-gradient(transparent, #040b1ac9 
   .scegli .cambio { width: min(53%, 430px); }
   .conferma { gap: 6px; }
   .cambio .seleziona { padding: 0 14px; }
-  html:not(.piatto) .scegli .collezione { max-width: 23%; padding: 3px; font-size: clamp(12px, 1.65vw, 15px); }
+  html:not(.piatto) .scegli .g-collezione { max-width: 23%; padding: 3px; font-size: clamp(12px, 1.65vw, 15px); }
   html:not(.piatto) .scegli .comandi h2 { max-width: 17%; font-size: clamp(18px, 3vw, 28px); }
 }
 @container (height < 110px) and (width < 520px) {

@@ -32,7 +32,7 @@
 
   // ---------------------------------------------------------------- scritte
   const TESTI = "h2, h3, p, figure, .btn, .doppia";
-  const FUORI = ".hero--elegante, .palco, .card, .griglia, form, dialog, .filtri, .visually-hidden";
+  const FUORI = ".hero--elegante, .galleria, .palco, .card, .griglia, form, dialog, .filtri, .visually-hidden";
   const scelti = $$("main section").flatMap((sez) => $$(TESTI, sez)).filter((el) => !el.closest(FUORI));
   const insieme = new Set(scelti);
   const testi = scelti.filter((el) => { for (let p = el.parentElement; p; p = p.parentElement) if (insieme.has(p)) return false; return true; });
