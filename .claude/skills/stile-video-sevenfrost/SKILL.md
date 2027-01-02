@@ -11,6 +11,8 @@ Questo è il gusto già scelto da chi gestisce il marchio, ricavato dai video di
 
 **Prima di tutto leggi la skill `inquadrature-sevenfrost`**: i quattro movimenti firma (allontanamento che rivela, giro attorno alla miniatura, carrellata laterale in prospettiva, mappa a zone) sono la base di ogni video, anche per i clienti. Ogni video ne usa almeno tre.
 
+**Per ogni video breve leggi anche `sistema-shorts.md`**: come far superare agli Short le soglie di visualizzazioni, e quali numeri guardare dopo 48 ore.
+
 Come si usa: scegli 5-8 schede adatte alla storia, assegna a ogni frase un'inquadratura, non ripetere la stessa mossa come effetto principale due volte di fila. Il codice indicato sta in `pipeline/promo/` del repository (o in `codice/`, se la skill è stata installata dal pacchetto). Per altre idee: skill `video-shotcraft`; per grafici e testi già pronti `componenti-ui`; come ultimo controllo contro l'aspetto «fatto dall'IA» l'elenco `references/signs.md` della skill `unslop`.
 
 ## 0. Ricetta di riferimento: video «ragazzi» v5, approvato («bellissimo, va bene così»)

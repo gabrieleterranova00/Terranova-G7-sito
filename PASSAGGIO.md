@@ -37,6 +37,8 @@ Regola: uno costruisce, l'altro controlla. Claude fa regia, tempi e controllo fi
 Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-90% Grok immagini, ChatGPT costruisce, Claude solo richieste brevi e controllo finale; oltre il 90% nessun lavoro nuovo, preparare solo le istruzioni da dare direttamente a ChatGPT o Grok.
 
 ## Che cosa piace
+
+- **Sistema per gli Short (2 gennaio 2027):** seguire `.claude/skills/stile-video-sevenfrost/sistema-shorts.md` e annotare qui i risultati. Partenza: serie «12 messaggi» ep. 1 a 1.500 visualizzazioni, ep. 2 a 626; video sul ghiaccio 38.
 - Stile di riferimento: video «ragazzi» v5. Il video lungo dei filosofi ha reso più di quello corto.
 - Camera fluida in un solo verso, carrellata con freccia e frase, mappa dall'alto tratteggiata, panoramica da un soggetto frontale, allontanamento sul concetto, forme che si trasformano, 3D.
 - **Racconto unito, senza stacchi**: un filo lega i concetti, la telecamera si allarga per l'insieme e si stringe per il focus (F0). Poco 3D: solo aggancio e chiusura; in mezzo mondo bianco con foto realistiche.
