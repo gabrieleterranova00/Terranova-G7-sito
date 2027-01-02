@@ -15,8 +15,16 @@ La galleria è in `pipeline/galleria/sito/` (three.js, shader scritti a mano in 
 3. **Ingresso (p 10-18).** Il bordo ghiacciato del lupo deve sembrare ghiaccio vero con spessore e luce interna.
 4. **Resa dei capi:** bordo di luce più fine, ombra di contatto e luce dello schermo che avvolge il tessuto.
 
+5. **Scelta del capo alla fine (sezione `.scegli`, p 147-157, i sei capi in fila).** Un capo alla volta è selezionato (all'inizio il primo):
+   - attorno al capo scelto una **cornice luminosa**: linea sottile di luce ghiaccio (calda per i capi sport) con angoli morbidi, alone leggero e un riflesso che la percorre piano. Il capo scelto viene avanti e si illumina, gli altri si abbassano un poco. Cambiando capo la cornice scivola fino a quello nuovo con una molla, non salta;
+   - sotto il capo scelto il suo nome e il pulsante **«Seleziona»**;
+   - **due frecce** ai lati, grandi almeno 48x48 px, per passare al capo prima o dopo (in cerchio). Anche frecce della tastiera, strisciata orizzontale del dito (senza bloccare lo scorrimento verticale) e tocco diretto su un capo. Sul telefono frecce, nome e pulsante non si devono sovrapporre ai capi né a «Scopri la collezione completa»;
+   - «Seleziona» lancia `dispatchEvent(new CustomEvent("sf-scegli", { detail: { capo: "<n>" }, cancelable: true }))` su `window`, dove `<n>` è il campo `n` di `PEZZI`; se nessuno annulla l'evento apre l'indirizzo già scritto nel link `.tocca` di quel capo;
+   - accessibile: `button` veri, `aria-label`, nome annunciato con `aria-live="polite"`, fuoco visibile.
+   Solo per questo punto puoi cambiare `index.html` e `stile.css`.
+
 ## Vincoli
-- Non cambiare: percorso della telecamera, valori di p, `FINE`, scorrimento, testi, suoni, funzioni esposte in `window.mostra`, `index.html`, `stile.css`. Niente librerie nuove, niente immagini nuove, niente `innerHTML` o codice valutato (sul sito c'è una CSP severa).
+- Non cambiare: percorso della telecamera, valori di p, `FINE`, scorrimento, testi, suoni, funzioni esposte in `window.mostra`, `index.html` e `stile.css` (tranne per il punto 5). Niente librerie nuove, niente immagini nuove, niente `innerHTML` o codice valutato (sul sito c'è una CSP severa).
 - Fluido a 60 fotogrammi su un telefono medio: costi solo sullo schermo visibile e acceso, pochi campioni di texture, rumore economico, niente passaggi a tutto schermo in più. Su `piccolo` usa meno passi.
 - Loghi e maglie mai deformati. WebGL2, GLSL valido anche su Safari e Android: attento alle precisioni e agli array.
 - Codice nello stile del file, commenti brevi in italiano.
