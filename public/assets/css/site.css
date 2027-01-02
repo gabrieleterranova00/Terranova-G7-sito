@@ -566,6 +566,20 @@ dialog::backdrop { background: rgba(3, 5, 11, .8); }
 .altro summary::-webkit-details-marker { display: none; }
 .altro[open] summary { margin-bottom: 8px; }
 
+/* dalla galleria: il capo è sospeso in alto (a sinistra sul computer), qui c'è solo il modulo */
+.scheda-sotto { max-width: none; width: min(480px, 42vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; animation: sotto-lato .6s cubic-bezier(.2, .8, .2, 1); }
+.scheda-sotto::backdrop { background: linear-gradient(90deg, rgba(3, 5, 11, 0) 30%, rgba(3, 5, 11, .5)); }
+.scheda-sotto .scheda { display: block; height: 100%; max-height: none; overflow-y: auto; }
+.scheda-sotto .scheda__foto, .scheda-sotto .scheda__testo > :not(.avvisami) { display: none; }
+.scheda-sotto .scheda__testo { min-height: 100%; align-content: center; overflow: visible; }
+@keyframes sotto-lato { from { transform: translateX(100%); } }
+@keyframes sotto-basso { from { transform: translateY(100%); } }
+@media (max-aspect-ratio: 9/10) {
+  .scheda-sotto { width: 100%; height: auto; max-height: 60dvh; margin: auto 0 0; animation-name: sotto-basso; }
+  .scheda-sotto::backdrop { background: linear-gradient(rgba(3, 5, 11, 0) 25%, rgba(3, 5, 11, .6)); }
+  .scheda-sotto .scheda { height: auto; max-height: 60dvh; }
+  .scheda-sotto .scheda__testo { min-height: 0; }
+}
 /* guida alle taglie (nella scheda del capo) */
 .guida { border: solid var(--linea); border-width: 1px 0; }
 .guida summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 500; }

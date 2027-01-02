@@ -33,3 +33,6 @@
 .salto { position: fixed; z-index: 40; inset: 0; background: #04060a; opacity: 0; pointer-events: none; transition: opacity .32s cubic-bezier(.4, 0, .2, 1); }
 .salto--su { opacity: 1; pointer-events: auto; }
 .galleria .apre__scritta img { margin-inline: auto; }
+/* mentre il capo è sospeso, tutto il resto si fa da parte */
+.galleria .g-capo .avvisa { transition: opacity .3s, background-color .2s; }
+.solleva .galleria .g-capo .avvisa, .solleva .galleria__tasti { opacity: 0; pointer-events: none; }

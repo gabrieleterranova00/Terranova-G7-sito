@@ -167,6 +167,8 @@
   }
 
   function ambiente(p, prima) {
+    const suo = { "sport-la-linea": "sport", "sport-asse": "asse", "sport-verticale": "sport", "sport-spalle": "spalle" }[p.id];
+    if (suo) return suo;
     if (p.line === "sportiva") {
       const colore = prima.src.match(/-(nera|nero|blu-notte|bianca|grigia)-/)?.[1] || p.colors[0];
       const scuro = /^(ner[ao]|blu)/i.test(colore);
@@ -373,7 +375,7 @@
   const dlg = $("#scheda");
   let current = null, opener = null;
 
-  function openProduct(id, from, alModulo) {
+  function openProduct(id, from, alModulo, sotto) {
     const p = products.find((x) => x.id === id);
     if (!p || !dlg) return;
     current = p;
@@ -413,11 +415,12 @@
     }
     prepareGuida(p);
     prepareAvvisami(p);
+    dlg.classList.toggle("scheda-sotto", !!sotto && !p.disponibile);   // dalla galleria: solo il modulo, il capo resta sospeso sopra
     dlg.showModal();
     // chi ha premuto «Avvisami» vuole il modulo, non la descrizione
     const corpo = dlg.querySelector(".scheda"), testo = dlg.querySelector(".scheda__testo");
     corpo.scrollTop = testo.scrollTop = 0;
-    if (alModulo && !p.disponibile) requestAnimationFrame(() => avv.scrollIntoView({ block: "start" }));
+    if (alModulo && !sotto && !p.disponibile) requestAnimationFrame(() => avv.scrollIntoView({ block: "start" }));
   }
 
   // ---------------------------------------------------------------- guida alle taglie
@@ -502,7 +505,8 @@
     if (avvisa) {
       const dentro = avvisa.closest("dialog"), da = dentro ? sceltaDa : avvisa;
       if (dentro) dentro.close();
-      pronto.then(() => openProduct(avvisa.dataset.avvisami, da, true));
+      const sala = $("#galleria"), volo = !dentro && avvisa.closest(".g-capo") ? sala?.alza?.(avvisa) : null;
+      Promise.all([pronto, volo]).then(() => { openProduct(avvisa.dataset.avvisami, da, true, !!volo); if (volo && !dlg.open) sala.posa(); });
     }
     const scegli = e.target.closest("[data-scelta]");
     if (scegli) { sceltaDa = scegli; $("#scelta").showModal(); }
@@ -531,7 +535,7 @@
   });
   $$("dialog").forEach((d) => {
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    d.addEventListener("close", () => { if (d === dlg && opener) opener.focus(); });
+    d.addEventListener("close", () => { if (d === dlg) { $("#galleria")?.posa?.(); opener?.focus({ preventScroll: true }); } });
   });
 
   $("#scheda-richiedi")?.addEventListener("click", () => {

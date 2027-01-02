@@ -391,10 +391,11 @@ async function avvia() {
   // ---------------------------------------------------------------- frasi: lettere con spessore che si alzano dal pavimento
   const INCL = 54 * Math.PI / 180, STRATI = 9, gLet = (() => { const P = [], Q = [], S = [], I = []; for (let k = 0; k < STRATI; k++) { const f = 1 - k / (STRATI - 1), b = k * 4; P.push(-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0); Q.push(0, 0, 1, 0, 1, 1, 0, 1); S.push(f, f, f, f); I.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(Q, 2)); g.setAttribute("s", new T.Float32BufferAttribute(S, 1)); g.setIndex(I); return g; })();
   const ELEG = '600 %px "Crimson Text"', FORTE = 'italic 900 %px "Montserrat"', AVORIO = [C("#f6f3ea"), C("#33567f")], INCH = [C("#0a1226"), C("#31486b")];
+  const BASSO = { value: -9 };   // sul telefono le lettere svaniscono prima di finire sotto il tasto «Avvisami»
   function frase(sezione, righe, font, [fronte, fianco], luce = 1) {
     const G = new T.Group(); G.visible = false; scura.add(G);
-    const R = righe.map((testo) => { const [t, rap] = scritta(testo, font, "#fff", font === FORTE ? -6 : 0), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: t }, vis: { value: 0 }, fronte: { value: fronte }, fianco: { value: fianco }, luce: { value: luce } }, vertexShader: `attribute float s; varying vec2 vUv; varying float vS; void main(){ vUv=uv; vS=s; vec3 p=position; p.z-=s*.11; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`, fragmentShader: `
-      varying vec2 vUv; varying float vS; uniform sampler2D t; uniform vec3 fronte,fianco; uniform float vis,luce; void main(){ float a=texture2D(t,vUv).a; vec3 c=vS<.01?fronte*(.90+.22*vUv.y):fianco*(1.-.62*vS); gl_FragColor=vec4(c*luce,a*vis); ${USCITA} }` });
+    const R = righe.map((testo) => { const [t, rap] = scritta(testo, font, "#fff", font === FORTE ? -6 : 0), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: t }, vis: { value: 0 }, fronte: { value: fronte }, fianco: { value: fianco }, luce: { value: luce }, basso: BASSO }, vertexShader: `attribute float s; varying vec2 vUv; varying float vS; varying vec2 vY; void main(){ vUv=uv; vS=s; vec3 p=position; p.z-=s*.11; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); vY=gl_Position.yw; }`, fragmentShader: `
+      varying vec2 vUv; varying float vS; varying vec2 vY; uniform sampler2D t; uniform vec3 fronte,fianco; uniform float vis,luce,basso; void main(){ float a=texture2D(t,vUv).a*smoothstep(basso,basso+.14,vY.x/vY.y); vec3 c=vS<.01?fronte*(.90+.22*vUv.y):fianco*(1.-.62*vS); gl_FragColor=vec4(c*luce,a*vis); ${USCITA} }` });
       const o = new T.Mesh(gLet, m); o.renderOrder = 5; o.frustumCulled = false; G.add(o); return { o, m, rap }; });
     return { G, R, sezione, stretto: font === ELEG };
   }
@@ -521,6 +522,7 @@ async function avvia() {
     const Dv = Math.max(ALTO / (2 * t * (vert ? .54 : .50)), 2.1 / (2 * t * asp * (vert ? .74 : .5))), ferma = (g, p0, p1, lato, p2, p3) => { const n = versore(g), lx = V(Math.cos(g.yaw), 0, -Math.sin(g.yaw)), giu = vert ? -.42 : -.60, sp = vert ? 0 : -.35; const m = V(g.x, YC + giu, g.z).addScaledVector(lx, sp); const c0 = V(g.x, 0, g.z).addScaledVector(n, Dv + (vert ? 1.5 : 1.0)).addScaledVector(lx, lato * .18 + sp * .4), c1 = V(g.x, 0, g.z).addScaledVector(n, Dv - (p2 ? .05 : .25)).addScaledVector(lx, -lato * .10 + sp * .4); a(p0, c0.x, 1.62, c0.z, m.x, m.y, m.z, vert ? 3 : 0); a(p1, c1.x, 1.60, c1.z, m.x, m.y, m.z);
       if (p2) { const l = pettoDi(g), dv = (g.vista || [1.70, 1.20])[vert ? 0 : 1] / (2 * t), q = (p, k, x) => a(p, ...l.clone().addScaledVector(n, k).addScaledVector(lx, x).add(V(0, .04, 0)).toArray(), ...l.clone().addScaledVector(lx, g.sport ? 0 : vert ? -.10 : -.22).add(V(0, -.07, 0)).toArray()); q(p2, dv * 1.04, -.16); q(p3, dv, -.06); } };
     const [A, B, M, D1, D2, D3] = PEZZI, L = pettoDi(M), nM = versore(M), lM = V(Math.cos(M.yaw), 0, -Math.sin(M.yaw)), dm = .15 / (2 * t * (vert ? .34 : alto < 480 ? .40 : .46)), q0 = L.clone().addScaledVector(nM, dm * 1.35).addScaledVector(lM, .16), q1 = L.clone().addScaledVector(nM, dm).addScaledVector(lM, -.10), gM = dm * t * (vert ? .22 : .16);
+    BASSO.value = vert ? -1 + 2 * (.032 + 52 / innerHeight) : -9;
     for (const g of PEZZI) { const h = vert ? .235 : .27, c = vert && g.n === "tshirt" ? INCH : AVORIO, u = g.targa.m.uniforms; g.targa.o.scale.set(h * g.targa.rap, h, h); g.scritta.position.set(g.x, .012, g.z).addScaledVector(versore(g), vert ? .30 : .36); u.fronte.value = c[0]; u.fianco.value = c[1]; }
     a(6, 0, 1.8, 11.4, 0, 2.0, -9, 22); a(15, 0, 1.76, 7.5, 0, 1.92, -9, 20); a(24, 0, 1.70, 3.6, vert ? -.35 : -.25, 1.80, -9, 13);
     ferma(A, 29.6, 32.2, 1, 35.4, 36.8); a(41.6, .42, 1.62, A.z, vert ? 1.15 : .9, 1.80, B.z + .8, 8);
@@ -697,6 +699,37 @@ async function avvia() {
   const D0 = () => vert ? Math.max(1.02 * Math.max(1, 2.12 * asp) / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
   const segui = { v: 0, p: 0, mira: 0, ora: 0, nato: 0 };
 
+  // «Avvisami»: il capo si stacca dallo schermo, sale verso chi guarda girando su se stesso e resta sospeso sopra il modulo. Chiuso il modulo, torna al suo posto
+  const volo = { i: -1, su: false, x: 0, v: 0, y: 0, w: 0, t: 0, largo: 0 }, qA = new T.Quaternion(), qB = new T.Quaternion(), qC = new T.Quaternion(), eul = new T.Euler(), pA = V(0, 0, 0), pB = V(0, 0, 0), dA = V(0, 0, 0);
+  function vola(dt) {
+    if (volo.i < 0) return; volo.t += dt;
+    const g = PEZZI[volo.i], c = g.capo; c.position.x = g.x; c.position.z = g.z; c.rotation.z = 0;   // si riparte sempre dal suo posto
+    const u = c.material.uniforms, n = Math.max(1, Math.ceil(dt / .004)), h = dt / n;
+    for (let k = 0; k < n; k++) { volo.v += ((volo.su ? 42 : 30) * ((volo.su ? 1 : 0) - volo.x) - (volo.su ? 9.4 : 11) * volo.v) * h; volo.x += volo.v * h; volo.w += (38 * ((volo.su && volo.t > .78 ? 1 : 0) - volo.y) - 11.4 * volo.w) * h; volo.y += volo.w * h; }
+    const e1 = clamp(volo.x);
+    if (!volo.su && e1 < .004 && Math.abs(volo.v) < .03) { volo.i = -1; c.scale.setScalar(ALTO); c.renderOrder = 2; u.avanti.value.copy(versore(g)); u.chiave.value.copy(volo.chiave); RADICE.classList.remove("solleva"); return; }
+    // dove va: prima davanti a tutto, poi nello spazio lasciato libero dal modulo (in alto sul telefono, a sinistra sul computer)
+    const t = Math.tan(cam.fov * Math.PI / 360), barra = 70 / alto, libero = vert ? .40 : 1, fine = vert ? { f: .94 * (libero - barra), x: 0, y: 1 - (libero + barra) } : { f: Math.min(.74, 1.5 * asp * (1 - volo.largo)), x: -volo.largo, y: -.03 };
+    const f = lerp(vert ? Math.min(.62, .80 * asp * 1280 / g.px) : .80, fine.f, volo.y), nx = fine.x * volo.y, ny = lerp(vert ? .10 : 0, fine.y, volo.y) + Math.sin(volo.t * 1.25) * .012 * e1, d = Math.min(2.4, .6 * c.position.distanceTo(cam.position));
+    pA.copy(c.position); pB.set(nx * d * t * asp, ny * d * t, -d).applyQuaternion(cam.quaternion).add(cam.position); c.position.lerpVectors(pA, pB, e1); c.position.y += .15 * Math.sin(Math.PI * e1) * (volo.su ? 1 : .4);
+    const gira = .78 * Math.sin(volo.t * 2.3) * Math.exp(-volo.t * .62) + .30 * Math.sin(volo.t * .72) * (1 - Math.exp(-volo.t * .7));
+    qA.copy(c.quaternion); eul.set(-.10 * Math.sin(Math.min(Math.PI, volo.t * 2.6)) + .03 * Math.sin(volo.t * .9), gira, -.07 * gira); qB.copy(cam.quaternion).multiply(qC.setFromEuler(eul)); c.quaternion.slerpQuaternions(qA, qB, e1);
+    c.scale.setScalar(ALTO * lerp(1, 2 * d * t * f / ALTO, e1) * (1 + .05 * Math.sin(Math.PI * e1))); c.renderOrder = 8;
+    // luce: di fronte piena, sui bordi il colore del capo; l'alone dietro cresce mentre si stacca
+    const lampo = Math.sin(Math.PI * tra(volo.t, .05, 1.1)) * (volo.su ? 1 : 0); dA.copy(cam.position).sub(c.position).normalize(); u.avanti.value.copy(versore(g)).lerp(dA, e1).normalize();
+    pB.set(.9, 1.5, .4).applyQuaternion(cam.quaternion).add(cam.position); u.chiave.value.copy(volo.chiave).lerp(pB, e1);
+    volo.tinta.copy(g.luce).lerp(BIANCO, .62).multiplyScalar(1.02); u.cLuce.value.lerp(volo.tinta, e1); u.cBordo.value.multiplyScalar(1 + .7 * lampo);
+    aloni[volo.i].visible = true; aloni[volo.i].opacity += .16 * lampo + .05 * e1; pannelli[volo.i].uniforms.ombra.value.x *= Math.max(.02, 1 - e1 * 1.4);
+  }
+  if (CASA) {
+    CASA.alza = (tasto) => {
+      const i = $$(".g-capo").indexOf(tasto.closest(".g-capo")); if (i < 0 || volo.i >= 0) return null;
+      Object.assign(volo, { i, su: true, x: 0, v: 0, y: 0, w: 0, t: 0, largo: Math.min(480, innerWidth * .42) / innerWidth, tinta: C("#fff"), chiave: PEZZI[i].capo.material.uniforms.chiave.value.clone() });
+      RADICE.classList.add("solleva"); return new Promise((ok) => setTimeout(ok, 820, true));
+    };
+    CASA.posa = () => { volo.su = false; };
+  }
+
   function disegna(p, dt) {
     segui.ora += dt; segui.nato += dt; U.ora.value = segui.ora; const o = segui.ora;
     dito.x += (dito.tx - dito.x) * Math.min(1, dt * 3.5); dito.y += (dito.ty - dito.y) * Math.min(1, dt * 3.5); dito.f += (dito.tf - dito.f) * Math.min(1, dt * 4); dito.tf *= Math.exp(-dt * 1.2);
@@ -743,6 +776,7 @@ async function avvia() {
       if (!senzaFilm && film.readyState > 1 && v > 0 && (apri < SOSTA || telaDi < SOSTA)) vivo = 1; else vivo = senzaFilm || !(v > 0) || prova ? 0 : Math.min(Math.max(0, vivo - dt / .5), 1 - tra(apri, 3.05, 3.13)); w.vivo.value = vivo; if (vivo > 0) { const q = pittore.M, z = q.copre * lontano(q, Math.min(apri, SOSTA)); w.dentro.value.set(q.W / (1080 * z), q.H / (1920 * z), 1080 * z < q.W - 1 ? 1 : 0, -Math.log2(z)); } }
     U.led.value = linea; U.fronte.value = lerp(13, -37, liscio(p, 7, 22)) - 50 * liscio(p, 73.6, 84); mVetro.uniforms.gelo.value = tra(p, 9, 34);   // le linee dello sport si accendono quando ci si arriva
 
+    vola(dt);
     r.clear();
     if (!chiusa) {
       volta.position.set(cam.position.x, 0, cam.position.z);
@@ -779,7 +813,7 @@ async function avvia() {
   const corsa = (f) => { let d = f * tutta, da = 0; for (let i = 0; i < CORSA.length; i++) { if (d <= strade[i] || i === CORSA.length - 1) return Math.min(FINE, da + d / CORSA[i][1]); d -= strade[i]; da = CORSA[i][0]; } };
   const corsia = () => CASA ? CASA.offsetHeight - tel.offsetHeight : document.documentElement.scrollHeight - innerHeight, cima = () => CASA ? CASA.getBoundingClientRect().top + scrollY : 0;
   const letto = () => { const m = corsia(); return m > 0 ? corsa(clamp((CASA ? -CASA.getBoundingClientRect().top : scrollY) / m)) : 0; };
-  const inScena = () => !CASA || (CASA.getBoundingClientRect().bottom > 2 && CASA.getBoundingClientRect().top < innerHeight && !$("dialog[open]"));   // fuori dallo schermo, o sotto una scheda aperta, la galleria riposa
+  const inScena = () => !CASA || (CASA.getBoundingClientRect().bottom > 2 && CASA.getBoundingClientRect().top < innerHeight && (volo.i >= 0 || !$("dialog[open]")));   // fuori dallo schermo, o sotto una scheda aperta, la galleria riposa
   addEventListener("pointermove", (ev) => { dito.tx = ev.clientX / largo * 2 - 1; dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
   addEventListener("pointerdown", (ev) => { dito.x = dito.tx = ev.clientX / largo * 2 - 1; dito.y = dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
   if (matchMedia("(pointer: coarse)").matches) addEventListener("pointerup", () => { dito.tx = dito.ty = 0; }, { passive: true });
