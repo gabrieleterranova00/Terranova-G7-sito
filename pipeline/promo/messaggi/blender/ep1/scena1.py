@@ -223,7 +223,7 @@ def posa(i):
     GI=G['GI'];g1=tCasa-.3<t<tMi+.1;g2=tFis+.9<t<tHa+.5 and q['g']>.02;vis(GI.r,g1 or g2);br={1:(.185,-.085,.985),-1:(.215,.085,.955)}
     if g1:GI.posa(11.2,3.3,0,0,None,pi,.0,0,mani=br,testa=.05,chiusi=.2)
     if g2:
-        bo=max(0,sin(13*t))*(GIU<t<GIU+1.04 or GIU+1.58<t<GIU+2.7);GI.posa(11.45,2.02+.78*(1-ease(tFis+1.0,GIU+.25,t))+.85*ease(tChiude-.25,tChiude+.22,t),0,0,None,pi/2,.02,-.55+.05*sin(t),mani=br,testa=.24+.03*bo,pup=(-.026,-.020),parla=.8*bo,chiusi=.30)
+        bo=max(0,sin(13*t))*(GIU<t<GIU+1.04 or GIU+1.58<t<GIU+2.7);GI.posa(11.45,2.02+.78*(1-ease(tFis+1.0,GIU+.25,t))+.85*ease(tChiude-.25,tChiude+.22,t),0,0,None,pi/2,.02,-.55+.05*sin(t),mani=br,testa=.32+.03*bo,pup=(-.028,-.027),parla=.8*bo,chiusi=.42)
     # ---- il vicino
     A=G['A'];va=q['sp']>0;vis(A.r,va);vis(G['ta'],va);G['eta'].data.energy=.9*va
     if va:
@@ -261,6 +261,7 @@ if __name__=='__main__':
     t0=time.time();mondo();telecamere();motore(w,w*16//9,sp,mot);os.makedirs(dove,exist_ok=True);print('PRONTO',round(time.time()-t0,1),flush=True)
     if ':' in el:x,y,z=map(int,el.split(':'));L_=list(range(x,min(N,y),z))
     else:L_=[int(round(float(v)*30)) for v in el.split(',')]
+    if len(a)>5:L_=L_[int(a[5])::int(a[6])]
     for j,i in enumerate(L_):
         t0=time.time();n=rendi(i,dove)
         if n:print('F',i,j,len(L_),round(time.time()-t0,2),flush=True)
