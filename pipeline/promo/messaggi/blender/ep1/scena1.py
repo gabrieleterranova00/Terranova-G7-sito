@@ -169,7 +169,7 @@ def posa(i):
     """mette in scena il fotogramma i"""
     t=i/30;q=Q[i];amb,lun,lam,pia,fil,giu,nott=q['w'];l=q['l'];P=q['p'];alto=P[1]>2.62;fuori=q['sp']>=.6
     G['w'].inputs[1].default_value=.02+.09*amb+.05*l
-    for k,e in(('luna',150*lun),('e1',52*lam),('pl',40*pia),('plf',8*pia),('e2',46*giu),('e2b',30*giu),('sotto',9.5*fil),('n1',62*nott*(1-alto)*(1-fuori)),('n2',(95+420*ease(tApri-.1,tApri+.3,t)*(1-ease(tCasa,tCasa+.3,t)))*nott*(1-alto)*(1-.45*ease(W0-.05,W0+.05,t)*(t<DUR-.45))),('alto',300*nott*alto),('cor',(58*nott+9*l)*(1-fuori)*(1-alto)),('ott',(5.5*ease(tMor-.35,tMor-.1,t)*(1-ease(tChi+.3,tSp-.1,t))+3.2*ease(tAbb-.3,tAbb+.3,t)*(1-ease(tMor-.35,tMor-.1,t)))*(1-fuori)),('viso',6.5*(.35+lam)*(1-alto)*(1-ease(W0-.1,W0+.1,t))),('gdav',7*q['g'])):G[k].data.energy=e;G[k].hide_render=e<.01
+    for k,e in(('luna',150*lun),('e1',52*lam),('pl',60*pia),('plf',26*pia),('e2',46*giu),('e2b',30*giu),('sotto',9.5*fil),('n1',130*nott*(1-alto)*(1-fuori)),('n2',(190+420*ease(tApri-.1,tApri+.3,t)*(1-ease(tCasa,tCasa+.3,t)))*nott*(1-alto)*(1-.45*ease(W0-.05,W0+.05,t)*(t<DUR-.45))),('alto',520*nott*alto),('cor',(120*nott+9*l)*(1-fuori)*(1-alto)),('ott',2.6*(5.5*ease(tMor-.35,tMor-.1,t)*(1-ease(tChi+.3,tSp-.1,t))+3.2*ease(tAbb-.3,tAbb+.3,t)*(1-ease(tMor-.35,tMor-.1,t)))*(1-fuori)),('viso',24*(.35+lam)*(1-alto)*(1-ease(W0-.1,W0+.1,t))),('gdav',26*q['g'])):G[k].data.energy=e;G[k].hide_render=e<.01
     G['l1'].default_value=7*lam;G['l2'].default_value=7*giu;G['lpl'].default_value=.1+13*pia;mat('filoluce',(0,0,0)).node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=16*fil
     vis(G['sof'],not alto);vis(G['davanti'],P[2]>.02)
     mx,e=G['cielo'];mx.inputs['Fac'].default_value=min(.92,.75*l);e.inputs[1].default_value=.28+2.2*l;vis([G['cieloo'],G['piove']],not alto)
@@ -239,7 +239,7 @@ def posa(i):
     fu=8 if alto else 1.9 if t<2.9 or t>DUR-.5 else max(.8,abs(P[2]-.95)) if t<tCasa or t>tCome+1 and t<tNo+.5 else max(.9,abs(P[2])) if t>=tNo+.5 else max(.75,12.55-P[0]) if t<tFis+.7 else max(.9,2.0-P[2]) if t<tTel else max(1.2,hypot(P[0]-1.75,P[2]-.9))
     D.focus_distance=fu;D.aperture_fstop=14 if alto else 2.4;G['c2'].data.dof.focus_distance=max(.9,16.2-q['k2']['p'][0]) if 'k2' in q else 3
 def motore(w,h,sp,mot):
-    r=S.render;r.resolution_x,r.resolution_y=w,h;r.resolution_percentage=100;r.fps=30;S.frame_start,S.frame_end=0,N-1;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.45;r.image_settings.file_format='JPEG';r.image_settings.quality=95
+    r=S.render;r.resolution_x,r.resolution_y=w,h;r.resolution_percentage=100;r.fps=30;S.frame_start,S.frame_end=0,N-1;S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.75;r.image_settings.file_format='JPEG';r.image_settings.quality=95
     if mot=='eevee':
         r.engine='BLENDER_EEVEE';e=S.eevee;e.taa_render_samples=sp;e.use_raytracing=True;e.ray_tracing_options.resolution_scale='2';e.use_shadows=True;r.use_motion_blur=True;r.motion_blur_shutter=.45
     else:

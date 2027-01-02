@@ -14,12 +14,12 @@ def mat_capelli(n,col):
     if m:return m
     m=mat(n,col,.42);t=m.node_tree;b=t.nodes['Principled BSDF'];L=t.links.new;tc=t.nodes.new('ShaderNodeTexCoord');mp=t.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1.2,26,1);no=t.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=1.6;no.inputs['Detail'].default_value=3;L(tc.outputs['UV'],mp.inputs[0]);L(mp.outputs[0],no.inputs['Vector'])
     bu=t.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.75;bu.inputs['Distance'].default_value=.008;L(no.outputs['Fac'],bu.inputs['Height']);L(bu.outputs[0],b.inputs['Normal']);r=t.nodes.new('ShaderNodeValToRGB');c=[(v/255)**2.2 for v in col];r.color_ramp.elements[0].position=.34;r.color_ramp.elements[0].color=(*[v*.42 for v in c],1);r.color_ramp.elements[1].position=.66;r.color_ramp.elements[1].color=(*[min(1,v*1.7) for v in c],1);L(no.outputs['Fac'],r.inputs[0]);L(r.outputs[0],b.inputs['Base Color']);return m
-def pelo(o,lun=.030,n=700,figli=16,verso=(-.35,0,-.75),spess=.0016):
+def pelo(o,lun=.030,n=700,figli=16,verso=(-.35,0,-.75),spess=.0016,ciuffo=.25,disord=.006):
     """pelliccia vera, pettinata"""
     if o.type=='CURVE':
         dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));q=bpy.data.objects.new(o.name+'m',me);S.collection.objects.link(q);q.parent=o.parent;q.matrix_local=o.matrix_local.copy();bpy.data.objects.remove(o);o=q
     k=Ve(o.scale);o.data.transform(__import__('mathutils').Matrix.Diagonal((*k,1)));o.scale=(1,1,1)
-    m=o.modifiers.new('pelo','PARTICLE_SYSTEM');p=m.particle_system.settings;p.type='HAIR';p.count=n;p.use_advanced_hair=True;p.hair_step=3;p.hair_length=lun;p.normal_factor=.62*lun/4;p.factor_random=.16*lun/4;p.object_align_factor=[v*lun/4 for v in verso];p.child_type='INTERPOLATED';p.child_percent=2;p.rendered_child_count=figli;p.roughness_2=.006;p.roughness_endpoint=.008;p.clump_factor=.25;p.root_radius=1.;p.tip_radius=.15;p.radius_scale=spess;p.material=1;p.render_step=3;p.display_step=2;return o
+    m=o.modifiers.new('pelo','PARTICLE_SYSTEM');p=m.particle_system.settings;p.type='HAIR';p.count=n;p.use_advanced_hair=True;p.hair_step=3;p.hair_length=lun;p.normal_factor=.62*lun/4;p.factor_random=.16*lun/4;p.object_align_factor=[v*lun/4 for v in verso];p.child_type='INTERPOLATED';p.child_percent=2;p.rendered_child_count=figli;p.roughness_2=disord;p.roughness_endpoint=.008;p.clump_factor=ciuffo;p.root_radius=1.;p.tip_radius=.15;p.radius_scale=spess;p.material=1;p.render_step=3;p.display_step=2;return o
 def P2(o,p):o.location=p
 class Persona:
     def __init__(s,nome='luca',pelle=(238,186,156),cap=(86,54,36),maglia=(54,92,190),pant=(72,102,150),riv=(118,146,188),scarpe=(190,44,44),stile='ciuffi',maniche=False,barba=False,occhiali=False,gonna=False):
@@ -42,8 +42,8 @@ class Persona:
         s.bocca=tubo('bocca',[Ve((.196,-.045,-.112)),Ve((.204,0,-.094)),Ve((.196,.045,-.112))],.0065,mat('labbra',(104,40,38),.4));s.bocca.parent=s.testa
         # capelli: calotta piena fino alla nuca + ciocche morbide spettinate
         bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=220,v_segments=110,radius=.232);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<.075+.07*max(0,v.co.x/.232)-.22*max(0,-v.co.x/.232)],context='VERTS');me=bpy.data.meshes.new('cap');bm.to_mesh(me);bm.free();c=ogg('cap',me,N,True);c.scale=(.97,1.03,1.05);c.location=(-.006,0,.004);c.parent=s.testa;so=c.modifiers.new('s','SOLIDIFY');so.thickness=.03 if nome=='sagoma' else .012;so.offset=1
-        if stile=='ciuffi':pelo(c,.060,1500,14,(-.25,0,.55),.0022)
-        if stile=='corti' and nome!='sagoma':pelo(c,.055,1800,14,(-1.0,0,.10),.0020)
+        if stile=='ciuffi':pelo(c,.075,900,16,(-.35,0,.45),.0040,.75,.02)
+        if stile=='corti' and nome!='sagoma':pelo(c,.075,800,18,(-.9,0,.25),.0040,.75,.02)
         if stile=='ciuffi':
             rr=np.random.default_rng(4)
             for fi,nn,zz,ll in((.145,7,.135,.10),(.09,7,.185,.13),(.0,6,.215,.14),(-.10,6,.195,.13),(-.17,6,.13,.10)):
@@ -65,7 +65,7 @@ class Persona:
                 o=tubo('ciocca',[P0,P1,P2],.026,N);q=o.data.splines[0].bezier_points;q[0].radius=.7;q[2].radius=.25;o.parent=s.testa
         if barba:
             bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=220,v_segments=110,radius=.226);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z>-.055-.05*max(0,v.co.x/.226)+.06*abs(v.co.y)/.226+.006*sin(v.co.y*210)*sin(v.co.y*77) or v.co.x<-.05],context='VERTS');me=bpy.data.meshes.new('barba');bm.to_mesh(me);bm.free();o=ogg('barba',me,N,True);o.scale=(.97,1.0,1.06);o.parent=s.testa;so=o.modifiers.new('s','SOLIDIFY');so.thickness=.025 if nome=='sagoma' else .006;so.offset=1
-            if nome!='sagoma':pelo(o,.034,1900,14,(.05,0,-.75),.0019)
+            if nome!='sagoma':pelo(o,.045,1100,16,(.10,0,-.70),.0034,.7,.018)
         if occhiali:
             LE=mat('montatura',(18,18,22),.25,coat=1);s.lenti=mat('lenti'+nome,(150,205,230),.08,emi=.01);s.lenti.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.22
             for l in(-1,1):
