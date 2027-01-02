@@ -150,7 +150,7 @@ def mondo():
     PE=mat('pelleluca',(246,226,206));BT=mat('tshluca',(44,98,205));G['br']=[tubo('avamb',[Ve((0,0,0))]*3,.042,PE),palla('palmo',.052,PE)];G['dita']=[tubo('dito',[Ve((0,0,0))]*3,.0155,PE) for _ in range(5)]
     for o in G['br']+G['dita']:o.visible_shadow=False
 def vis(x,v):
-    for o in([x]+list(x.children_recursive) if hasattr(x,'children_recursive') else x):o.hide_render=not v
+    for o in([x]+list(x.children_recursive) if hasattr(x,'children_recursive') else x):o.hide_render=not v or 'stampo' in o
 def CAMERA(n,fs):
     d=bpy.data.cameras.new(n);o=bpy.data.objects.new(n,d);S.collection.objects.link(o);d.sensor_fit='VERTICAL';d.sensor_height=24;d.clip_start=.03;d.clip_end=60;d.dof.use_dof=True;d.dof.aperture_fstop=fs;o.rotation_mode='QUATERNION';return o
 K_=Matrix(((1,0,0),(0,0,-1),(0,1,0)));_pq={}

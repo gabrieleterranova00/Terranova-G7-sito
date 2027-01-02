@@ -29,7 +29,7 @@ class Bocca:
         s.cr=cranio;q=cranio.scale;s.bvh=BVHTree.FromPolygons([Ve((v.co.x*q[0],v.co.y*q[1],v.co.z*q[2])) for v in cranio.data.vertices],[tuple(f.vertices) for f in cranio.data.polygons])
         LB=mat('labbra'+nome,tuple(int(a*b) for a,b in zip(pelle,(.80,.60,.57) if nome!='giulia' else (.80,.42,.42))) if nome!='sagoma' else pelle,.36,sss=.3);IN=mat('boccadentro',(64,14,18),.55);RG=mat('riga',(70,24,22),.6)
         # stampo che scava il viso
-        s.n=36;me=bpy.data.meshes.new('stampo');n=s.n;F=[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)];me.from_pydata([(0,cos(2*pi*(i%n)/n),sin(2*pi*(i%n)/n)) for i in range(2*n)],[],F);me.materials.append(IN);s.st=bpy.data.objects.new('stampo',me);S.collection.objects.link(s.st);s.st.parent=p.testa;s.st.hide_render=True;s.st.display_type='WIRE'
+        s.n=36;me=bpy.data.meshes.new('stampo');n=s.n;F=[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)];me.from_pydata([(.1+.001*(i//n),.001*cos(2*pi*(i%n)/n),.001*sin(2*pi*(i%n)/n)) for i in range(2*n)],[],F);me.materials.append(IN);s.st=bpy.data.objects.new('stampo',me);S.collection.objects.link(s.st);s.st.parent=p.testa;s.st.hide_render=True;s.st.display_type='WIRE';s.st['stampo']=1
         m=cranio.modifiers.new('bocca','BOOLEAN');m.operation='DIFFERENCE';m.object=s.st;m.solver='EXACT';m.material_mode='TRANSFER';s.mod=m
         V=[Ve((.19,y,-.11)) for y in np.linspace(-.05,.05,9)]
         s.su=tubo('labsu',V,.0052,LB);s.gi=tubo('labgiu',V,.0070,LB);s.ri=tubo('riga',V,.0026,RG)
@@ -44,22 +44,22 @@ class Bocca:
     def sup(s,y,z):
         h=s.bvh.ray_cast(Ve((.6,y,z)),Ve((-1,0,0)))[0];return h.x if h else .18
     def posa(s,ap,la,ang):
-        w=.047*(1+.26*la)*(1+.05*ap);h=.062*ap;zc=-.110;tondo=max(0,-la)
+        w=.053*(1+.26*la)*(1+.05*ap);h=.070*ap;zc=-.110;tondo=max(0,-la)
         def bordo(u):
             k=max(0,1-u*u);f=mix_(k**.62,k**.5,tondo);arco=-.013*ang*k*(1-.75*min(1,ap*1.4));return zc+.006*ang+arco+.30*h*f,zc+.006*ang+arco-.70*h*f
         U=[-cos(pi*j/8) for j in range(9)];A=[];B_=[];C=[]
         for u in U:
             a,b=bordo(u);k=1-u*u;y=w*u;cup=.0016*(1-min(1,abs(abs(u)-.33)/.33))*(1-tondo);g=.0030*k;av=.0016+.004*tondo*min(1,ap*2)
             A.append(Ve((s.sup(y,a+g)+av-.0010,y,a+g+cup)));B_.append(Ve((s.sup(y,b-g)+av+.0006*k,y,b-g*1.35)));C.append(Ve((s.sup(y,(a+b)/2)+.0058,y*.97,(a+b)/2)))
-        piega(s.su,A);piega(s.gi,B_);piega(s.ri,C);ch=ap<.05;s.ri.hide_render=not ch;s.mod.show_render=s.mod.show_viewport=not ch
-        for o in[s.li]+[d[0] for d in s.de]:o.hide_render=ch
+        piega(s.su,A);piega(s.gi,B_);piega(s.ri,C);ch=ap<.05;via=s.su.hide_render;s.ri.hide_render=via or not ch;s.mod.show_render=s.mod.show_viewport=not ch
+        for o in[s.li]+[d[0] for d in s.de]:o.hide_render=ch or via
         if ch:return
         n=s.n
         for i in range(n):
             a_=2*pi*(i+.5)/n;u=cos(a_)*.985;a,b=bordo(u);z=a if sin(a_)>0 else b;y=w*u;x=s.sup(y,z);s.st.data.vertices[i].co=(x-.075,y*.96,z);s.st.data.vertices[n+i].co=(x+.05,y,z)
         s.st.data.update();a,b=bordo(0)
         for o,v,y in s.de:
-            x=s.sup(y,a if v>0 else b)-.0150-1.2*y*y;o.location=(x,y,a-.0005-.0035*min(1,ap*1.6)+.05*abs(y) );o.hide_render=abs(y)>w*.86 or ap<.10
+            x=s.sup(y,a if v>0 else b)-.0150-1.2*y*y;o.location=(x,y,a-.0005-.0035*min(1,ap*1.6)+.05*abs(y) );o.hide_render=via or abs(y)>w*.86 or ap<.10
         s.li.scale=(.95,min(1.0,w/.040),.42+.18*ap);s.li.location=(s.sup(0,b)-.036,0,b-.002+.006*max(0,la))
 class Persona:
     def __init__(s,nome='luca',pelle=(238,186,156),cap=(86,54,36),maglia=(54,92,190),pant=(72,102,150),riv=(118,146,188),scarpe=(190,44,44),stile='ciuffi',maniche=False,barba=False,occhiali=False,gonna=False):
