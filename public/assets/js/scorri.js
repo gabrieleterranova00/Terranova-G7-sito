@@ -1,6 +1,6 @@
 // SEVENFROST · animazioni allo scorrimento
 // - le scritte delle sezioni compaiono gradualmente, i titoli parola per parola;
-// - i capi eleganti si accendono uno dopo l'altro come schermi; quelli sportivi si scoprono lungo la diagonale;
+// - le nicchie si illuminano in cascata e seguono lo scorrimento;
 // - la linea sportiva si accende quando arriva: la scritta FROST7 si disegna.
 // Le scene grandi (un capo alla volta, lo zoom sul ricamo) sono in scena.js.
 // Le classi servono solo da segnale: gli stati e i movimenti sono nel CSS, dentro
@@ -59,20 +59,76 @@
   osserva(testi, { passo: 90, massimo: 7, margine: "0px 0px -10% 0px" });
 
   // ---------------------------------------------------------------- capi
-  const ioCapi = (() => {
-    const pronti = new WeakSet();
-    const io = osserva([], { passo: 140, massimo: 4, margine: "0px 0px -8% 0px", soglia: 0.12 });
-    return (radice) => $$(".card", radice).forEach((c) => {
-      if (pronti.has(c)) return;
-      pronti.add(c);
-      c.classList.add("entra");
-      io.observe(c);
-    });
-  })();
+  const fermo = matchMedia("(prefers-reduced-motion: reduce)");
+  const visibili = new Set();
+  let frame = 0, puntatore = null;
+  function aggiorna() {
+    if (!frame && visibili.size && !fermo.matches && !document.hidden) frame = requestAnimationFrame(profondita);
+  }
+  function profondita() {
+    frame = 0;
+    if (fermo.matches || document.hidden) return;
+    // Prima tutte le letture, poi le scritture. Il capo e l'ombra restano ancorati al pavimento.
+    const altezza = innerHeight;
+    const misure = Array.from(visibili, (foto) => [foto, foto.getBoundingClientRect()]);
+    for (const [foto, r] of misure) {
+      if (!r.width || r.bottom <= 0 || r.top >= altezza) continue;
+      const scorrimento = (altezza - r.top - r.bottom) / (altezza + r.height);
+      let x = 0, y = 0;
+      if (puntatore && puntatore.x >= r.left && puntatore.x <= r.right && puntatore.y >= r.top && puntatore.y <= r.bottom) {
+        x = (puntatore.x - r.left) / r.width - .5;
+        y = (puntatore.y - r.top) / r.height - .5;
+      }
+      foto.style.setProperty("--sposta-x", `${(-3 * x).toFixed(2)}%`);
+      foto.style.setProperty("--sposta-y", `${(1.5 * scorrimento - y).toFixed(2)}%`);
+    }
+  }
+  const scene = new IntersectionObserver((voci) => {
+    let ritardo = 0;
+    for (const e of voci) {
+      const foto = e.target, c = foto.parentElement;
+      if (!e.isIntersecting || !foto.isConnected) {
+        visibili.delete(foto);
+        continue;
+      }
+      if (!c.classList.contains("vista")) {
+        c.style.setProperty("--d", `${Math.min(ritardo++, 3) * 96}ms`);
+        c.classList.add("vista");
+      }
+      if (c.dataset.luogo) visibili.add(foto);
+      else scene.unobserve(foto);
+    }
+    aggiorna();
+  });
+  addEventListener("scroll", aggiorna, { passive: true });
+  addEventListener("resize", aggiorna);
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || !visibili.size || fermo.matches) return;
+    puntatore = { x: e.clientX, y: e.clientY };
+    aggiorna();
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { puntatore = null; aggiorna(); });
+  document.addEventListener("visibilitychange", aggiorna);
+  fermo.addEventListener("change", aggiorna);
+
+  function prepara(c) {
+    if (!c.matches(".card")) return;
+    c.classList.add(fermo.matches ? "vista" : "accendi");
+    scene.observe(c.querySelector(".card__foto"));
+  }
   $$(".griglia").forEach((g) => {
-    ioCapi(g);
-    // il catalogo viene ricreato dai dati e dai filtri: i nuovi capi entrano a loro volta
-    new MutationObserver(() => ioCapi(g)).observe(g, { childList: true });
+    $$(".card", g).forEach(prepara);
+    new MutationObserver((mutazioni) => {
+      for (const m of mutazioni) {
+        for (const c of m.removedNodes) {
+          if (!c.matches?.(".card")) continue;
+          const foto = c.querySelector(".card__foto");
+          scene.unobserve(foto);
+          visibili.delete(foto);
+        }
+        for (const c of m.addedNodes) if (c.nodeType === 1) prepara(c);
+      }
+    }).observe(g, { childList: true });
   });
 
   // ---------------------------------------------------------------- chi siamo: il simbolo dorato si disegna

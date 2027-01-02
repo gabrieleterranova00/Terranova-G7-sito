@@ -3,7 +3,7 @@ import sys, glob, os, cv2, numpy as np
 P, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); MA = sys.argv[4] if len(sys.argv) > 4 else ""; s = None; W, H = 760, 820
 for f in sorted(glob.glob(f"{P}/*{sys.argv[3] if len(sys.argv) > 3 else ''}*-1200.webp")):
     n = os.path.basename(f)[:-10]
-    if "dettaglio" in n or "doppia-linea" in n: continue
+    if "dettaglio" in n or "manica-" in n+"-" : continue
     i = cv2.imread(f); mk = f"{MA}/{n}-maschera.png"
     if os.path.exists(mk): m = cv2.resize(cv2.imread(mk, 0), i.shape[1::-1], interpolation=cv2.INTER_AREA).astype(np.float32)/255
     else:

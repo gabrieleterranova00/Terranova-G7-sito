@@ -140,35 +140,48 @@
   }
 
   // ---------------------------------------------------------------- catalogo
-  // il piccolo segno sopra ogni capo: dice a colpo d'occhio di che linea è, con il colore del capo
-  // (il lupo per i capi con il lupo, il G7 per gli altri eleganti, il 7 a doppia linea per la linea sportiva)
   const SVGNS = "http://www.w3.org/2000/svg";
-  // con velo = true lo stesso segno, più grande, passa sulla foto quando il capo compare (al posto di un riflesso)
-  function emblema(p, velo) {
-    const nome = `${p.id} ${p.name} ${(p.images[0] && p.images[0].src) || ""}`.toLowerCase();
-    const sport = p.line === "sportiva";
-    const segno = sport ? "7" : /lupo/.test(nome) ? "lupo" : "g7";
+  const svgUso = (cls, id) => {
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", cls);
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVGNS, "use");
+    use.setAttribute("href", `#${id}`);
+    svg.append(use);
+    return svg;
+  };
+
+  // Inizio modello schede · condiviso con scripts/collezione.mjs
+  function emblema(p) {
+    const nome = `${p.id} ${p.name} ${p.images[0]?.src || ""}`.toLowerCase();
     const tono = /grigi/.test(nome) ? "grigio" : /-oro|oro\b/.test(nome) ? "oro" : /argento/.test(nome) ? "argento"
-      : /nero|nera/.test(nome) ? "nero" : sport ? "argento" : "argento";
-    const svgUso = (cls, id) => {
-      const svg = document.createElementNS(SVGNS, "svg");
-      svg.setAttribute("class", cls);
-      svg.setAttribute("aria-hidden", "true");
-      const use = document.createElementNS(SVGNS, "use");
-      use.setAttribute("href", `#${id}`);
-      svg.append(use);
-      return svg;
-    };
+      : /nero|nera/.test(nome) ? "nero" : "argento";
     // linea sportiva: la doppia linea corre sopra la foto e all'angolo scende nel 7, come il braccio della F in FROST7
-    if (sport && !velo) return h("div", { class: `frost7 emblema--${tono}`, "aria-hidden": "true" },
+    return h("div", { class: `frost7 emblema--${tono}`, "aria-hidden": "true" },
       h("span", { class: "frost7__linea" }), svgUso("frost7__sette frost7__sette--grande", "em-f7"), svgUso("frost7__sette frost7__sette--piccolo", "em-f7s"));
-    const svg = svgUso("emblema__segno", `em-${segno}`);
-    return h("div", { class: `emblema emblema--${segno} emblema--${tono}${velo ? " card__velo" : ""}`, "aria-hidden": "true" },
-      h("span", { class: "emblema__linea emblema__linea--sx" }), svg, h("span", { class: "emblema__linea emblema__linea--dx" }));
   }
 
-  const foto = (im, prima, tel = 2, pc = 4) => h("img", { sizes: `(max-width: 760px) ${tel === 1 ? 92 : 46}vw, ${Math.round(1200 / pc)}px`, srcset: `${im.thumb} 600w, ${im.src} 1200w`, src: im.thumb,
-    width: 600, height: 600, loading: prima ? "lazy" : "eager", decoding: "async", alt: prima ? im.alt || "" : "" });
+  function ritaglio(im) {
+    const nome = im.src.match(/^\/assets\/img\/prodotti\/([a-z0-9-]+)-(?:600|1200)\.webp$/)?.[1];
+    return nome && !/dettaglio|manica$/.test(nome) ? `/assets/img/capi/${nome}.webp` : null;
+  }
+
+  function ambiente(p, prima) {
+    if (p.line === "sportiva") {
+      const colore = prima.src.match(/-(nera|nero|blu-notte|bianca|grigia)-/)?.[1] || p.colors[0];
+      const scuro = /^(ner[ao]|blu)/i.test(colore);
+      return scuro ? "pista" : "sport";
+    }
+    // I due file sono nominati al contrario: la nicchia di neve è in tshirt, la grotta in polo.
+    return p.category === "polo" ? "tshirt" : p.category === "maglione" ? "maglione" : "polo";
+  }
+
+  function foto(im, nome, sizes, ritagliata) {
+    const src = ritagliata ? ritaglio(im) : im.thumb || im.src;
+    const srcset = !ritagliata && src !== im.src ? `${src} 600w, ${im.src} 1200w` : null;
+    return h("img", { sizes: srcset && sizes, srcset, src, width: ritagliata ? 760 : 600,
+      height: ritagliata ? 820 : 600, loading: "lazy", decoding: "async", alt: im.alt || nome });
+  }
 
   // quante colonne occupa ogni capo: righe piene, capi grandi e piccoli alternati, mai un posto vuoto
   function piano(n) {
@@ -183,62 +196,131 @@
   }
 
   function card(p, i, tutti) {
-    const first = p.images[0], posti = piano(tutti.length), sport = p.line === "sportiva";
-    const pics = first ? [foto({ ...first, alt: first.alt || p.name }, true, posti.tel[i], posti.pc[i])] : [];
+    const { tel, pc } = piano(tutti.length);
+    const sizes = `(max-width: 760px) ${tel[i] === 1 ? 92 : 46}vw, (max-width: 1000px) ${pc[i] === 3 ? 30 : 46}vw, ${Math.round(1200 / pc[i])}px`;
+    const capi = p.images.filter(ritaglio);
+    const immagini = capi.length ? capi : p.images;
+    const prima = immagini[0], luogo = capi.length ? ambiente(p, prima) : null;
+    const base = `/assets/img/ambienti/nicchia-${luogo}`;
     const cols = p.colors.length > 1 ? `${p.colors.length} colori` : p.colors[0] || "";
-    const punti = p.images.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" }, p.images.map((_, j) => h("i", { class: j ? "" : "attivo" }))) : null;
-    const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category, "data-tel": posti.tel[i], "data-pc": posti.pc[i] },
-      sport ? emblema(p) : null,
-      h("div", { class: "card__foto" }, pics, sport ? emblema(p, true) : null, punti),
+    const punti = immagini.length > 1 ? h("span", { class: "card__punti", "aria-hidden": "true" },
+      immagini.map((_, j) => h("i", { class: j ? "" : "attivo" }))) : null;
+    const c = h("article", { class: "card", "data-id": p.id, "data-categoria": p.category, "data-tel": tel[i], "data-pc": pc[i], "data-luogo": luogo },
+      p.line === "sportiva" ? emblema(p) : null,
+      h("div", { class: "card__foto" },
+        luogo && h("img", { class: "card__luogo", sizes, srcset: `${base}-600.webp 600w, ${base}-1000.webp 1000w`,
+          src: `${base}-600.webp`, width: 600, height: 800, loading: "lazy", decoding: "async", alt: "" }),
+        h("div", { class: "card__capi" }, prima && foto(prima, p.name, sizes, luogo)),
+        luogo && h("span", { class: "card__luce", "aria-hidden": "true" }), punti,
+        punti && h("button", { type: "button", class: "card__pausa", "aria-label": `Pausa foto di ${p.name}`, "aria-pressed": "false" })),
       h("div", { class: "card__testo" }, h("h3", { class: "card__nome", text: p.name }),
         h("p", { class: "card__colori" }, h("span", { text: cols }), p.disponibile ? h("span", { class: "card__prezzo", text: price(p) }) : null)),
-      h("button", { class: "card__apri", type: "button", "data-apri": p.id }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })),
-      p.disponibile ? null : h("button", { class: "card__avvisa", type: "button", "data-avvisami": p.id }, "Avvisami", h("span", { class: "visually-hidden", text: ` quando arriva ${p.name}` })));
-    if (p.images.length > 1) giostra.aggiungi(c, p.images);
+      h("button", { class: "card__apri", type: "button", "data-apri": p.id, "data-foto": prima?.src }, h("span", { class: "visually-hidden", text: `Dettagli di ${p.name}` })),
+      p.disponibile ? null : h("button", { class: "card__avvisa", type: "button", "data-avvisami": p.id, "data-foto": prima?.src }, "Avvisami", h("span", { class: "visually-hidden", text: ` quando arriva ${p.name}` })));
+    if (prima) giostra.aggiungi(c, immagini, p.name, sizes);
     return c;
   }
+  // Fine modello schede
 
-  // ---------------------------------------------------------------- foto che scorrono da sole
-  // Ogni capo mostra a turno le sue foto (colori, retro, dettagli) con una dissolvenza lenta e un leggero
-  // avvicinamento. Solo i capi sullo schermo si muovono, non tutti insieme; si fermano sotto il puntatore,
-  // quando la pagina non è visibile e per chi ha chiesto meno movimento.
+  // La giostra sostituisce solo il primo piano, dopo il caricamento della nuova variante.
   const giostra = (() => {
-    const PASSO = 4600, fermo = matchMedia("(prefers-reduced-motion: reduce)");
-    const stato = new WeakMap();
-    let turno = 0;
+    const fermo = matchMedia("(prefers-reduced-motion: reduce)");
+    const stato = new Map();
     const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-      for (const e of entries) { const st = stato.get(e.target); if (!st) continue; st.visibile = e.isIntersecting; programma(e.target, st); }
-    }, { threshold: 0.35 }) : null;
-    function programma(c, st) {
+      for (const e of entries) {
+        const st = stato.get(e.target);
+        if (!st) continue;
+        st.visibile = e.isIntersecting;
+        programma(st);
+      }
+    }) : null;
+
+    function attiva(st) {
+      return st.visibile && !st.sopra && !st.focus && !st.pausa && !document.hidden && !fermo.matches && st.c.isConnected;
+    }
+
+    function programma(st) {
       clearTimeout(st.timer);
-      if (!st.visibile || st.sopra || document.hidden || fermo.matches) return;
-      st.timer = setTimeout(() => avanti(c, st), st.primo ? PASSO * 0.55 + st.ritardo : PASSO);
-      st.primo = false;
+      if (!attiva(st) || st.inAttesa) return;
+      st.timer = setTimeout(() => avanti(st), st.ritardo);
+      st.ritardo = 4600;
     }
-    async function avanti(c, st) {
-      const box = c.querySelector(".card__foto");
-      if (!box || !c.isConnected) return;
-      const k = (st.i + 1) % st.immagini.length, im = st.immagini[k];
-      const nuova = foto(im, false, +c.dataset.tel, +c.dataset.pc);
-      nuova.classList.add("arriva");
-      try { await nuova.decode(); } catch (e) { /* la mostriamo comunque */ }
-      if (!c.isConnected) return;
-      const vecchie = [...box.querySelectorAll("img")];
-      box.insertBefore(nuova, box.querySelector(".card__punti"));
-      requestAnimationFrame(() => requestAnimationFrame(() => nuova.classList.remove("arriva")));
-      setTimeout(() => vecchie.forEach((v) => v.remove()), 1500);
-      st.i = k;
-      box.querySelectorAll(".card__punti i").forEach((d, j) => d.classList.toggle("attivo", j === k));
-      programma(c, st);
+
+    function seleziona(c, im, k) {
+      $$(".card__punti i", c).forEach((d, j) => d.classList.toggle("attivo", j === k));
+      $$("[data-apri], [data-avvisami]", c).forEach((b) => { b.dataset.foto = im.src; });
     }
-    document.addEventListener("visibilitychange", () => document.querySelectorAll(".card").forEach((c) => { const st = stato.get(c); if (st) programma(c, st); }));
+
+    function rimuovi(c) {
+      io?.unobserve(c);
+      const st = stato.get(c);
+      if (!st) return;
+      st.visibile = false;
+      clearTimeout(st.timer);
+      stato.delete(c);
+    }
+
+    function avanti(st) {
+      if (!attiva(st)) return;
+      const { c, immagini, nome, sizes } = st;
+      const box = $(".card__capi", c);
+      const k = (st.i + 1) % immagini.length;
+      const nuova = foto(immagini[k], nome, sizes, c.dataset.luogo);
+      const vecchia = box.lastElementChild;
+      st.inAttesa = true;
+      nuova.className = "in-attesa";
+      nuova.onload = () => {
+        st.inAttesa = false;
+        if (!attiva(st)) { nuova.remove(); return; }
+        vecchia.alt = "";
+        vecchia.className = "esce";
+        nuova.className = "entra-capo";
+        setTimeout(() => vecchia.remove(), 720);
+        st.i = k;
+        seleziona(c, immagini[k], k);
+        programma(st);
+      };
+      if (!c.dataset.luogo) nuova.onerror = () => {
+        st.inAttesa = false;
+        nuova.remove();
+        programma(st);
+      };
+      box.append(nuova);
+    }
+
+    const aggiorna = () => stato.forEach(programma);
+    document.addEventListener("visibilitychange", aggiorna);
+    fermo.addEventListener("change", aggiorna);
     return {
-      aggiungi(c, immagini) {
-        const st = { immagini, i: 0, visibile: !io, sopra: false, timer: 0, primo: true, ritardo: (turno++ % 6) * 650 };
+      pulisci() { stato.forEach((_, c) => rimuovi(c)); },
+      aggiungi(c, immagini, nome, sizes) {
+        const box = $(".card__foto", c);
+        if (c.dataset.luogo) {
+          // Anche al primo caricamento o se manca il fondo, la foto occupa l'intera cornice.
+          box.addEventListener("error", (e) => {
+            const corrente = stato.get(c)?.i ?? 0;
+            const k = e.target.classList.contains("in-attesa") ? (corrente + 1) % immagini.length : corrente;
+            rimuovi(c);
+            delete c.dataset.luogo;
+            box.replaceChildren(h("div", { class: "card__capi" }, foto(immagini[k], nome, sizes, false)));
+            seleziona(c, immagini[k], k);
+          }, { capture: true, once: true });
+        }
+        if (!io || immagini.length < 2) return;
+        const st = { c, immagini, nome, sizes, i: 0, ritardo: 3000 + (stato.size % 6) * 580 };
         stato.set(c, st);
-        c.addEventListener("pointerenter", () => { st.sopra = true; programma(c, st); });
-        c.addEventListener("pointerleave", () => { st.sopra = false; st.primo = true; st.ritardo = 0; programma(c, st); });
-        if (io) io.observe(c); else programma(c, st);
+        const pausa = $(".card__pausa", box);
+        pausa.addEventListener("click", () => {
+          st.pausa = !st.pausa;
+          pausa.setAttribute("aria-pressed", String(st.pausa));
+          programma(st);
+        });
+        pausa.classList.add("disponibile");
+        c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { st.sopra = true; programma(st); } });
+        c.addEventListener("pointerleave", () => { st.sopra = false; programma(st); });
+        c.addEventListener("focusin", (e) => { st.focus = e.target !== pausa; programma(st); });
+        c.addEventListener("focusout", () => { st.focus = false; programma(st); });
+        io.observe(c);
       },
     };
   })();
@@ -247,6 +329,7 @@
   function renderGrids() {
     const el = $("#griglia-elegante"), sp = $("#griglia-sportiva");
     if (!el || !sp) return;
+    giostra.pulisci();
     const elegant = products.filter((p) => p.line === "elegante" && (filter === "tutti" || p.category === filter));
     el.replaceChildren(...(elegant.length ? elegant.map(card) : [h("p", { class: "vuoto", text: "Nessun capo in questa categoria, per ora." })]));
     const sporty = products.filter((p) => p.line === "sportiva");
