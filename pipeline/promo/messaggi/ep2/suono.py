@@ -4,6 +4,7 @@ from scipy.signal import butter,sosfilt,fftconvolve
 import scipy.io.wavfile as wf
 from film import *
 from film import VO
+from tempi import tG3
 import skia
 from math import *
 R=48000;N=int(round(DUR*R));rg=np.random.default_rng(7)
@@ -98,9 +99,11 @@ def voce(x,c=.5):
     x=np.pad(x,(0,max(0,N-len(x))));x=hp(x,75);e=np.sqrt(lp(x**2,8).clip(1e-9));rf=np.percentile(e[e>.01],70);g=np.where(e>.006,(rf/np.maximum(e,.006))**c,1);g=lp(np.minimum(g,4),12);return x*g/rf
 for p_,g_ in(('Preme',1.5),('Ma se',1.35),('Non sta',1.4),("chi c'è",1.3)):i0,i1=int((ini(p_)-.06)*R),int((fin(p_)+.06)*R);z_=L[i0:i1];L[i0:i1]=(z_+hp(z_,2200)*1.1)*g_
 ug=int((tSl+.05)*R);L1,L2=L.copy(),L.copy();L1[ug:]=0;L2[:ug]=0
-vo=voce(L1)*.135;vu=voce(L2)*.115;gi=voce(G)*.10;gi=lp(gi,1500)*1.5+hp(gi,1500)*.30      # Giulia e' dietro la porta
-vs=np.stack([vo,vo],1)+bp(vo,2500,7000)[:,None]*.25;vs=riv(vs,.5,3000,.05);vu=riv(np.stack([vu,vu],1),1.3,3200,.20);gs=riv(np.stack([gi*.8,gi*1.05],1),1.2,2200,.24);V=vs+vu+gs
+vo=voce(L1)*.135;gr=lambda x,g:np.tanh(x*g*2.2)/2.2*1.25;vu=gr(voce(L2,.35),.34);gi=gr(voce(G,.35),.32);gi=lp(gi,2400)*1.35+hp(gi,2400)*.55      # Giulia e' dietro la porta
+vs=np.stack([vo,vo],1)+bp(vo,2500,7000)[:,None]*.25;vs=riv(vs,.5,3000,.05);vu=riv(np.stack([vu,vu],1)+bp(vu,2000,6000)[:,None]*.35,1.3,3600,.22);gs=riv(np.stack([gi*.8,gi*1.05],1),1.2,3000,.26);V=vs+vu+gs
 env=lp(np.abs(V).max(1),6);env=env/(np.percentile(env,90)+1e-9);du=1-.60*np.clip(env,0,1);base=mu*du[:,None]*.95+fx*(1-.40*np.clip(env,0,1))[:,None]
+fo=inv([(0,0),(tAi-.15,0),(tAi+.05,1),(tG3+.7,1),(tG3+1.0,0),(DUR,0)]);base=base*(1-.42*fo)[:,None];V=V*(1+.75*fo)[:,None]
+r_=lambda z:20*np.log10(np.sqrt((z[int((tAi)*R):int((tG3+.6)*R)]**2).mean()));print('urla sopra il resto di dB',round(r_(V)-r_(base),1))
 def salva(n,x,lufs=-14.6):
     import subprocess,json
     wf.write('_.wav',R,x.astype('f'));o=subprocess.run(['ffmpeg','-hide_banner','-i','_.wav','-af','loudnorm=print_format=json','-f','null','-'],capture_output=True,text=True).stderr;j=json.loads(o[o.rindex('{'):o.rindex('}')+1]);g=10**((lufs-float(j['input_i']))/20)

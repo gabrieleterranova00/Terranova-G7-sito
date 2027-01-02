@@ -164,7 +164,7 @@ def mondo(t,k):
         def f(q):
             for i,x in enumerate(np.arange(.10,1.75,.29)):orma(q,x,.50+(.095 if i%2 else -.095),1 if i%2 else -1)
         piano_skia(img,k,(13.10,.016,.42),(3.0,0,0),(0,0,1.),f,masc=mm)
-        if tArr+.75<t<fin('Otto viene')+.28:piano_skia(img,k,(LEA[0]-.35,.018,LEA[1]-.45),(.95,0,0),(0,0,.8),guinzaglio,masc=mm)
+        if t<fin('Otto viene')+.28:piano_skia(img,k,(LEA[0]-.35,.018,LEA[1]-.45),(.95,0,0),(0,0,.8),guinzaglio,masc=mm)
     if not alto and tApr-.1<t and k.p[0]>7:
         b=float(np.clip(.30+.25*w[4]+.5*w[7]+1.2*l,.1,1.2));maniglia(img,k,t,b);
         if k.p[0]>13.1 and t>tSl-.1:maniglia(img,k,t,.35+.7*w[3],True);spio(img,k,t,.4+.7*w[3])
@@ -179,8 +179,8 @@ def mondo(t,k):
         metti(img,zb,k,(11.2,0,3.3),giulia(t),tinta=np.array([.5,.8,1.25]),ombra=np.array([.4,.6,1.]))
         if t<tVia+.03:metti(img,zb,k,(AX,0,-3.8),aldo(t,1,0,.9),tinta=np.array([.95,.85,.75]),ombra=np.array([.7,.62,.55]))
     if tApr-.1<t<tNes+1.2 and not alto and k.p[0]>7:
-        if t<tOp+.6:             # la mano di Luca
-            q=rush(tMan-.45,tMan+.1,t);r=ease(tOp+.15,tOp+.55,t);P=cardine(porta_a(t)*.5,.80,mix(.55,1.055,q)-.5*r,-.10);metti(img,zb*0,k,P,luca_mano(t,.9),tinta=np.array([.40,.35,.31]),ombra=np.array([.30,.26,.22]),ang=-24+6*ease(tMan+.15,tMan+.7,t))
+        if tMan-.50<t<tOp+1.0:   # la mano di Luca: entra dal bordo ed esce dal bordo
+            q=ease(tMan-.50,tMan+.05,t);r=ease(tOp+.25,tOp+.95,t);P=cardine(porta_a(t)*.5,.80,1.055,-.10)+np.array([0,-.50,-1.05])*max(1-q,r);metti(img,zb*0,k,P,luca_mano(t,.9),tinta=np.array([.40,.35,.31]),ombra=np.array([.30,.26,.22]),ang=-24+6*ease(tMan+.15,tMan+.7,t))
         metti(img,zb,k,(12.25,0,1.52),otto_quieto(t,0),tinta=am*1.1+np.array([.55,.60,.5])*w[7]*.7,ombra=am*.9)
     if t>tArr+.3 and k.p[0]>13:
         pn=pn*.74;po=po*.74;cor=np.array([.30,.28,.27])+pn*.5

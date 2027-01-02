@@ -8,7 +8,7 @@ Scarica ogni file audio e mandamelo in chat: lo metto io a tempo sul video.
 IMPORTANTE: continua nella stessa conversazione in cui hai fatto la voce dell'episodio 1, così le voci restano le stesse.
 
 Genera un file audio. Leggi solo il testo qui sotto, in italiano, senza leggere queste istruzioni.
-Usa la STESSA identica voce del narratore dell'episodio 1: ragazzo di 28 anni, voce bassa e vicina al microfono, tesa, quasi sussurrata. Stesso timbro dalla prima all'ultima riga. La paura cresce. Pausa breve a ogni riga vuota. Scandisci bene "Preme un tasto" e "Ma se Aldo è lì fuori". "Non fidarti di lui" è lentissimo, gelido. Le ultime due righe sono gridate, disperate, battendo i pugni sulla porta.
+Usa la STESSA identica voce del narratore dell'episodio 1: ragazzo di 28 anni, voce bassa e vicina al microfono, tesa, quasi sussurrata. Stesso timbro dalla prima all'ultima riga. La paura cresce. Pausa breve a ogni riga vuota. Scandisci bene "Preme un tasto" e "Ma se Aldo è lì fuori". "Non fidarti di lui" è lentissimo, gelido. Dalla riga "Giulia!" in poi sono URLA vere: fortissime, terrorizzate, la voce si spezza, sta battendo i pugni sulla porta.
 
 Alla finestra... c'è Aldo!
 
@@ -38,9 +38,9 @@ Non fidarti di lui.
 
 Giulia?
 
-Giulia! Apri! Apri la porta!
+Giulia! Apri! Apri la porta! Giulia!
 
---- Voce di Giulia (file a parte: la STESSA voce di Giulia dell'episodio 1, donna di 27 anni, adesso terrorizzata, grida) ---
+--- Voce di Giulia (file a parte: la STESSA voce di Giulia dell'episodio 1, donna di 27 anni, adesso URLA con tutta la voce, in preda al terrore) ---
 Aiuto! Aiuto! C'è qualcuno!
 
 

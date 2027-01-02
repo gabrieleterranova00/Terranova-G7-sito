@@ -21,12 +21,13 @@ tSl=fin('Non fidarti')+1.15            # la porta sbatte
 tG1=tSl+.45                            # Giulia?
 tAi=tSl+1.35                           # Aiuto! Aiuto! C'e' qualcuno!
 tG2=tAi+2.94-.10                       # Giulia! Apri! Apri la porta!
-V+=[(tG1,tG1+.44,['Giulia?'],.56,1.0,'C1.wav'),(tG2,tG2+3.02,'Giulia! Apri! Apri la porta!'.split(),2.24,5.26,'C1.wav')]
+tG3=tG2+2.95
+V+=[(tG1,tG1+.44,['Giulia?'],.56,1.0,'C1.wav'),(tG2,tG2+2.84,'Giulia! Apri! Apri la porta!'.split(),6.10,8.94,'UL0.wav'),(tG3,tG3+.66,['Giulia!'],5.08,5.74,'UL0.wav')]
 DUR=round((tG2+3.02+2.1)*30)/30;N=round(DUR*30)
 if __name__=='__main__':
-    R=48000;X={f:np.frombuffer(wave.open(f).readframes(-1),'<i2')/32768 for f in('A2.wav','B1.wav','C1.wav','D2.wav')};rm=lambda z:np.sqrt((z[np.abs(z)>.02]**2).mean());X={f:z*.09/rm(z) for f,z in X.items()};o=np.zeros(int(DUR*R)+R)
+    R=48000;X={f:np.frombuffer(wave.open(f).readframes(-1),'<i2')/32768 for f in('A2.wav','B1.wav','C1.wav','D1.wav','UL0.wav')};rm=lambda z:np.sqrt((z[np.abs(z)>.02]**2).mean());X={f:z*.09/rm(z) for f,z in X.items()};o=np.zeros(int(DUR*R)+R)
     for a,b,_,s,e,fl in V:
-        x=X[fl];s0=max(0,s-.03);y=resample_poly(x[int(s0*24000):int((e+.07)*24000)],2,1);n=240;y[:n]*=np.linspace(0,1,n);y[-1200:]*=np.linspace(1,0,1200);i=int((a-(s-s0))*R);o[i:i+len(y)]+=y*(1.25 if fl=='C1.wav' else 1)
-    G=np.zeros_like(o);y=resample_poly(X['D2.wav'][int(.24*24000):int(3.22*24000)],2,1);i=int((tAi-.02)*R);G[i:i+len(y)]+=y
+        x=X[fl];s0=max(0,s-.03);y=resample_poly(x[int(s0*24000):int((e+.07)*24000)],2,1);n=240;y[:n]*=np.linspace(0,1,n);y[-1200:]*=np.linspace(1,0,1200);i=int((a-(s-s0))*R);o[i:i+len(y)]+=y*(1.25 if fl in('C1.wav','UL0.wav') else 1)
+    G=np.zeros_like(o);y=resample_poly(X['D1.wav'][int(.02*24000):int(2.88*24000)].copy(),2,1);y[-4800:]*=np.linspace(1,0,4800)**2;i=int((tAi-.02)*R);G[i:i+len(y)]+=y
     np.save('luca.npy',o[:int(DUR*R)].astype('f'));np.save('giu.npy',G[:int(DUR*R)].astype('f'));print('durata',DUR,N,'sbatte',round(tSl,2),'aiuto',round(tAi,2))
     for v in V:print(round(v[0],2),round(v[1],2),' '.join(v[2]))

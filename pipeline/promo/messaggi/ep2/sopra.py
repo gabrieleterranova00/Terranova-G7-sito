@@ -169,7 +169,7 @@ def _gruppi():
             cur.append((T,x));T+=(b-a)*l/sum(L)
             n=sum(len(q)+1 for _,q in cur)
             if x[-1] in '.!?' and not(x.endswith('...') and n<16) or n>24 and x[-1] in ',:' or n>38:chiudi()
-    chiudi();g.append([(tAi,'Aiuto!'),(tAi+.76,'Aiuto!'),(tAi+1.45,"C'è"),(tAi+1.80,'qualcuno!')]);g.sort(key=lambda v:v[0][0]);return g
+    chiudi();g.append([(tAi+.05,'Aiuto!'),(tAi+.92,'Aiuto!'),(tAi+1.62,"C'è"),(tAi+1.85,'qualcuno!')]);g.sort(key=lambda v:v[0][0]);return g
 GR=_gruppi()
 def sottotitoli(sf,t):
     for i,g in enumerate(GR):

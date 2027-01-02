@@ -76,7 +76,7 @@ def luca_dietro(t,passo=0.,brac=0.,dolore=0.):
 def luca_mano(t,g=0):
     """mano in primo piano che entra da sinistra; origine = polso"""
     def f(k):
-        arto(k,[(-.9,-.30),(-.45,-.16),(0,0)],LUM,.085,.018)
+        arto(k,[(-3.2,-1.10),(-.9,-.30),(-.45,-.15),(0,0)],LUM,.085,.018)
         for a in(.35,.08,-.18,-.44):arto(k,[(0,0),(.10*cos(a),.10*sin(a)),(.175*cos(a-.15*g),.175*sin(a-.15*g)-.02*g)],LUM,.034,.013)
         arto(k,[(-.01,.02),(.02,.10),(.07,.135)],LUM,.036,.013);k.drawCircle(.005,0,.05,P_(LUM))
     return f
