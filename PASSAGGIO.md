@@ -31,14 +31,17 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 ## Sito rifatto (ramo `claude/schermata-nuova`, non ancora online)
 - La home si apre con l'entrata del G7, poi la galleria 3D (`#galleria`), poi la collezione. Senza 3D, con «riduci movimento» o risparmio dati restano le vecchie scene.
 - Galleria: sorgente in `pipeline/galleria/sito`, si prepara con `ESBUILD=... node scripts/galleria.mjs` (esce in `public/assets/galleria`). L'unione con la pagina è in `public/assets/js/galleria.js`.
+- «Avvisami» nella galleria ferma la camera sul capo, lo solleva e apre il modulo. Il volo è in `mostra.js`, il limite di attesa in `site.js`. Se cambia l'ingombro di `.scheda-sotto` in `site.css`, aggiornare anche `misureVolo()`.
 - Schede dei capi: modello in `site.js`, stile in `collezione.css`. Dopo ogni modifica al modello o al catalogo: `node scripts/collezione.mjs`.
 - Capi ritagliati `pipeline/capi/ritaglia.py`, stampe `stampa.py`, G7 ricamato `ricamo_g7.cjs` + `ricamo_g7.py`. La Linea dietro è tutta nera.
 - T-shirt Doppia Linea: `pipeline/capi/doppia_linea.py` su due foto di maglia vuota fatte da ChatGPT (vestibilità asciutta, righe sull'orlo della manica).
 - Catalogo salvato: migrazione alla versione 7.
 - Sfondi delle schede in `public/assets/img/ambienti` (fatti da ChatGPT); quale capo usa quale sfondo lo decide `ambiente()` in `site.js`.
-- «Avvisami» nella galleria: il capo si solleva e resta sospeso sopra il modulo (`vola`, `CASA.alza`, `CASA.posa` in `mostra.js`; `.scheda-sotto` in `site.css`). Va giudicato con la grafica vera: nel contenitore il browser senza scheda grafica copre di nero un pezzo della tela sul formato telefono.
+- Il volo del capo va giudicato con la grafica vera: nel contenitore il browser senza scheda grafica copre di nero un pezzo della tela sul formato telefono.
 
 ## In sospeso
+- Sito rifatto, da fare: filmato di anteprima, prova su Safari e su un telefono vero, giudizio esterno da riferire prima di applicarlo. Da chiedere: le altre T-shirt eleganti vanno rese asciutte come la Doppia Linea?
+- Sul Mac restano cartelle di lavoro da cancellare quando non servono più: `prova-sito/`, `prova-chatgpt/`, `confronto-filosofi/`.
 - Confronto fra il video di presentazione sportiva v6 e la versione rifatta da ChatGPT: manca il giudizio del proprietario.
 - Prova alla cieca Grok contro ChatGPT su una sola immagine: proposta, manca il sì.
 - Promemoria quotidiano delle idee: spento su richiesta.

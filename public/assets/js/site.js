@@ -498,15 +498,45 @@
   }
 
   let sceltaDa = null;
+  let inVolo = null;
+  function annullaVolo() {
+    if (!inVolo) return;
+    inVolo = null;
+    $("#galleria")?.posa?.();
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") annullaVolo(); });
+  async function avvisaCapo(avvisa, da, sala) {
+    const richiesta = sala && !matchMedia("(prefers-reduced-motion: reduce)").matches ? {} : null;
+    let attesa, sotto = false;
+    if (richiesta) {
+      inVolo = richiesta;
+      try {
+        // Il modulo resta disponibile anche se il disegno si ferma.
+        const sale = sala.alza?.(avvisa);
+        if (sale) sotto = await Promise.race([sale, new Promise((ok) => { attesa = setTimeout(ok, 850, false); })]);
+      } catch {
+        sotto = false;
+      } finally {
+        clearTimeout(attesa);
+      }
+      if (inVolo !== richiesta) return;
+      if (!sotto) sala.posa?.(true);
+    }
+    await pronto;
+    if (inVolo !== richiesta) return;
+    inVolo = null;
+    openProduct(avvisa.dataset.avvisami, da, true, sotto);
+    if (sotto && !dlg.open) sala.posa();
+  }
   document.addEventListener("click", (e) => {
+    if (inVolo && e.target.closest("button, a")) annullaVolo();
     const a = e.target.closest("[data-apri]");
     if (a) pronto.then(() => openProduct(a.dataset.apri, a));
     const avvisa = e.target.closest("[data-avvisami]");
     if (avvisa) {
       const dentro = avvisa.closest("dialog"), da = dentro ? sceltaDa : avvisa;
       if (dentro) dentro.close();
-      const sala = $("#galleria"), volo = !dentro && avvisa.closest(".g-capo") ? sala?.alza?.(avvisa) : null;
-      Promise.all([pronto, volo]).then(() => { openProduct(avvisa.dataset.avvisami, da, true, !!volo); if (volo && !dlg.open) sala.posa(); });
+      avvisaCapo(avvisa, da, !dentro && avvisa.closest(".g-capo") ? $("#galleria") : null);
     }
     const scegli = e.target.closest("[data-scelta]");
     if (scegli) { sceltaDa = scegli; $("#scelta").showModal(); }
@@ -535,7 +565,7 @@
   });
   $$("dialog").forEach((d) => {
     d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    d.addEventListener("close", () => { if (d === dlg) { $("#galleria")?.posa?.(); opener?.focus({ preventScroll: true }); } });
+    d.addEventListener("close", () => { if (d === dlg && !dlg.open && !inVolo) { $("#galleria")?.posa?.(); opener?.focus({ preventScroll: true }); } });
   });
 
   $("#scheda-richiedi")?.addEventListener("click", () => {

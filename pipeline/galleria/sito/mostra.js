@@ -158,10 +158,10 @@ async function avvia() {
   function pannello(q, yaw, w, h, luce, i, g) {
     const grp = new T.Group(); grp.position.copy(q); grp.rotation.y = yaw;
     const m = new T.ShaderMaterial({ uniforms: { ...U, acc: { value: 0 }, fuoco: { value: 0 }, luogo: { value: i }, forza: { value: LUOGHI[g.n] },
-      scena: { value: tr["scena-" + g.n] }, fondo: { value: tr["fondo-" + g.n] }, sagoma: { value: tr[g.n] }, ombra: { value: new T.Vector2() }, bordo: { value: g.bordo } },
+      scena: { value: tr["scena-" + g.n] }, fondo: { value: tr["fondo-" + g.n] }, sagoma: { value: tr[g.n] }, ombra: { value: new T.Vector2() }, distacco: { value: 0 }, bordo: { value: g.bordo } },
       vertexShader: VSEMPLICE.replace("varying vec3 vP,vN;", "varying vec3 vP,vN,vO;").replace("vP=w.xyz;", "vP=w.xyz;vO=(cameraPosition-modelMatrix[3].xyz)*mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));"), fragmentShader: `
       varying vec2 vUv; varying vec3 vP,vO; uniform float acc,fuoco,forza,ora; uniform int luogo;
-      uniform sampler2D scena,fondo,sagoma; uniform vec2 ombra; uniform vec3 bordo; ${NEBBIA}${RUMORE}
+      uniform sampler2D scena,fondo,sagoma; uniform vec2 ombra; uniform float distacco; uniform vec3 bordo; ${NEBBIA}${RUMORE}
       const vec2 MIS=vec2(${w.toFixed(2)},${h.toFixed(2)});
       const int PASSI=${piccolo ? 4 : 7};
       float fascia(float x,float r){ float d=x/r; return exp(-d*d); }
@@ -249,9 +249,10 @@ async function avvia() {
           vec3 foto=textureGrad(scena,u,dFdx(base)*sfoca,dFdy(base)*sfoca).rgb;
           if(diretto) foto=mix(foto,anima(foto,u,z,raggio),fuoco);
           c=mix(c,foto*forza*(1.-.14*smoothstep(.24,.72,length(vUv-.5))),acc);
-          vec2 uvO=(q+vec2(.055,.09-ombra.y))/vec2(ombra.x,${ALTO.toFixed(2)})+.5;
-          float om=textureLod(sagoma,uvO,6.).a*(1.-smoothstep(.44,.55,max(abs(uvO.x-.5),abs(uvO.y-.5))));
-          c*=1.-.36*om;
+          vec2 uvO=(q+vec2(.055,.09-ombra.y)+vec2(.14,.28)*distacco)/(vec2(ombra.x,${ALTO.toFixed(2)})*(1.-.19*distacco))+.5;
+          float om=textureLod(sagoma,uvO,6.+2.1*distacco).a*(1.-smoothstep(.44,.55,max(abs(uvO.x-.5),abs(uvO.y-.5))));
+          c=mix(c,c*.22+bordo*.55*exp(-dot(q,q)*.68),distacco);
+          c*=1.-(.36+.39*distacco)*om;
         }
         gl_FragColor=vec4(conNebbia(c*smoothstep(0.,.018,o),distance(vP,cameraPosition)*.6),1.); ${USCITA} }` });
     const pan = new T.Mesh(gPan, m), re = new T.Mesh(new T.BoxGeometry(w + .10, h + .10, .09), mRetro); pan.scale.set(w, h, 1); re.position.z = -.055; grp.add(pan, re); scura.add(grp); pannelli.push(m); tuttiQ[i].set(q.x, q.y, q.z, w / 2);
@@ -349,8 +350,18 @@ async function avvia() {
   const proiezione = (() => { const R = ["Pochi segni,", "fatti bene."], c = document.createElement("canvas"), x = c.getContext("2d"), f = '600 170px "Crimson Text"'; x.font = f; c.width = Math.ceil(Math.max(...R.map((t) => x.measureText(t).width))) + 60; c.height = 400; x.font = f; x.fillStyle = "#fff"; x.textAlign = "center"; R.forEach((t, i) => x.fillText(t, c.width / 2, 158 + i * 176)); const t = new T.CanvasTexture(c); t.anisotropy = aniso; return [t, c.width / c.height]; })();
   function capo(n, d) {
     const w = d.px, h = 1280, lato = d.alto ? d.alto / 520 / .90625 : 1;
-    const m = new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, uniforms: { ...U, foto: { value: tr[n] }, logo: { value: d.logo ? tr[d.logo] : VUOTO }, trama: { value: tr.maglia }, dove: { value: d.petto ? new T.Vector4((6 + d.petto[0] * (w - 12)) / w, 1 - (6 + d.petto[1] * (h - 12)) / h, lato, 1) : new T.Vector4(9, 9, 1, 0) }, rap: { value: w / h }, guad: { value: d.guadagno }, chiave: { value: V(0, 4, 0) }, cLuce: { value: C("#fff") }, cBordo: { value: C("#fff") }, avanti: { value: V(0, 0, 1) }, amb: { value: .1 }, vis: { value: 1 }, fitto: { value: n === "maglione" ? 17 : 30 }, proi: { value: n === "maglione" ? proiezione[0] : VUOTO }, dProi: { value: new T.Vector4(9, 9, 1, 1) }, kProi: { value: 0 } }, vertexShader: VSEMPLICE, fragmentShader: `
-      varying vec2 vUv; varying vec3 vP,vN; uniform sampler2D foto,logo,trama,proi; uniform vec4 dove,dProi; uniform float kProi; uniform float rap,guad,amb,vis,fitto; uniform vec3 chiave,cLuce,cBordo,avanti; ${NEBBIA}
+    const m = new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, uniforms: { ...U, foto: { value: tr[n] }, logo: { value: d.logo ? tr[d.logo] : VUOTO }, trama: { value: tr.maglia }, dove: { value: d.petto ? new T.Vector4((6 + d.petto[0] * (w - 12)) / w, 1 - (6 + d.petto[1] * (h - 12)) / h, lato, 1) : new T.Vector4(9, 9, 1, 0) }, rap: { value: w / h }, guad: { value: d.guadagno }, chiave: { value: V(0, 4, 0) }, cLuce: { value: C("#fff") }, cBordo: { value: C("#fff") }, avanti: { value: V(0, 0, 1) }, amb: { value: .1 }, vis: { value: 1 }, fitto: { value: n === "maglione" ? 17 : 30 }, proi: { value: n === "maglione" ? proiezione[0] : VUOTO }, dProi: { value: new T.Vector4(9, 9, 1, 1) }, kProi: { value: 0 }, stoffa: { value: V(0, 0, 0) } }, vertexShader: `
+      varying vec2 vUv; varying vec3 vP,vN; uniform vec3 stoffa;
+      void main(){
+        vec3 p=position;
+        float orlo=1.-smoothstep(.0,.37,uv.y), manica=smoothstep(.22,.38,abs(p.x))*(1.-smoothstep(.68,.90,uv.y));
+        float peso=max(orlo,.74*manica);
+        p.y+=peso*stoffa.y;
+        p.z+=peso*(stoffa.y*.72-p.x*stoffa.z)+.012*stoffa.x*(1.-smoothstep(.08,.31,abs(p.x)));
+        vec4 w=modelMatrix*vec4(p,1.); vP=w.xyz; vUv=uv;
+        vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w;
+      }`, fragmentShader: `
+      varying vec2 vUv; varying vec3 vP,vN; uniform sampler2D foto,logo,trama,proi; uniform vec4 dove,dProi; uniform float kProi; uniform vec3 stoffa; uniform float rap,guad,amb,vis,fitto; uniform vec3 chiave,cLuce,cBordo,avanti; ${NEBBIA}
       void main(){ vec4 t=texture2D(foto,vUv); float a=smoothstep(.12,.8,t.a)*vis; if(a<.01) discard; vec3 N=normalize(vN), Vv=normalize(cameraPosition-vP); if(!gl_FrontFacing) N=-N;
         vec2 um=vUv*vec2(rap,1.)*fitto; float k=1.-smoothstep(.012,.10,length(fwidth(um))); vec3 tx=texture2D(trama,um).rgb;
         vec3 alb=t.rgb*guad; alb*=mix(1.,.42+1.0*tx.b,k*.85); vec3 dx=normalize(cross(vec3(0,1,0),avanti)); N=normalize(N+(dx*(tx.r-.5)+vec3(0,1,0)*(tx.g-.5))*k*1.3);
@@ -363,6 +374,14 @@ async function avvia() {
         float costa=pow(1.-clamp(nv,0.,1.),5.), fianco=smoothstep(.16,.50,abs(vUv.x-.5));
         vec3 c=alb*(cLuce*dif*1.55+amb*mix(cLuce,cBordo,.5))+lustro*cLuce;
         c+=cBordo*((.047+.95*alb)*taglio+.17*costa+(.035+.38*alb)*(.66*piega+.52*fianco)*(1.-filo));
+        if(stoffa.x>0.){
+          // Controluce sui fianchi, luce più larga sul ricamo.
+          float radente=1.-clamp(dot(normalize(vN),Vv),0.,1.);
+          float bordo=smoothstep(.32,.91,radente)*(.53+.47*fianco)+.12*(1.-smoothstep(.0,.041,vUv.y));
+          vec3 cotone=alb*cLuce*(.25+1.29*dif)+cLuce*lustro*(.52-.26*filo);
+          cotone+=cBordo*(.023*fianco+.24*bordo+.075*radente*radente)*(1.-filo);
+          c=mix(c,cotone,stoffa.x);
+        }
         if(kProi>.001){ vec2 pr=(vUv-dProi.xy)*vec2(rap,1.)/dProi.zw+.5; if(all(greaterThan(pr,vec2(0.)))&&all(lessThan(pr,vec2(1.)))){ float s=texture2D(proi,pr).a, ab=texture2D(proi,pr,4.).a; c+=vec3(.86,.94,1.)*(s*(.30+.85*tx.b)*(.45+.75*dif)+ab*.05)*kProi; } }
         gl_FragColor=vec4(conNebbia(c,distance(vP,cameraPosition)*.6),a); ${USCITA} }` });
     const o = new T.Mesh(geo[n], m); o.scale.setScalar(ALTO); o.renderOrder = 2; return o;
@@ -699,35 +718,112 @@ async function avvia() {
   const D0 = () => vert ? Math.max(1.02 * Math.max(1, 2.12 * asp) / (2 * Math.tan(20 * Math.PI / 180) * asp), 2.0) : 2.75;
   const segui = { v: 0, p: 0, mira: 0, ora: 0, nato: 0 };
 
-  // «Avvisami»: il capo si stacca dallo schermo, sale verso chi guarda girando su se stesso e resta sospeso sopra il modulo. Chiuso il modulo, torna al suo posto
-  const volo = { i: -1, su: false, x: 0, v: 0, y: 0, w: 0, t: 0, largo: 0 }, qA = new T.Quaternion(), qB = new T.Quaternion(), qC = new T.Quaternion(), eul = new T.Euler(), pA = V(0, 0, 0), pB = V(0, 0, 0), dA = V(0, 0, 0);
+  // «Avvisami»: un arco solo. La stessa curva si può riprendere in qualunque punto.
+  const volo = { i: -1, su: false, t: 0, v: 0, ora: 0, ritorno: 0 };
+  const qA = new T.Quaternion(), qB = new T.Quaternion(), eul = new T.Euler(), pA = V(0, 0, 0), pB = V(0, 0, 0);
+  // tempo, distacco, salita, rotazione, inclinazione, spalla
+  const arco = curva([
+    [0, 0, 0, 0, 0, 0], [.025, 0, 0, 0, 0, 0], [.135, -.045, -.06, .048, .042, -.012],
+    [.28, .27, .20, -.16, -.045, .032], [.46, .74, .66, -.49, -.115, .079],
+    [.66, .95, .94, -.295, -.028, .038], [.84, 1, 1.014, -.10, .032, -.006],
+    [1.12, 1, 1, 0, 0, 0], [1.2, 1, 1, 0, 0, 0]
+  ].map(([t, ...valori]) => [t, valori]));
+  // Un velo fra la sala e la stoffa, escluso dal riflesso nel pavimento.
+  const penombra = new T.Mesh(gPan, new T.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { buio: { value: 0 }, centro: { value: new T.Vector4() }, luce: { value: C("#fff") } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy*2.,0.,1.); }`,
+    fragmentShader: `varying vec2 vUv; uniform vec4 centro; uniform float buio; uniform vec3 luce;
+      void main(){ vec2 p=(vUv-centro.xy)*centro.zw; float alone=exp(-dot(p,p));
+        gl_FragColor=vec4(vec3(.012,.022,.042)+luce*alone*.245,buio*(.868-.05*alone)); }`
+  }));
+  penombra.layers.set(1); cam.layers.enable(1); penombra.renderOrder = 7; penombra.frustumCulled = penombra.visible = false; scura.add(penombra);
+  const basso = matchMedia("(max-aspect-ratio: 9/10)"), barra = $(".topbar"), spazio = $(".galleria__testi");
+  function misureVolo() {
+    // Il palco è alto 100lvh, il modulo segue invece 100dvh.
+    const h = spazio?.clientHeight || innerHeight, sopra = (barra?.offsetHeight || 0) / alto;
+    const sotto = h / alto * (basso.matches ? .46 : 1), destra = basso.matches ? 1 : 1 - Math.min(480 / largo, .42);
+    volo.margine = sopra + .025; volo.x = destra / 2; volo.y = (sopra + sotto) / 2 - (basso.matches ? 0 : .034 * (sotto - sopra));
+    volo.f = Math.min((sotto - sopra) * (basso.matches ? .89 : .82), destra * asp * 1.04);
+  }
+  function riponi() {
+    if (volo.i < 0) return;
+    const g = PEZZI[volo.i], c = g.capo, u = c.material.uniforms;
+    c.position.set(g.x, c.position.y, g.z); c.rotation.z = 0; c.scale.setScalar(ALTO); c.renderOrder = 2;
+    u.avanti.value.copy(volo.avanti); u.chiave.value.copy(volo.chiave); u.stoffa.value.set(0, 0, 0);
+    pannelli[volo.i].uniforms.distacco.value = 0; penombra.visible = false;
+    volo.i = -1; volo.su = false; RADICE.classList.remove("solleva", "rientra");
+  }
   function vola(dt) {
-    if (volo.i < 0) return; volo.t += dt;
-    const g = PEZZI[volo.i], c = g.capo; c.position.x = g.x; c.position.z = g.z; c.rotation.z = 0;   // si riparte sempre dal suo posto
-    const u = c.material.uniforms, n = Math.max(1, Math.ceil(dt / .004)), h = dt / n;
-    for (let k = 0; k < n; k++) { volo.v += ((volo.su ? 42 : 30) * ((volo.su ? 1 : 0) - volo.x) - (volo.su ? 9.4 : 11) * volo.v) * h; volo.x += volo.v * h; volo.w += (38 * ((volo.su && volo.t > .78 ? 1 : 0) - volo.y) - 11.4 * volo.w) * h; volo.y += volo.w * h; }
-    const e1 = clamp(volo.x);
-    if (!volo.su && e1 < .004 && Math.abs(volo.v) < .03) { volo.i = -1; c.scale.setScalar(ALTO); c.renderOrder = 2; u.avanti.value.copy(versore(g)); u.chiave.value.copy(volo.chiave); RADICE.classList.remove("solleva"); return; }
-    // dove va: prima davanti a tutto, poi nello spazio lasciato libero dal modulo (in alto sul telefono, a sinistra sul computer)
-    const t = Math.tan(cam.fov * Math.PI / 360), barra = 70 / alto, libero = vert ? .40 : 1, fine = vert ? { f: .94 * (libero - barra), x: 0, y: 1 - (libero + barra) } : { f: Math.min(.74, 1.5 * asp * (1 - volo.largo)), x: -volo.largo, y: -.03 };
-    const f = lerp(vert ? Math.min(.62, .80 * asp * 1280 / g.px) : .80, fine.f, volo.y), nx = fine.x * volo.y, ny = lerp(vert ? .10 : 0, fine.y, volo.y) + Math.sin(volo.t * 1.25) * .012 * e1, d = Math.min(2.4, .6 * c.position.distanceTo(cam.position));
-    pA.copy(c.position); pB.set(nx * d * t * asp, ny * d * t, -d).applyQuaternion(cam.quaternion).add(cam.position); c.position.lerpVectors(pA, pB, e1); c.position.y += .15 * Math.sin(Math.PI * e1) * (volo.su ? 1 : .4);
-    const gira = .78 * Math.sin(volo.t * 2.3) * Math.exp(-volo.t * .62) + .30 * Math.sin(volo.t * .72) * (1 - Math.exp(-volo.t * .7));
-    qA.copy(c.quaternion); eul.set(-.10 * Math.sin(Math.min(Math.PI, volo.t * 2.6)) + .03 * Math.sin(volo.t * .9), gira, -.07 * gira); qB.copy(cam.quaternion).multiply(qC.setFromEuler(eul)); c.quaternion.slerpQuaternions(qA, qB, e1);
-    c.scale.setScalar(ALTO * lerp(1, 2 * d * t * f / ALTO, e1) * (1 + .05 * Math.sin(Math.PI * e1))); c.renderOrder = 8;
-    // luce: di fronte piena, sui bordi il colore del capo; l'alone dietro cresce mentre si stacca
-    const lampo = Math.sin(Math.PI * tra(volo.t, .05, 1.1)) * (volo.su ? 1 : 0); dA.copy(cam.position).sub(c.position).normalize(); u.avanti.value.copy(versore(g)).lerp(dA, e1).normalize();
-    pB.set(.9, 1.5, .4).applyQuaternion(cam.quaternion).add(cam.position); u.chiave.value.copy(volo.chiave).lerp(pB, e1);
-    volo.tinta.copy(g.luce).lerp(BIANCO, .62).multiplyScalar(1.02); u.cLuce.value.lerp(volo.tinta, e1); u.cBordo.value.multiplyScalar(1 + .7 * lampo);
-    aloni[volo.i].visible = true; aloni[volo.i].opacity += .16 * lampo + .05 * e1; pannelli[volo.i].uniforms.ombra.value.x *= Math.max(.02, 1 - e1 * 1.4);
+    if (volo.i < 0) return;
+    const g = PEZZI[volo.i], c = g.capo, u = c.material.uniforms;
+    c.position.x = g.x; c.position.z = g.z; c.rotation.z = 0;
+    volo.ora += dt;
+    const velocita = volo.su ? 1 : -1.32 - 1.24 * liscio(volo.t, .48, 1.06);
+    volo.v = lerp(volo.v, velocita, 1 - Math.exp(-dt * 26));
+    volo.t = clamp(volo.t + dt * volo.v, 0, 1.12);
+    if (!volo.su && !volo.t) return riponi();
+    volo.ritorno = lerp(volo.ritorno, volo.su ? 0 : 1, 1 - Math.exp(-dt * 8));
+    const t = volo.t, [z, y, giro, becco, spalla] = arco(t), rientro = volo.ritorno;
+    const carica = (1 - .78 * rientro) * liscio(t, 0, .135) * (1 - liscio(t, .135, .30)), stacco = liscio(t, .115, .56);
+    const slancio = liscio(t, .14, .36) * (1 - liscio(t, .36, .77)), riposo = liscio(t, .65, 1.12);
+    const respiro = Math.sin((volo.ora - 1) * 1.26) * riposo, lento = Math.sin((volo.ora - 1) * .71) * riposo;
+    // Inquadratura in frazioni del palco: distanza e ingombro restano indipendenti.
+    const verticale = basso.matches, focale = 2 * Math.tan(cam.fov * Math.PI / 360);
+    pA.copy(c.position).applyMatrix4(cam.matrixWorldInverse);
+    const d0 = -pA.z, d = lerp(d0, Math.min(2.45, .54 * d0), z), f0 = ALTO / (d0 * focale);
+    const x0 = .5 + pA.x / (d0 * focale * asp), y0 = .5 - pA.y / (d0 * focale);
+    const punta = verticale ? Math.min(.60, .86 * asp / u.rap.value) : Math.min(.67, asp * .79);
+    const apre = liscio(t, .14, .41), frena = liscio(t, .32, .87);
+    const f = lerp(lerp(f0, punta, apre), volo.f, frena) - .035 * f0 * carica + .009 * slancio;
+    const x = lerp(x0, volo.x, y) + (verticale ? -.016 : -.026) * slancio * (1 - .7 * rientro);
+    const cima = lerp(y0 - f0 / 2, volo.y - volo.f / 2, y);
+    // Rallenta prima della barra senza troncare la velocità al margine.
+    const rialzo = verticale ? .033 : .048, libero = liscio(cima - volo.margine, 0, 1.5 * rialzo);
+    const cy = cima + f / 2 + (verticale ? .022 : .032) * carica - rialzo * libero * slancio - .005 * respiro;
+    c.position.set((x - .5) * asp, .5 - cy, -1 / focale).multiplyScalar(d * focale).applyQuaternion(cam.quaternion).add(cam.position);
+    c.scale.setScalar(d * focale * f); c.renderOrder = 8;
+    // La foto non ha retro. Si gira rispetto allo sguardo, anche fuori centro.
+    const lato = Math.atan((.5 - x) * asp * focale), angolo = giro * (1 - .36 * rientro) + .145 * lento;
+    eul.set(becco + .024 * respiro, lato * stacco + angolo, spalla - .014 * lento, "YXZ");
+    qA.copy(c.quaternion); qB.setFromEuler(eul).premultiply(cam.quaternion);
+    c.quaternion.slerpQuaternions(qA, qB, liscio(t, 0, .27));
+    // L'orlo segue con un piccolo ritardo, anche quando si inverte la corsa.
+    const ritardo = .046 * liscio(t, 0, .11) * (1 - liscio(t, 1, 1.12));
+    const prima = arco(t - ritardo * volo.v);
+    u.stoffa.value.set(stacco, (prima[1] - y) * .095, (prima[3] - giro) * .19);
+    const buio = liscio(t, .055, .66), velo = penombra.material.uniforms;
+    penombra.visible = buio > 0; velo.buio.value = buio;
+    velo.centro.value.set(x, 1 - cy, 2.85 * asp / f, 2.12 / f); velo.luce.value.copy(g.bordo);
+    pA.copy(cam.position).sub(c.position).normalize(); u.avanti.value.copy(volo.avanti).lerp(pA, stacco).normalize();
+    pB.set(-.98 + .8 * angolo, 1.65, 2.6).applyQuaternion(cam.quaternion).add(c.position);
+    u.chiave.value.copy(volo.chiave).lerp(pB, stacco);
+    u.cLuce.value.lerp(volo.tinta, stacco); u.cBordo.value.lerp(g.bordo, stacco).multiplyScalar(1 + .26 * slancio);
+    pannelli[volo.i].uniforms.distacco.value = buio;
+    g.targa.m.uniforms.vis.value *= 1 - buio;
+    for (const q of FR[g.n].R) q.m.uniforms.vis.value *= 1 - buio;
+    if (volo.su && t >= .72 && volo.apriModulo) { volo.apriModulo(true); volo.apriModulo = null; }
   }
   if (CASA) {
     CASA.alza = (tasto) => {
-      const i = $$(".g-capo").indexOf(tasto.closest(".g-capo")); if (i < 0 || volo.i >= 0) return null;
-      Object.assign(volo, { i, su: true, x: 0, v: 0, y: 0, w: 0, t: 0, largo: Math.min(480, innerWidth * .42) / innerWidth, tinta: C("#fff"), chiave: PEZZI[i].capo.material.uniforms.chiave.value.clone() });
-      RADICE.classList.add("solleva"); return new Promise((ok) => setTimeout(ok, 820, true));
+      const i = $$(".g-capo").indexOf(tasto.closest(".g-capo"));
+      if (!PEZZI[i] || r.getContext().isContextLost()) return null;
+      if (volo.i !== i) {
+        riponi();
+        const g = PEZZI[i];
+        Object.assign(volo, { i, t: 0, v: 1, ora: 0, ritorno: 0, avanti: versore(g), chiave: g.capo.material.uniforms.chiave.value.clone(), tinta: g.luce.clone().lerp(BIANCO, .82) });
+        // Ferma la passeggiata dove si è toccato, anche durante una frenata.
+        if (!prova) { guida = segui.mira = segui.p; segui.v = 0; scrollTo({ top: altezza(segui.p), behavior: "instant" }); }
+      }
+      volo.su = true; RADICE.classList.add("solleva"); RADICE.classList.remove("rientra"); misureVolo();
+      return new Promise((ok) => { volo.apriModulo = ok; });
     };
-    CASA.posa = () => { volo.su = false; };
+    CASA.posa = (subito) => {
+      if (volo.i < 0) return;
+      volo.su = false; volo.apriModulo?.(false); volo.apriModulo = null;
+      if (subito) riponi(); else RADICE.classList.add("rientra");
+    };
+    tel.addEventListener("webglcontextlost", () => CASA.posa(true));
   }
 
   function disegna(p, dt) {
@@ -815,9 +911,11 @@ async function avvia() {
   const letto = () => { const m = corsia(); return m > 0 ? corsa(clamp((CASA ? -CASA.getBoundingClientRect().top : scrollY) / m)) : 0; };
   const inScena = () => !CASA || (CASA.getBoundingClientRect().bottom > 2 && CASA.getBoundingClientRect().top < innerHeight && (volo.i >= 0 || !$("dialog[open]")));   // fuori dallo schermo, o sotto una scheda aperta, la galleria riposa
   addEventListener("pointermove", (ev) => { dito.tx = ev.clientX / largo * 2 - 1; dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
-  addEventListener("pointerdown", (ev) => { dito.x = dito.tx = ev.clientX / largo * 2 - 1; dito.y = dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
+  addEventListener("pointerdown", (ev) => { if (volo.i >= 0 || ev.target.closest?.(".g-capo")) return; dito.x = dito.tx = ev.clientX / largo * 2 - 1; dito.y = dito.ty = 1 - ev.clientY / alto * 2; dito.tf = 1; }, { passive: true });
   if (matchMedia("(pointer: coarse)").matches) addEventListener("pointerup", () => { dito.tx = dito.ty = 0; }, { passive: true });
-  misura(); let vecchia = largo; addEventListener("resize", () => { if (innerWidth !== vecchia || Math.abs((tel.clientHeight || innerHeight) - alto) > 2) { vecchia = innerWidth; misura(); } });
+  misura(); let vecchia = largo; addEventListener("resize", () => { if (innerWidth !== vecchia || Math.abs((tel.clientHeight || innerHeight) - alto) > 2) { vecchia = innerWidth; misura(); }
+    if (volo.i >= 0) { misureVolo(); if (!prova) scrollTo({ top: altezza(segui.p), behavior: "instant" }); }
+  });
   { const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); $("#velo").style.backgroundImage = `url(${c.toDataURL()})`; $("#velo").style.backgroundSize = 160 / Math.min(devicePixelRatio || 1, 2) + "px"; }
   disegna(letto(), 0); // prepara gli shader prima di togliere l'attesa
   if (!prova || prova.scalda) {   // frasi, luci e programmi vanno nella scheda grafica adesso: caricarli alla prima comparsa farebbe perdere un colpo alla telecamera
@@ -903,7 +1001,8 @@ async function avvia() {
   r.setAnimationLoop((ora) => {
     if (!inScena()) { prima = ora; if (!riposa) { riposa = true; cammino = null; film.pause(); if (vuole && audio) { suoni?.master.gain.setTargetAtTime(0, audio.currentTime, .2); setTimeout(() => { if (riposa) { audio.suspend(); muto?.pause(); } }, 900); } } return; }
     if (riposa) { riposa = false; segui.mira = segui.p = guida = letto(); segui.v = 0; if (vuole && audio) { audio.resume().catch(() => {}); muto?.play().catch(() => {}); suoni?.scorda(); suoni?.master.gain.setTargetAtTime(.8, audio.currentTime, .35); } }
-    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000); cammina(dt); segui.mira = letto(); peso(ms / 1000);
+    const ms = ora - prima; prima = ora; const dt = Math.min(.05, ms / 1000);
+    if (volo.i < 0) { cammina(dt); segui.mira = letto(); peso(ms / 1000); }
     if (rinasce) { segui.nato = Math.max(-dt, segui.nato - dt * 7); if (segui.nato <= 0 || segui.p > 3) { rinasce = false; if (segui.p > 3) segui.nato = 4.9; else segui.nato = -dt; } }
     disegna(segui.p, dt); if (dentroSala !== segui.p > 6) { dentroSala = !dentroSala; RADICE.classList.toggle("dentro", dentroSala); } if (vuole && suoni && audio.state === "running") suoni.passo(stato(segui.p), audio.currentTime, dt);
     qualita(ms, dt);
