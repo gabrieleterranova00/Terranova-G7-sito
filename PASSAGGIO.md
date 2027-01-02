@@ -123,3 +123,9 @@ Il proprietario dice la percentuale settimanale. Fino al 70% lavoro normale; 70-
 ## «12 messaggi» in inglese e prova in Blender (2 gennaio 2027)
 - Versioni valide: `12-messages-episode-1-EN-v2` (comincia con i pugni alla porta), `12-messages-episode-2-EN-v3` (40,4 s, mappa e guinzaglio più veloci), `12-messages-episode-3-EN`. Codice in `pipeline/promo/messaggi/en/`: `apertura.py`, poi `apertura1.py` per l'1 e `ritmo2.py` per il 2.
 - Prova in Blender in `pipeline/promo/messaggi/blender/` (modulo `bpy` 5.3.1, Python 3.13, Cycles su processore): pianerottolo, corridoio, Luca con jeans e scarpe rosse, Otto. Scelta ancora da fare: serie inglese in Blender oppure no. Un episodio intero conviene renderizzarlo sul Mac.
+
+**Episodio 1 inglese tutto in Blender (in lavorazione, 2 gennaio 2027).** Codice in `pipeline/promo/messaggi/blender/ep1/`. Stile scelto: personaggi in 3D tipo film d'animazione (riferimento mandato dall'utente), ambiente scuro e vecchio. Luca ridisegnato su richiesta (capelli a ciocche, t-shirt con taschino, jeans, orologio).
+- Si calcola sul Mac, cartella `cartone-blender/` (non in git): `prova.sh tempi` fa un foglio di prova in piccolo, `tutto.sh` rende i 1931 fotogrammi in `tutto/` con EEVEE (circa 1,4 s l'uno, riprende da dove si ferma).
+- `componi.py parte quante` mette sopra telefono, scritte, spioncino e grana e scrive `parti/pNN.mp4`; l'audio pronto è `audio.m4a`.
+- Python con numpy, skia e ffmpeg: `cartone-blender/ambiente/`. Controlli: `continuita.py` e `loop.py`.
+- Trucco da ricordare: in Blender il pelo si allunga di 4 volte se i fattori di velocità non sono scalati con la lunghezza.
